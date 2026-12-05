@@ -4,7 +4,8 @@ Filter a day's schedule to a specific time zone — the code companion to the FA
 
 startTimestamp is Unix seconds in UTC. A viewer's local day is the half-open
 window local midnight <= startTimestamp < local midnight + 86400. This example
-fetches the UTC dates at offsets -1, 0 and +1, then keeps events inside that window.
+computes the exact UTC dates overlapping that window (1 in UTC, 2 in other zones),
+fetches them, and keeps events inside the window.
 
 The sport-wide day list is discontinued on every sport. GET /api/matches/{day}/{month}/{year},
 GET /api/{sport}/matches/{day}/{month}/{year}, and GET /api/{sport}/events/{day}/{month}/{year}
@@ -29,7 +30,7 @@ Run:
 
 import os
 import sys
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 import requests
@@ -80,10 +81,15 @@ def matches_for_local_day(year, month, day, tz_name):
     local_end = local_start + timedelta(days=1)
     start_ts, end_ts = int(local_start.timestamp()), int(local_end.timestamp())
 
-    # The local day can overlap up to three UTC calendar dates. Fetch all and dedupe.
+    # A 24h local day spans 1 UTC calendar date (in UTC) or 2 (all other offsets).
+    utc_dates = []
+    for ts in (start_ts, end_ts - 1):
+        d = datetime.fromtimestamp(ts, tz=timezone.utc).date()
+        if d not in utc_dates:
+            utc_dates.append(d)
+
     seen, events = set(), []
-    for offset in (-1, 0, 1):
-        d = local_start + timedelta(days=offset)
+    for d in utc_dates:
         for ev in fetch_schedule(d.day, d.month, d.year):
             ts = ev.get("startTimestamp")
             if ev["id"] in seen or ts is None:

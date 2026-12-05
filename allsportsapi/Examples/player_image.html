@@ -1,54 +1,144 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-    <title>Player Image</title>
-<style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Player Image</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --md-sys-color-background: #f8f9ff;
+      --md-sys-color-on-background: #191c20;
+      --md-sys-color-surface: #f8f9ff;
+      --md-sys-color-surface-container-low: #f2f3fa;
+      --md-sys-color-surface-container: #ecedf4;
+      --md-sys-color-surface-container-high: #e6e8ee;
+      --md-sys-color-on-surface: #191c20;
+      --md-sys-color-on-surface-variant: #43474e;
+      --md-sys-color-outline-variant: #c3c6cf;
+      --md-sys-color-primary: #0b57d0;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --md-sys-color-background: #111318;
+        --md-sys-color-on-background: #e2e2e9;
+        --md-sys-color-surface: #111318;
+        --md-sys-color-surface-container-low: #191c20;
+        --md-sys-color-surface-container: #1d2024;
+        --md-sys-color-surface-container-high: #282a2f;
+        --md-sys-color-on-surface: #e2e2e9;
+        --md-sys-color-on-surface-variant: #c3c6cf;
+        --md-sys-color-outline-variant: #43474e;
+        --md-sys-color-primary: #a8c7fa;
+      }
+    }
+    :where(*, *::before, *::after) { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--md-sys-color-background);
+      color: var(--md-sys-color-on-background);
+      line-height: 1.5;
+    }
+    header, main {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 16px 20px;
+    }
+    header {
+      padding-top: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.5rem;
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--md-sys-color-on-surface);
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 0.875rem;
+    }
+    .panel {
+      background: var(--md-sys-color-surface-container-low);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 220px;
+    }
     .loading {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-    font-size: 24px;
-    font-weight: bold;
-}
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface-variant);
+    }
     .image {
-    display: block;
-    max-width: 100%;
-    height: auto;
-}
-</style>
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: 16px;
+    }
+    code {
+      font-size: 0.84em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--md-sys-color-surface-container-high);
+    }
+  </style>
 </head>
 <body>
-<div id="root">
-    <p class="loading">Loading...</p>
-</div>
+<header>
+  <h1>Player Image</h1>
+  <p class="subtitle">Fetch an authenticated player image as a Blob with <code>X-RapidAPI-Key</code>.</p>
+</header>
+<main>
+  <section class="panel" aria-label="Player portrait">
+    <div id="root">
+      <p class="loading">Loading…</p>
+    </div>
+  </section>
+</main>
 <script>
-    window.addEventListener('DOMContentLoaded', () => {
-    const playerId = "14342";
+  // SECURITY: never ship your RapidAPI key in browser code. In production, fetch
+  // from your own server proxy (see server_proxy_flask.py / server_proxy_express.js).
+  // Tennis and padel use /api/{sport}/player/{id}/image; badminton, darts, and
+  // snooker use /api/{sport}/team/{id}/image.
+  window.addEventListener('DOMContentLoaded', () => {
+    const playerId = '14342';
     const headers = new Headers({
-    "X-RapidAPI-Key": "YOUR_API_KEY",
-    "X-RapidAPI-Host": "allsportsapi2.p.rapidapi.com"
-});
-    const options = {
-    headers: headers
-};
-    fetch(`https://allsportsapi2.p.rapidapi.com/api/tennis/player/${playerId}/image`, options) //endpoint /player/ was changed to /team/ in current version
-    .then(response => {
-    if (!response.ok) {
-    throw new Error("Network response was not ok");
-}
-    return response.blob();
-})
-    .then(blob => {
-    const imageUrl = URL.createObjectURL(blob);
-    const root = document.querySelector('#root');
-    root.innerHTML = `<img class="image" src="${imageUrl}" alt="Player"/>`;
-})
-    .catch(error => {
-    console.error("There was a problem with the fetch operation:", error);
-});
-});
+      'X-RapidAPI-Key': 'YOUR_API_KEY',
+      'X-RapidAPI-Host': 'allsportsapi2.p.rapidapi.com',
+    });
+
+    fetch(`https://allsportsapi2.p.rapidapi.com/api/tennis/player/${playerId}/image`, { headers })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        return response.blob();
+      })
+      .then((blob) => {
+        const imageUrl = URL.createObjectURL(blob);
+        const img = document.createElement('img');
+        img.className = 'image';
+        img.alt = 'Player';
+        img.onload = () => URL.revokeObjectURL(imageUrl);
+        img.src = imageUrl;
+
+        const root = document.querySelector('#root');
+        root.replaceChildren(img);
+      })
+      .catch((error) => {
+        console.error('There was a problem with the fetch operation:', error);
+      });
+  });
 </script>
 </body>
 </html>

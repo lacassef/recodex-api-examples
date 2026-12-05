@@ -29,7 +29,11 @@ if (!API_KEY) {
 const app = express();
 
 // Forward every /api/* path (query string included) to AllSportsAPI.
-app.get('/api/*', async (req, res) => {
+// Uses app.use('/api', ...) for compatibility with both Express 4 and Express 5.
+app.use('/api', async (req, res) => {
+  if (req.method !== 'GET') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
   const target = `https://${HOST}${req.originalUrl}`;
   try {
     const apiRes = await fetch(target, {

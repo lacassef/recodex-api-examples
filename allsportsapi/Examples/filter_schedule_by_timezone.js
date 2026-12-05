@@ -4,7 +4,8 @@
  *
  * startTimestamp is Unix seconds in UTC. A viewer's local day is the half-open
  * window local midnight <= startTimestamp < local midnight + 86400. This example
- * fetches the UTC dates at offsets -1, 0 and +1, then keeps events inside that window.
+ * computes the exact UTC dates overlapping that window (1 in UTC, 2 in other zones),
+ * fetches them, and keeps events inside that window.
  *
  * The sport-wide day list is discontinued on every sport. GET /api/matches/{day}/{month}/{year},
  * GET /api/{sport}/matches/{day}/{month}/{year}, and GET /api/{sport}/events/{day}/{month}/{year}
@@ -95,12 +96,25 @@ function localDayBounds(year, month, day, timeZone) {
 async function matchesForLocalDay(year, month, day, timeZone) {
   const [startTs, endTs] = localDayBounds(year, month, day, timeZone);
 
-  // The local day can overlap up to three UTC calendar dates. Fetch all and dedupe.
+  // A 24h local day spans 1 UTC calendar date (in UTC) or 2 (all other offsets).
+  const utcDates = [];
+  for (const ts of [startTs, endTs - 1]) {
+    const d = new Date(ts * 1000);
+    const key = `${d.getUTCFullYear()}-${d.getUTCMonth() + 1}-${d.getUTCDate()}`;
+    if (!utcDates.some((u) => u.key === key)) {
+      utcDates.push({
+        key,
+        day: d.getUTCDate(),
+        month: d.getUTCMonth() + 1,
+        year: d.getUTCFullYear(),
+      });
+    }
+  }
+
   const seen = new Set();
   const events = [];
-  for (const offset of [-1, 0, 1]) {
-    const d = new Date(Date.UTC(year, month - 1, day + offset));
-    const dayEvents = await fetchSchedule(d.getUTCDate(), d.getUTCMonth() + 1, d.getUTCFullYear());
+  for (const d of utcDates) {
+    const dayEvents = await fetchSchedule(d.day, d.month, d.year);
     for (const ev of dayEvents) {
       const ts = ev.startTimestamp;
       if (seen.has(ev.id) || ts == null) continue;
