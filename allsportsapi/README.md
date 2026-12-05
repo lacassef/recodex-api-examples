@@ -83,6 +83,8 @@ Fields that do not apply to the sport are missing or `null`. Read nested objects
 
 Image routes return bytes, not JSON. `Content-Type` is `image/png`, `image/webp`, or `image/svg+xml` for a placeholder. Send the same two auth headers. An `<img src>` cannot send them. See [Examples](Examples/).
 
+Photos, logos, and other media from image routes are not for commercial apps (including apps with ads, in-app purchases, or betting); generic placeholders served by the API are fine. See [Commercial use of the data](../README.md#commercial-use-of-the-data).
+
 Successful responses may include `Cache-Control`, `ETag`, and `Last-Modified`. Reuse them. Error responses do not carry cache headers.
 
 ## Status codes
@@ -143,7 +145,7 @@ Worked sequences are in [Workflows.md](Workflows.md). Questions that come up on 
 | [Models/](Models/) | JSON objects (`Event`, `Team`, `Player`, incidents, statistics) and the [route catalog](Models/Routes.md) |
 | [openapi/](openapi/) | OpenAPI 3.0 files for clients and API tools |
 | [Examples/](Examples/) | Python and Node you can run |
-| [Footapi/](Footapi/), [Basketapi/](Basketapi/), [Tennisapi/](Tennisapi/) | Shotmap, heatmap, and cup-tree drawings |
+| [Footapi/](Footapi/), [Basketapi/](Basketapi/), [Tennisapi/](Tennisapi/) | Browser visualizers (shotmaps, thermal heatmaps, lineups/formations, box scores, momentum, average positions, cup trees) |
 
 Import [openapi/allsports_simplified_openapi.yaml](openapi/allsports_simplified_openapi.yaml) when a tool struggles with the full file. It describes the same routes, with shared path segments collapsed. Per-sport files are the easiest way to read one sport.
 

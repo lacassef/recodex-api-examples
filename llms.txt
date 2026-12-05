@@ -8,6 +8,7 @@ Auth is RapidAPI headers `X-RapidAPI-Key` and `X-RapidAPI-Host`. Keep the key on
 
 - [README](https://github.com/lacassef/recodex-api-examples/blob/master/README.md): hub, sport hosts, quick start
 - [AllSportsAPI guide](https://github.com/lacassef/recodex-api-examples/blob/master/allsportsapi/README.md): auth, data model, workflows
+- [Workflows](https://github.com/lacassef/recodex-api-examples/blob/master/allsportsapi/Workflows.md): step-by-step call sequences
 - [FAQ](https://github.com/lacassef/recodex-api-examples/blob/master/allsportsapi/FAQ.md): leagues, match clock, images, errors
 - [Examples](https://github.com/lacassef/recodex-api-examples/blob/master/allsportsapi/Examples/README.md): Python and Node clients
 
@@ -29,11 +30,19 @@ Auth is RapidAPI headers `X-RapidAPI-Key` and `X-RapidAPI-Host`. Keep the key on
 - [JavaScript quickstart](https://github.com/lacassef/recodex-api-examples/blob/master/allsportsapi/Examples/quickstart.js)
 - [Flask proxy](https://github.com/lacassef/recodex-api-examples/blob/master/allsportsapi/Examples/server_proxy_flask.py)
 - [Express proxy](https://github.com/lacassef/recodex-api-examples/blob/master/allsportsapi/Examples/server_proxy_express.js)
+- [Day schedule](https://github.com/lacassef/recodex-api-examples/blob/master/allsportsapi/Examples/day_schedule.py)
+- [Match center](https://github.com/lacassef/recodex-api-examples/blob/master/allsportsapi/Examples/match_center.py)
+- [Standings and leaders](https://github.com/lacassef/recodex-api-examples/blob/master/allsportsapi/Examples/standings_and_leaders.py)
+- [Odds board](https://github.com/lacassef/recodex-api-examples/blob/master/allsportsapi/Examples/odds_board.py)
+- [Search and profile](https://github.com/lacassef/recodex-api-examples/blob/master/allsportsapi/Examples/search_and_profile.py)
 
 ## Other docs
 
 - [Response models](https://github.com/lacassef/recodex-api-examples/blob/master/allsportsapi/Models/README.md)
 - [Daily matches](https://github.com/lacassef/recodex-api-examples/blob/master/allsportsapi/DailyMatches.md)
+- [Football visualizers](https://github.com/lacassef/recodex-api-examples/blob/master/allsportsapi/Footapi/README.md): shotmap, heatmap, lineups & formations, momentum graph, average positions
+- [Basketball visualizers](https://github.com/lacassef/recodex-api-examples/blob/master/allsportsapi/Basketapi/README.md): half-court shotmap & 11-zone FG% + starting-five & box-score lineups + Python demo
+- [Tennis cup-tree bracket](https://github.com/lacassef/recodex-api-examples/blob/master/allsportsapi/Tennisapi/README.md): HTML horizontal knockout bracket
 - [AllScores](https://github.com/lacassef/recodex-api-examples/blob/master/allscores/README.md)
 - [LivescoresAPI](https://github.com/lacassef/recodex-api-examples/blob/master/livescores/README.md)
 - [SKAlpha](https://github.com/lacassef/recodex-api-examples/blob/master/skalpha/README.md)

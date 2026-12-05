@@ -107,9 +107,14 @@ Runnable clients and a server-side proxy: [allsportsapi/Examples](allsportsapi/E
 | Server proxy | [server_proxy_flask.py](allsportsapi/Examples/server_proxy_flask.py) | [server_proxy_express.js](allsportsapi/Examples/server_proxy_express.js) | Keep the API key off the client |
 | Match clock | [match_clock.py](allsportsapi/Examples/match_clock.py) | [match_clock.js](allsportsapi/Examples/match_clock.js) | Elapsed time, added time, display clock |
 | List all leagues | [list_all_leagues.py](allsportsapi/Examples/list_all_leagues.py) | [list_all_leagues.js](allsportsapi/Examples/list_all_leagues.js) | Categories → tournaments tree |
+| Day schedule | [day_schedule.py](allsportsapi/Examples/day_schedule.py) | [day_schedule.js](allsportsapi/Examples/day_schedule.js) | Scheduled tournaments → competition events |
 | Timezone schedule | [filter_schedule_by_timezone.py](allsportsapi/Examples/filter_schedule_by_timezone.py) | [filter_schedule_by_timezone.js](allsportsapi/Examples/filter_schedule_by_timezone.js) | Local-day filter (DST-safe) |
+| Match center | [match_center.py](allsportsapi/Examples/match_center.py) | [match_center.js](allsportsapi/Examples/match_center.js) | Event, timeline incidents, lineups, stats, H2H |
+| Standings & leaders | [standings_and_leaders.py](allsportsapi/Examples/standings_and_leaders.py) | [standings_and_leaders.js](allsportsapi/Examples/standings_and_leaders.js) | League table + top-rated season players |
+| Odds board | [odds_board.py](allsportsapi/Examples/odds_board.py) | [odds_board.js](allsportsapi/Examples/odds_board.js) | Markets, fractional → decimal/American odds, line movement |
+| Search & profile | [search_and_profile.py](allsportsapi/Examples/search_and_profile.py) | [search_and_profile.js](allsportsapi/Examples/search_and_profile.js) | Search by name → team/player profile & transfers |
 
-Sport-specific demos: [football heatmap / shotmap](allsportsapi/Footapi/), [basketball shotmap](allsportsapi/Basketapi/), [tennis cup trees](allsportsapi/Tennisapi/).
+Sport-specific visualizers: [football shotmap / heatmap / lineups / momentum / average positions](allsportsapi/Footapi/), [basketball shotmap / lineups & box score](allsportsapi/Basketapi/), [tennis & cup-tree bracket](allsportsapi/Tennisapi/).
 
 ## OpenAPI specs
 
@@ -124,6 +129,7 @@ Import into Swagger UI, Postman, Insomnia, or a client generator.
 ## Docs map
 
 - [AllSportsAPI guide](allsportsapi/README.md) — auth, data model, workflows, best practices
+- [Workflows](allsportsapi/Workflows.md) — live board, one match, league table, search, odds, season stats
 - [FAQ](allsportsapi/FAQ.md) — leagues, match time, images, status codes
 - [Response models](allsportsapi/Models/README.md) — Event, Team, Player, Tournament, odds, statistics
 - [Daily matches](allsportsapi/DailyMatches.md) — how to assemble a day's schedule

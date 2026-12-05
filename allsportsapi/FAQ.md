@@ -75,6 +75,8 @@ Image routes return bytes. `Content-Type` is `image/png`, `image/webp`, or `imag
 
 Working code is in [Examples](Examples/).
 
+Photos, logos, and other media from image routes are not for commercial apps (including apps with ads, in-app purchases, or betting). Generic placeholders served by the API are fine. See [Commercial use of the data](../README.md#commercial-use-of-the-data).
+
 ---
 
 ## How do I determine the match time?
@@ -86,30 +88,32 @@ Working code is in [Examples](Examples/).
 - **`status.code`** is the numeric code.
 - **`status.description`** is the label, for example `1st half`.
 - **`status.type`** is the coarse state: `inprogress`, `finished`, `notstarted`, and the others listed under incidents below.
-- **`lastPeriod`** is the current period, for example `period1`.
-- **`time.initial`** is the offset before the period starts, often `0`.
-- **`time.max`** is the regular length of the period in seconds. `2700` is 45 minutes.
-- **`time.extra`** is allocated added time, in seconds.
+- **`lastPeriod`** is the current period (`period1`, `period2`, ...; `inning1`, `inning2`, ... in cricket).
+- **`time.initial`** is the cumulative regular seconds already played before the current period started (`0` in `period1`, `2700` in `period2`).
+- **`time.max`** is the cumulative regular ceiling at the end of the current period in seconds (`2700` in `period1`, `5400` in `period2`).
+- **`time.extra`** is allocated extra/stoppage allowance, in seconds.
 - **`time.currentPeriodStartTimestamp`** is the Unix second when the current period started.
-- **`time.injuryTime`** is the added time the referee has given, in minutes, when it is published.
+- **`time.lastPeriodEndTimestamp`** is the Unix second when the previous period ended.
+- **`time.injuryTime1`**, **`time.injuryTime2`** are the announced added minutes per half, when published.
 
-### Elapsed time
+Stop-clock sports such as basketball and American football instead return `time.played` (total seconds played), `time.periodLength`, `time.overtimeLength`, `time.totalPeriodCount`, `time.clockRunning`, and `time.playedLastUpdatedTimestamp`. See [Models/Time.md](Models/Time.md) for both shapes.
 
-When `status.type` is `inprogress`, `lastPeriod` names the current period, and `currentPeriodStartTimestamp` is greater than 0:
+### Elapsed time (continuous clock)
 
-```text
-elapsed = nowSeconds - time.currentPeriodStartTimestamp
-```
-
-`nowSeconds` is your clock in Unix seconds. If that elapsed value is greater than `time.max`, the difference is added time.
+When `status.type` is `inprogress` and `time.currentPeriodStartTimestamp` is greater than 0:
 
 ```text
-added = elapsed - time.max
+periodElapsed = nowSeconds - time.currentPeriodStartTimestamp
+clockSeconds  = time.initial + periodElapsed
 ```
 
-A football half with `time.max` of `2700` and an elapsed time of `2800` is 45 minutes plus 100 seconds.
+`nowSeconds` is your clock in Unix seconds. If `clockSeconds` is greater than `time.max`, the difference is added time:
 
-If the period is already over, use the recorded length `time.initial + time.max + time.extra` for that period.
+```text
+added = clockSeconds - time.max
+```
+
+A football 2nd half with `time.initial = 2700`, `time.max = 5400`, and `periodElapsed = 2800` has `clockSeconds = 5500`, which is `90:00` plus `100` seconds (`90+1:40`).
 
 ### Example
 
@@ -126,11 +130,11 @@ If the period is already over, use the recorded length `time.initial + time.max 
 }
 ```
 
-If the current Unix time is `1727862000`, elapsed time is `600` seconds (10 minutes).
+If the current Unix time is `1727862000`, `clockSeconds` is `600` seconds (10 minutes).
 
-The [match clock example](Examples/match_clock.py) runs this offline on a sample event.
+The [match clock example](Examples/match_clock.py) runs both continuous-clock and stop-clock calculations offline on sample events.
 
-All timestamps are Unix seconds. If `currentPeriodStartTimestamp` is missing or `0`, do not subtract it. Period names run `period1` through `period7`. Use the ones that sport actually plays.
+All timestamps are Unix seconds. If `currentPeriodStartTimestamp` is missing or `0`, do not subtract it. Period names run `period1` through `period7` (or `inning1`–`inning4` in cricket). Use the ones that sport actually plays.
 
 ---
 
@@ -162,7 +166,7 @@ Football values you will see:
 |----------------|---------------------------|
 | `goal` | `regular`, `penalty`, `ownGoal` |
 | `card` | `yellow`, `red`, `yellowRed` |
-| `substitution` | `injury`, or no class |
+| `substitution` | `regular`, `injury` (also boolean `injury`) |
 | `period` | `text` is `HT`, `FT`, `ET`, `PEN`, or a period name such as `1. set` |
 | `injuryTime` | the added minutes |
 | `varDecision` | `goalAwarded`, `penaltyNotAwarded`, `cardUpgrade`, plus `confirmed` |
@@ -182,7 +186,12 @@ The full field list is [Models/Incidents.md](Models/Incidents.md).
 | Code | Meaning |
 |------|---------|
 | 0 | Not started |
-| 6 | 1st half, in progress (the description confirms the period) |
+| 6 | 1st half |
+| 7 | 2nd half |
+| 8–12 | 1st–5th set |
+| 13–16 | 1st–4th quarter |
+| 21–22 | 1st / 2nd Inning (cricket) |
+| 30 | Pause |
 | 31 | Halftime |
 | 32 | Awaiting extra time |
 | 33 | Extra-time halftime |
@@ -191,15 +200,20 @@ The full field list is [Models/Incidents.md](Models/Incidents.md).
 | 41 | First extra-time period |
 | 42 | Second extra-time period |
 | 50 | Penalties |
+| 60 | Postponed |
+| 70 | Canceled |
+| 80 | Interrupted |
+| 91 | Walkover |
+| 92 | Retired |
 | 100 | Ended |
-| 110 | After extra time |
-| 120 | After penalties |
+| 110 | After extra time (`AET`) |
+| 120 | After penalties (`AP`) |
 
 `type` is `inprogress`, `finished`, `notstarted`, `postponed`, `canceled`, `interrupted`, `suspended`, `delayed`, `willcontinue`, or `preliminary`.
 
-`description` is the text to show. It varies by sport: `1st half`, `2nd half`, `Halftime`, `Ended`, `Postponed`, `Not started`, `AET`, `AP`, `1st set`, `FT`.
+`description` is the text to show. It varies by sport: `1st half`, `2nd half`, `Halftime`, `Ended`, `Postponed`, `Not started`, `AET`, `AP`, `1st set`, `3rd quarter`, `Walkover`, `Retired`, `FT`.
 
-Other sports use further codes. A set uses `8` for `1st set`. Cricket uses `21` for `1st Inning`. `60` is postponed and `70` is canceled when those states apply. Prefer `type` for logic and `description` for the label. Do not switch on description text alone.
+Prefer `type` for logic and `description` for the label. Do not switch on description text alone. Full code reference: [Models/Status.md](Models/Status.md).
 
 `winnerCode` after the match has a result: `1` home won, `2` away won, `3` draw.
 
@@ -319,7 +333,7 @@ On `scheduled-tournaments`, `timezoneEventCount` already answers "does this comp
 | Team, player, or manager `previous/{page}` and `next/{page}` | 0 | `204`, or `events` is empty |
 | Season `matches/last/{page}` and `matches/next/{page}` (football and team sports). Event sports use `events/last` and `events/next` | 0 | `204`, or the list is empty |
 | `GET /api/search/{entityType}?page=` | 0 | the page is short, or `204` |
-| Season player `statistics?page=&limit=` | 1 | the page is shorter than `limit`. `limit` is required from page 2 |
+| Season player `statistics?page=&limit=` | 1 | `page >= pages`, or the page is shorter than `limit`. `limit` is required from page 2 |
 
 Sending page `1` to a 0-based route skips the first page. Sending page `0` to scheduled-tournaments or to season statistics is the wrong page.
 

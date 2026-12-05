@@ -179,15 +179,17 @@ For a deeper odds feed, Pinaculo and Uniodds are separate products on RapidAPI.
 
 Football route: `GET /api/tournament/{uniqueTournamentId}/season/{seasonId}/statistics`
 
+Pass either `group` or `fields` to include statistic values on each row in `results`; omitting both returns only `player` and `team`. The response also includes `page` and total `pages`.
+
 | Query | Rule |
 |-------|------|
 | `page` | Starts at **1**. Page 1 is the first page |
 | `limit` | Page size. Required from page 2 onward. `20` is a sensible size |
 | `order` | A statistic name. A leading minus sorts descending, for example `-rating` |
-| `group` | `summary`, `attack`, `defence`, `passing`, or `goalkeeper`. Leave it out on the detailed view |
+| `group` | `summary`, `attack`, `defence`, `passing`, or `goalkeeper`. Required unless `fields` is set |
 | `accumulation` | `total`, `perGame`, or `per90` |
 | `minApps` | `yes`, or omit the parameter |
-| `fields` | Comma-separated statistic names for the detailed view |
+| `fields` | Comma-separated statistic names for the detailed view (use without `group`) |
 | `filters` | Comma-separated `field.operator.value` conditions |
 
 `operator` is `GT`, `LT`, `EQ`, or `in`. Several values inside one `in` are joined with `~`.
@@ -215,6 +217,8 @@ Prefix the sport on team, player, manager, and tournament images when the sport 
 
 The body is bytes. Cache them. The [image notes](Examples/README.md) show fetch-as-blob and a server proxy.
 
+Photos, logos, and other media are not for commercial apps; see [Commercial use of the data](../README.md#commercial-use-of-the-data).
+
 ## A team page
 
 1. `GET /api/team/{id}`
@@ -224,4 +228,4 @@ The body is bytes. Cache them. The [image notes](Examples/README.md) show fetch-
 5. `GET /api/team/{id}/image` for the logo.
 6. `GET /api/team/{id}/standings/seasons` when you want every table that team appears in.
 
-Transfers: `GET /api/team/{id}/transfers?page=1&sort=-transferFee`. `type` on a transfer is `1` loan, `2` end of loan, `3` permanent. Details are in [Models/Transfer.md](Models/Transfer.md).
+Club transfers: `GET /api/team/{id}/transfers` returns `{ "transfersIn": [...], "transfersOut": [...] }`. Market-wide paginated transfers: `GET /api/transfer?page=1&sort=-transferFee` (`{ "transfers": [...] }`). `type` on a transfer is `1` loan, `2` end of loan, `3` permanent. Details are in [Models/Transfer.md](Models/Transfer.md).
