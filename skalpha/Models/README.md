@@ -1,58 +1,111 @@
 # Models
 
-Shapes of the JSON you parse, and how those objects link. Paths are in [Routes](Routes.md). Parameters and operation ids are in [openapi/](../openapi/).
+Shapes of the JSON you parse, and how those objects link. Paths are in [Routes](Routes.md). Parameters and operation ids are in [openapi/](../openapi/skalpha_openapi.yaml).
 
-A `200` body is JSON. A `204` body is empty: the route exists and there is no data for those parameters. Do not parse a `204` as JSON. `/charts/lua` is not a JSON:API document. `/filings/pdf/{id}` is the file, not JSON.
+A `200` body is JSON except `/filings/pdf/{id}`, which returns raw `application/pdf` bytes. A `204` body is empty: the route exists and there is no data for those parameters. Do not parse a `204` as JSON. Error bodies are in [ErrorResponse](ErrorResponse.md).
 
-These pages name keys the guides already name: `id`, `links.self`, the sparse field names, and `marketOpen`. They do not add an envelope. `include` asks for related objects. `fields_news`, `fields_article`, `fields_author`, and `fields_tag` ask for a smaller object. A listed field is a key that appears when that response has it. It is not a promise that every response includes it.
+## Response shapes
 
-Error bodies are in [ErrorResponse](ErrorResponse.md).
+SKAlpha wraps routes in four distinct payload shapes:
 
-## The data model
+1. **JSON:API (`{ data, included, meta, links }`):** `/symbols/{slug}`, `/tickers`, `/market-open`, `/day-watch`, `/global-indices`, `/metrics`, `/ticker-metric-grades`, `/symbols/{slug}/rating/periods`, `/symbols/rating/periods`, `/symbols/{slug}/dividends`, `/symbols/{slug}/option-expirations`, `/symbols/{slug}/sec-filings`, `/symbols/{slug}/analysis`, `/news*`, `/articles*`, `.../comment-maps`, `.../comments`, `/earnings-calendar/*`, `/screeners*`, and `/etf-performance-categories*`. Relationships reference items in `included[]` by `(type, id)`.
+2. **Custom market JSON envelopes:** `/quotes/realtime` (`real_time_quotes[]`), `/search` (`symbols[]`), `/options/chain` (`options[]`), `/charts/lua` (`id`, `type`, `attributes`), `/symbol-data/estimates` (`estimates`, `revisions`), `/symbol-data/estimated-earning-announces` (`{ "<SLUG>": ... }`), and `/screener-filters` (top-level array of filter groups).
+3. **Financial statement section array:** `/symbols/{slug}/fundamentals_metrics` returns a top-level JSON array of statement sections (`title`, `section_group`, `rows[]` -> `cells[]`).
+4. **Binary PDF:** `/filings/pdf/{id}` returns raw PDF bytes (`Content-Type: application/pdf`).
 
+```text
+/search (term)
+  └── symbols[0] { slug, id }
+        ├── slug ──► /symbols/{slug}, /quotes/realtime?sa_slugs=..., /metrics?filter_slugs=...
+        │            /symbols/{slug}/fundamentals_metrics, /symbols/{slug}/option-expirations
+        │            /symbols/{slug}/news, /symbols/{slug}/analysis, /symbols/{slug}/sec-filings
+        │              └── links.self ──► /articles/{id}?sa_page_url=... /news/{id}?sa_page_url=...
+        │                                   └── .../comment-maps ──► .../comments?comment_ids=...
+        └── id (ticker_id / sa_id)
+              └──► /quotes/realtime?sa_ids=..., /charts/lua?ticker_id=...,
+                   /options/chain?ticker_id=..., /symbol-data/estimates?ticker_ids=...
 ```
-Resource                 one article, news item, press release, filing, or author
-├── id
-├── links.self           path, no host, for sa_page_url
-├── author               include
-├── primaryTickers       include
-└── secondaryTickers     include
-```
 
-- A list returns items. Read each item's `id` and `links.self`.
-- The next detail call puts `id` in the path. When that operation lists `sa_page_url`, put the `links.self` path there, with no host.
-- Comment maps return the ids. The next call puts those ids in `comment_ids`. This page does not name the key inside the map.
-- `marketOpen` is the named key on the session route. Chart series keys are not named.
+### Resolving JSON:API `included[]`
 
-Which call comes next is in [Workflows](../docs/guides/workflows.md).
+When `include` is passed (for example `include=author,primaryTickers,secondaryTickers` or `include=formType`), related objects are not nested inside `data[]`. Build a lookup dictionary keyed by `(item["type"], str(item["id"]))` from `included[]` and resolve `item["relationships"][rel]["data"]` against it.
 
 ## Keys at the top of a 200 body
 
-| What you asked for | Key |
+| What you asked for | Top-level keys |
 | --- | --- |
-| An article, news item, press release, filing, or author | `id`, and `links.self` when the item has a path |
-| A smaller article | the names in `fields_article`: `title`, `links`, `author` |
-| A smaller author | the names in `fields_author`: `nick`, `image` |
-| A smaller news item | the names in `fields_news`, such as `title`, `publish_on`, `date`, `comment_count` |
-| A smaller tag | the names in `fields_tag`: `slug`, `name` |
-| Symbol data or fundamental metrics | the names you sent in `fields_list` |
-| US session | `marketOpen` |
-| A chart | not JSON:API. No key is named here |
-| A filing PDF | the file, not JSON |
+| Symbol profile, tickers, news, articles, filings, screeners, calendar, ETF categories | `data`, `included`, `meta`, `links` |
+| Real-time quotes (`/quotes/realtime`) | `real_time_quotes` (array) |
+| Autocomplete (`/search`) | `symbols` (array), `query` |
+| Options chain (`/options/chain`) | `options` (array) |
+| LUA price chart (`/charts/lua`) | `id`, `type`, `attributes` (keyed by `"YYYY-MM-DD HH:MM:SS"`) |
+| Estimates (`/symbol-data/estimates`) | `estimates` (keyed by `ticker_id`), `revisions` |
+| Next earnings date (`/symbol-data/estimated-earning-announces`) | Keyed by ticker slug (e.g. `AAPL`) |
+| Financial statement (`/symbols/{slug}/fundamentals_metrics`) | Top-level array of section objects |
+| Screener filter metadata (`/screener-filters`) | Top-level array of filter groups |
+| US market session (`/market-open`) | `data.attributes.marketOpen`, `nextMarketOpen`, `nextMarketClose` |
+| Filing PDF (`/filings/pdf/{id}`) | Raw PDF bytes (`application/pdf`), not JSON |
+
+Read the key for that route. Extra keys can appear; ignore any you do not use. Timestamps in `publishOn`, `filed_at`, `last_time`, and `effectivedate` are ISO-8601 strings with timezone offsets; `nextMarketOpen`, `nextMarketClose`, and `minmaxPublishOn` are Unix seconds.
+
+## Grades and ratings
+
+SKAlpha encodes Seeking Alpha Quant / Factor grades as integers `1` through `13` on `/ticker-metric-grades` and `/symbols/{slug}/rating/periods`:
+
+| Grade | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
+|-------|---|---|---|---|---|---|---|---|---|----|----|----|----|
+| Letter | `A+` | `A` | `A-` | `B+` | `B` | `B-` | `C+` | `C` | `C-` | `D+` | `D` | `D-` | `F` |
+
+Overall `quantRating`, `authorsRating`, and `sellSideRating` scores run from `1.0` to `5.0`:
+
+| Score range | Label |
+|-------------|-------|
+| `4.50 – 5.00` | Strong Buy |
+| `3.50 – 4.49` | Buy |
+| `2.50 – 3.49` | Hold |
+| `1.50 – 2.49` | Sell |
+| `1.00 – 1.49` | Strong Sell |
+
+## Routes
+
+[Routes.md](Routes.md) lists all 90 published SKAlpha paths, grouped by prefix, with required (`*`) and optional query parameters. Machine-readable parameter schemas live in [skalpha_openapi.yaml](../openapi/skalpha_openapi.yaml).
 
 ## Entity pages
 
+### Market & quotes
+
 | Model | What it represents |
 | --- | --- |
-| [Resource](Resource.md) | The shared item: `id` and `links.self`. |
-| [Article](Article.md) | Sparse article fields and the includes for a page. |
-| [NewsItem](NewsItem.md) | Sparse news fields. |
-| [Author](Author.md) | `nick` and `image`, and the author slug you send next. |
-| [Tag](Tag.md) | `slug` and `name`. |
-| [Ticker](Ticker.md) | The include. The slug and the numeric id are what later routes ask for. |
-| [Comment](Comment.md) | Ids from comment maps, then the bodies. |
-| [SymbolData](SymbolData.md) | Keys you named in `fields_list`. |
-| [MarketSession](MarketSession.md) | `marketOpen`. |
-| [Chart](Chart.md) | The chart body. No series keys are named. |
-| [Filing](Filing.md) | JSON detail versus the PDF file. |
-| [ErrorResponse](ErrorResponse.md) | `error.status`, `error.title`, `error.request_id`. |
+| [Quote](Quote.md) | Real-time regular and extended-hours (`pre`/`post`) quotes from `/quotes/realtime`. |
+| [Chart](Chart.md) | Daily/intraday OHLCV + split/dividend adjustment (`adj`) series from `/charts/lua`. |
+| [OptionsChain](OptionsChain.md) | Expiration dates (`/option-expirations`) and call/put contracts (`/options/chain`). |
+| [MarketSession](MarketSession.md) | `/market-open` session status, `/day-watch` movers, and `/global-indices`. |
+
+### Fundamentals and ratings
+
+| Model | What it represents |
+| --- | --- |
+| [Ticker](Ticker.md) | `/symbols/{slug}` & `/tickers` profile, `companyInfo`, GICS `sector`/`sub_industry`, `contentCounters`. |
+| [SymbolData](SymbolData.md) | `/symbol-data` metrics, `/symbol-data/profile` (ETF/fund info), and next earnings dates. |
+| [FinancialStatement](FinancialStatement.md) | `/fundamentals_metrics` statements (`archive-lock` rules), `/fundamentals` series, and `/dividends`. |
+| [EstimatesAndRatings](EstimatesAndRatings.md) | `/symbol-data/estimates`, `/metrics`, `/ticker-metric-grades` (`1–13`), and `/rating/periods`. |
+| [EarningsCalendar](EarningsCalendar.md) | `/earnings-calendar/days` and `/earnings-calendar/tickers`. |
+
+### Content and filings
+
+| Model | What it represents |
+| --- | --- |
+| [Resource](Resource.md) | Shared JSON:API envelope, `included[]` sideloading, `meta.page`, and `links.self`. |
+| [Article](Article.md) | Analysis articles from `/articles*` and `/symbols/{slug}/analysis`. |
+| [NewsItem](NewsItem.md) | Market and symbol news from `/news*` and `/symbols/{slug}/news`. |
+| [Author](Author.md) | Article `author` and news `newsAuthorUser` objects. |
+| [Comment](Comment.md) | Two-step `comment-maps` -> `comments` and `/comments/{id}/sub-comments` threads. |
+| [Filing](Filing.md) | SEC filing metadata (`filing_form_type` `10-K`/`10-Q`) and binary PDF downloads. |
+| [Tag](Tag.md) | `Tags::Ticker` objects in `primaryTickers`, `secondaryTickers`, and `/global-indices`. |
+
+### Search and screeners
+
+| Model | What it represents |
+| --- | --- |
+| [SearchAndScreeners](SearchAndScreeners.md) | `/search`, `/searches/{scope}`, `/screeners*`, `/screener-filters`, and `/etf-performance-categories*`. |
+| [ErrorResponse](ErrorResponse.md) | All four error shapes (`400` gateway, `400` JSON:API, `invalid parameters`, `504` timeout). |
