@@ -61,7 +61,7 @@ Do not send `filter_until=0` or `isMounting`. With no time bound, omit the filte
 
 ## Ratings and discussion
 
-- `/rating/periods` on one symbol takes week offsets in `filter_periods`. `0` is the current week.
+- `/rating/periods` on one symbol takes month offsets in `filter_periods` (`0,3,6`). `0` is the current period (`meta.is_locked` may omit Quant/Author scores on recent offsets).
 - `/rating/histories` takes `page_number` and, when you want a start, `filter_from`.
 - `/author_ratings` takes `include`, and `filter_type` when you want one rating bucket.
 - `/top_discussions` takes `include` for the subject, the author, and the comments you will render.
@@ -79,7 +79,7 @@ The batch route `/symbols/rating/periods` has no slug in the path. Put the slugs
 
 ## Options
 
-Call `/symbols/{slug}/option-expirations` first and read the dates. Then call `/options/chain` with the numeric id in `ticker_id` and one of those dates in `expiration_date`.
+Call `/symbols/{slug}/option-expirations` first and read `data.attributes.dates` (`M/D/YYYY`). Convert the chosen date to `YYYY-MM-DD`, then call `/options/chain` with the numeric id in `ticker_id` and that date in `expiration_date`.
 
 ## Not in this API
 

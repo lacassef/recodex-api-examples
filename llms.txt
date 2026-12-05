@@ -45,7 +45,12 @@ Auth is RapidAPI headers `X-RapidAPI-Key` and `X-RapidAPI-Host`. Keep the key on
 - [Tennis cup-tree bracket](https://github.com/lacassef/recodex-api-examples/blob/master/allsportsapi/Tennisapi/README.md): HTML horizontal knockout bracket
 - [AllScores](https://github.com/lacassef/recodex-api-examples/blob/master/allscores/README.md)
 - [LivescoresAPI](https://github.com/lacassef/recodex-api-examples/blob/master/livescores/README.md)
-- [SKAlpha](https://github.com/lacassef/recodex-api-examples/blob/master/skalpha/README.md)
+- [SKAlpha](https://github.com/lacassef/recodex-api-examples/blob/master/skalpha/README.md): quotes, charts, options chains, financials, grades, news, screeners
+- [SKAlpha workflows](https://github.com/lacassef/recodex-api-examples/blob/master/skalpha/docs/guides/workflows.md)
+- [SKAlpha FAQ](https://github.com/lacassef/recodex-api-examples/blob/master/skalpha/docs/guides/faq.md)
+- [SKAlpha models](https://github.com/lacassef/recodex-api-examples/blob/master/skalpha/Models/README.md)
+- [SKAlpha examples](https://github.com/lacassef/recodex-api-examples/blob/master/skalpha/Examples/README.md): Python and Node clients + Flask/Express proxies
+- [SKAlpha visualizers](https://github.com/lacassef/recodex-api-examples/blob/master/skalpha/Visualizers/README.md): price chart, symbol fundamentals, options chain
 
 ## Subscribe
 

@@ -1,6 +1,6 @@
 # Workflows
 
-A workflow is the order of calls and what you carry from one response into the next request. Each call is `GET /api/skalpha/...`. Take the parameter names and enums from that operation in the [OpenAPI](../../openapi/skalpha_openapi.yaml). Value shape is in [Parameters](request-essentials.md). Filled requests are in [Examples](examples.md).
+A workflow is the order of calls and what you carry from one response into the next request. Each call is `GET /api/skalpha/...`. Take the parameter names and enums from that operation in the [OpenAPI](../../openapi/skalpha_openapi.yaml). Value shape is in [Parameters](request-essentials.md). Filled requests are in [Examples](examples.md), and runnable Python/Node scripts are in [Examples/](../../Examples/README.md).
 
 Send only the parameters that step needs. Omit a filter you are not using. Do not send `0` for `filter_since`, `filter_until`, or `page_number`.
 
@@ -8,10 +8,10 @@ Send only the parameters that step needs. Omit a filter you are not using. Do no
 
 Start with the text the user typed.
 
-1. Call `/search`. Put the text in `term`. Turn on the kinds of result you want with `symbols`, `indices`, `crypto`, and `actively_traded`. Read the slug from the result.
-2. Call `/symbols/{slug}` with that slug in the path. Read the numeric id from the profile.
-3. Call `/quotes/realtime`. Put the slug in `sa_slugs`, or the numeric id in `sa_ids`. Send one of the two.
-4. To load neighbors, call `/tickers` with those slugs in `filter_slugs`. Set `include_gics` when you want the classification.
+1. Call `/search`. Put the text in `term`. Turn on the kinds of result you want with `symbols`, `indices`, `crypto`, and `actively_traded`. Each item in `symbols[]` already returns **both** `slug` (e.g. `"aapl"`) and numeric `id` (e.g. `146`).
+2. Call `/symbols/{slug}` with that slug in the path for the full profile (`companyName`, GICS `sector`/`subIndustry`, `companyInfo`, `contentCounters`).
+3. Call `/quotes/realtime`. Put the slug in `sa_slugs`, or the numeric id in `sa_ids` (comma-separated for watchlists). Send one of the two.
+4. To load neighbors, call `/tickers` with those slugs in `filter_slugs`. Set `include_gics=true` when you want the classification.
 
 Keep the slug and the numeric id. Later steps use one or the other, not interchangeably.
 
@@ -29,8 +29,9 @@ You already have the slug and the numeric id.
 
 You already have the slug and the numeric id.
 
-1. Call `/symbols/{slug}/option-expirations`. Read the expiration dates from the response.
-2. Call `/options/chain`. Put the numeric id in `ticker_id` and one date from step 1 in `expiration_date`. The chain does not take the slug.
+1. Call `/symbols/{slug}/option-expirations`. Read the expiration dates from `data.attributes.dates` — they are returned as unpadded `M/D/YYYY` strings (e.g. `"12/18/2026"`, `"1/8/2027"`).
+2. Convert the chosen date to zero-padded `YYYY-MM-DD` (e.g. `"2026-12-18"`, `"2027-01-08"`) — `/options/chain` rejects `M/D/YYYY` with `400`.
+3. Call `/options/chain`. Put the numeric id in `ticker_id` and the `YYYY-MM-DD` date in `expiration_date`. The chain does not take the slug. See [options_chain.py](../../Examples/options_chain.py).
 
 ## Symbol research
 
@@ -41,9 +42,10 @@ Pick the tab you are rendering. Do not call every sub-resource up front.
 1. News: `/symbols/{slug}/news`. Set `filter_category` only when you want one symbol-news category. Omit it to get all of them. Use `news_card` for the summary list.
 2. Filings: `/symbols/{slug}/sec-filings`. Set `filter_filing_category` to the tab you are showing.
 3. Transcripts or slides: `/symbols/{slug}/transcripts`. Set `filter_only` to which of the two you want.
-4. A statement: `/symbols/{slug}/fundamentals_metrics`. Set `period_type`, `statement_type`, and `target_currency`.
+4. A statement: `/symbols/{slug}/fundamentals_metrics`. Set `period_type`, `statement_type`, and `target_currency`. Skip columns where `value === false` (`class: "archive-lock"`).
 5. One field for a chart: `/symbols/{slug}/fundamentals`. Set `period_type`, `filter_field`, and `filter_limit`. This is not the statement route.
 6. Dividends: `/symbols/{slug}/dividends`. Set `years`, `group_by`, and `sort`.
+7. Ratings & grades: `/ticker-metric-grades` (`1–13` -> `A+`..`F`) and `/symbols/{slug}/rating/periods` (`filter_periods=0,3,6` **month** offsets; batch `/symbols/rating/periods` uses `period_type=weeks` with **week** offsets `0,1,2,4`).
 
 On `analysis`, `news`, `transcripts`, `press-releases`, and `related-analysis`, the query `id` is the slug. Omit it. The route uses the path slug.
 

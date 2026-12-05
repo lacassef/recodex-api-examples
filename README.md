@@ -116,6 +116,8 @@ Runnable clients and a server-side proxy: [allsportsapi/Examples](allsportsapi/E
 
 Sport-specific visualizers: [football shotmap / heatmap / lineups / momentum / average positions](allsportsapi/Footapi/), [basketball shotmap / lineups & box score](allsportsapi/Basketapi/), [tennis & cup-tree bracket](allsportsapi/Tennisapi/).
 
+Financial examples & visualizers (SKAlpha): [Python & JavaScript clients](skalpha/Examples/README.md) (live quotes, symbol overview, price charts, financials & estimates, options chains, earnings calendar, news & SEC filings) and [HTML visualizers](skalpha/Visualizers/README.md) (price chart, symbol fundamentals, options chain).
+
 ## OpenAPI specs
 
 Import into Swagger UI, Postman, Insomnia, or a client generator.
@@ -135,7 +137,10 @@ Import into Swagger UI, Postman, Insomnia, or a client generator.
 - [Daily matches](allsportsapi/DailyMatches.md) — how to assemble a day's schedule
 - [AllScores](allscores/README.md) — scores, games, competitions, athletes, odds
 - [LivescoresAPI](livescores/README.md) — scoreboards, feeds, matches, rankings
-- [SKAlpha](skalpha/README.md) — quotes, news, symbols, screeners
+- [SKAlpha](skalpha/README.md) — quotes, charts, options chains, financials, grades, news, screeners
+  - [SKAlpha workflows](skalpha/docs/guides/workflows.md) & [FAQ](skalpha/docs/guides/faq.md)
+  - [SKAlpha response models](skalpha/Models/README.md) — JSON:API, quotes, charts, options, statements, grades
+  - [SKAlpha Python/JS examples](skalpha/Examples/README.md) & [HTML visualizers](skalpha/Visualizers/README.md)
 
 ## For coding agents
 

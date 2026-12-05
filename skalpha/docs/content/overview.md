@@ -9,7 +9,7 @@ News, articles, press releases, filings, authors, and the feed. Parameter shape,
 | Route | Purpose | Required | Optional | Notes |
 | --- | --- | --- | --- | --- |
 | `/api/skalpha/breaking-news` | Short headlines. | — | `lang` | No other parameters. |
-| `/api/skalpha/news` | List with a category. | — | `fields_news`, `fields_tag`, `filter_category`, `filter_since`, `filter_until`, `filter_unread`, `include`, `lang`, `page_size`, `page_number` | Example include: `primaryTickers,secondaryTickers`. `filter_unread=true` limits the list to unread items. |
+| `/api/skalpha/news` | List with a category. | — | `fields_news`, `fields_tag`, `filter_category`, `filter_since`, `filter_until`, `filter_unread`, `include`, `lang`, `page_size`, `page_number` | Use `include=primaryTickers,secondaryTickers` (passing `author` on `/news` returns `400`). `filter_unread=true` limits the list to unread items. |
 | `/api/skalpha/news/trending` | Trending. | — | `filter_category`, `include`, `page_size`, `page_number` | Category `market-news::all` or `market-news::trending`. Include `author`. |
 | `/api/skalpha/news/{id}` | One news item. | `id` | `include`, `lang`, `sa_page_url`, `sa_referrer`, `sa_query` | Include `author,primaryTickers,secondaryTickers,otherTags`. `sa_page_url` is the `links.self` path. |
 | `/api/skalpha/news/{id}/comment-maps` | Comment ids. | `id` | `include`, `sort`, `lang` | `include=user`, `sort=-top_parent_id`. |

@@ -16,13 +16,15 @@ The route exists and there is no data for those parameters. Do not repeat the sa
 
 ## The 400 does not name the bad field
 
-A `400` with `title: Bad Request` and a `request_id` does not name the parameter. Check the name and the enum in the OpenAPI.
+A `400` with `title: Bad Request` and a `request_id` does not name the parameter. Check the name, date format, and enum in the OpenAPI.
 
-A `400` whose body is the string `invalid parameters` names `filter_since=0`, `filter_until=0`, or `page_number=0`. Omit those parameters instead of sending `0`. `filter_periods=0` is different: on rating periods, `0` is the current week.
+A `400` with an `errors[]` array (for example `{"errors":[{"code":"400","detail":"author is not specified as a relationship on MobileApi::V3::List::NewsSerializer","status":"400","title":"Bad Request"}]}`) names an invalid `include` relationship on JSON:API routes. Note that `/api/skalpha/news` accepts `primaryTickers,secondaryTickers` (not `author`), while `/news/{id}` and `/symbols/{slug}/news` accept `author`.
+
+A `400` whose body is the string `invalid parameters` names `filter_since=0`, `filter_until=0`, or `page_number=0`. Omit those parameters instead of sending `0`. `filter_periods=0` is different: on rating periods, `0` is the current period.
 
 ## What are 502, 503, and 504?
 
-The response could not be obtained. The body is `{"error":{"status","title","request_id"}}`.
+The response could not be obtained. The body is `{"error":{"status","title","request_id"}}`, or on a RapidAPI gateway timeout (`504`), `{"messages":"The request to the API has timed out...","info":"..."}`. Use a `25s` timeout, avoid large concurrent bursts, and retry with exponential backoff.
 
 ## How big is a page?
 
@@ -88,6 +90,26 @@ Yes, on the earnings calendar, when you want that call. A bool you do not want i
 ## Should I send lang, isMounting, or undefined?
 
 `lang` is `en`, or omit it. Do not send `undefined`. Do not send `isMounting`. Do not send a parameter the operation does not list.
+
+## Why does /options/chain return 400?
+
+`/symbols/{slug}/option-expirations` returns unpadded US dates (`"12/18/2026"`, `"1/8/2027"`), whereas `/options/chain` requires zero-padded `YYYY-MM-DD` (`"2026-12-18"`, `"2027-01-08"`). Convert `M/D/YYYY` to `YYYY-MM-DD` before calling `/options/chain`.
+
+## How do grades and ratings work?
+
+On `/ticker-metric-grades` and `/symbols/{slug}/rating/periods`, factor grades are integers `1`–`13` (`1 = A+`, `2 = A`, `3 = A-`, `4 = B+`, `5 = B`, `6 = B-`, `7 = C+`, `8 = C`, `9 = C-`, `10 = D+`, `11 = D`, `12 = D-`, `13 = F`). Overall `quantRating`, `authorsRating`, and `sellSideRating` scores run from `1.0` to `5.0` (`>= 4.5` Strong Buy, `>= 3.5` Buy, `>= 2.5` Hold, `>= 1.5` Sell, `< 1.5` Strong Sell). Note that `meta.is_locked: true` on recent rating periods may omit Quant/Author fields while still returning `sellSideRating`.
+
+## What is archive-lock in statements?
+
+Columns older than the latest ~5 fiscal periods carry `"value": false` and `"class": "archive-lock"` with no `raw_value`. Skip or grey out locked cells when rendering tables and charts.
+
+## /symbols/{slug} or /symbol-data/profile?
+
+`/symbols/{slug}` returns the full equity/security profile, GICS classification, and `companyInfo` (`businessDescription`, `numberOfEmployees`, HQ) in `included[]`. `/symbol-data/profile` returns ETF/fund-specific fields (`issuer`, `etfType`, `inceptionDate`), which are `null` for common stocks.
+
+## How do I download a filing PDF?
+
+`/filings/pdf/{id}` returns raw `application/pdf` bytes and requires `X-RapidAPI-Key` and `X-RapidAPI-Host`. Do not point `<a href>` or `<iframe>` directly at the RapidAPI URL: proxy it through your backend ([server_proxy_flask.py](../../Examples/server_proxy_flask.py)) or fetch it as a `Blob`.
 
 ## Can I call a route that is not in the OpenAPI?
 

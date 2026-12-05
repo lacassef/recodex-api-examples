@@ -94,7 +94,7 @@ When the operation lists `sa_page_url`, send the `links.self` path, with no host
 
 ## Errors
 
-`400` is an invalid parameter. The body has `title: Bad Request` and a `request_id`. The field name is not in the JSON. Check the name and the enum in the YAML.
+`400` is an invalid parameter. Gateway validation returns `{"error":{"status":400,"title":"Bad Request","request_id":"..."}}`, while JSON:API serializer errors (such as passing an unsupported `include` like `author` on `/news`) return `{"errors":[{"code":"400","detail":"...","status":"400","title":"Bad Request"}]}`. Check the parameter name, date format (`YYYY-MM-DD` on `/options/chain`), and enum in the YAML.
 
 Another `400` is the string `invalid parameters`. The causes named in that text are `filter_since=0`, `filter_until=0`, and `page_number=0`.
 

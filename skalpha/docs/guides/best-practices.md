@@ -4,7 +4,7 @@ Send the parameters the operation lists in the OpenAPI, with the enum values. Th
 
 ## Send only the fields you need
 
-News list: `include=primaryTickers,secondaryTickers` and a `page_size` of 5, 10, or 25. Filings: `include=formType`. Article author: `include=authorResearch,userBioTags`. Use the include for that resource.
+News list (`/news`): `include=primaryTickers,secondaryTickers` (do not pass `author` on `/news` — reserve `author` for `/news/{id}` and `/symbols/{slug}/news`) and a `page_size` of 5, 10, or 25. Filings: `include=formType`. Article author: `include=authorResearch,userBioTags`. Use the include for that resource.
 
 `fields_news`, `fields_article`, and `fields_tag` shrink the object. Article trending: `fields_article=title,links,author` and `fields_author=nick,image`. Without those fields, the list is larger.
 
@@ -64,7 +64,7 @@ Read the response `Cache-Control` before repeating the same URL. Fire the list o
 
 ## Error without a field name
 
-A `400` with `title: Bad Request` does not name the parameter. Check the name and the enum in the YAML. A `400` with the string `invalid parameters` names `filter_since=0`, `filter_until=0`, and `page_number=0`.
+A `400` with `title: Bad Request` does not name the parameter (while JSON:API `errors[]` names unsupported `include` fields). Check the name, date format, and enum in the YAML. A `400` with the string `invalid parameters` names `filter_since=0`, `filter_until=0`, and `page_number=0`.
 
 An empty `204` means there is no data for those parameters. Do not repeat the same request.
 

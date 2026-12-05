@@ -21,7 +21,7 @@ With no time bound, omit `filter_since` and `filter_until`. Do not send `0`.
 | --- | --- | --- | --- | --- |
 | `/api/skalpha/symbols/{slug}/dividends` | Dividend history. | `slug` | `years`, `group_by`, `sort` | `group_by`: `year`, `fiscal_year`, `month`. Sort example: `-date`. `years`: 1, 5, or 12. |
 | `/api/skalpha/symbols/{slug}/splits` | Splits. | `slug` | — | — |
-| `/api/skalpha/symbols/{slug}/option-expirations` | Dates for the chain. | `slug` | — | The next step is `/options/chain` with the numeric id. |
+| `/api/skalpha/symbols/{slug}/option-expirations` | Dates for the chain. | `slug` | — | Returns `M/D/YYYY` strings. Convert to `YYYY-MM-DD` before calling `/options/chain` with the numeric id. |
 | `/api/skalpha/symbols/{slug}/payout_ratios` | Payout by period. | `slug` | — | — |
 | `/api/skalpha/symbols/{slug}/shares` | Count and float. | `slug` | — | — |
 | `/api/skalpha/symbols/{slug}/invested_etfs` | ETFs that hold the symbol. | `slug` | — | — |
@@ -53,7 +53,7 @@ With no time bound, omit `filter_since` and `filter_until`. Do not send `0`.
 | Route | Purpose | Required | Optional | Notes |
 | --- | --- | --- | --- | --- |
 | `/api/skalpha/symbols/{slug}/author_ratings` | Author ratings. | `slug` | `include`, `filter_type`, `page_size`, `page_number` | Include `article,author`. `filter_type`: `very_bullish`, `bullish`, `neutral`, `bearish`, `very_bearish`, comma-separated. Example: `page_size=3`. |
-| `/api/skalpha/symbols/{slug}/rating/periods` | Offsets for one symbol. | `slug` | `filter_periods` | Example: `0,3,6`. `0` is the current week. |
+| `/api/skalpha/symbols/{slug}/rating/periods` | Month offsets for one symbol. | `slug` | `filter_periods` | Month offsets `0,3,6`. `0` is the current period (`meta.is_locked` may hide Quant/Author scores on recent offsets). |
 | `/api/skalpha/symbols/rating/periods` | The same, in a batch. | `slugs_list`, `period_type` | `filter_periods` | `slugs_list=tgt,wmt` and `period_type=weeks`. Offsets: `0`, `1`, `2`, `4`. |
 | `/api/skalpha/symbols/{slug}/rating/histories` | Daily history. | `slug` | `filter_from`, `page_size`, `page_number` | Example: `page_number=1`. |
 | `/api/skalpha/symbols/{slug}/discussions` | Recent threads. | `slug` | `include`, `page_size` | No `page_number` on this route. |

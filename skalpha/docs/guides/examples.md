@@ -1,6 +1,14 @@
 # Examples
 
-Host is `skalpha1.p.rapidapi.com`. Send `X-RapidAPI-Key` and `X-RapidAPI-Host` with it. The names are the OpenAPI names. Numeric ids (`62`, `4938289`, `4635195`) are TGT examples. Another ticker has another id.
+Host is `skalpha1.p.rapidapi.com`. Send `X-RapidAPI-Key` and `X-RapidAPI-Host` on every call (set `export RAPIDAPI_KEY="your_key_here"` first). The parameter names are the OpenAPI names. Numeric ids (`62`, `146`, `4938289`, `4635195`) are TGT/AAPL examples; another ticker has another id.
+
+For runnable Python and JavaScript clients (including auth, retries, and parsing), see [Examples/](../../Examples/README.md).
+
+```sh
+AUTH=(-H "X-RapidAPI-Key: $RAPIDAPI_KEY" -H "X-RapidAPI-Host: skalpha1.p.rapidapi.com")
+```
+
+Pass `"${AUTH[@]}"` on each `curl` below.
 
 ## Market
 
@@ -29,7 +37,7 @@ One-year chart. `62` is the TGT id in these examples.
 curl "https://skalpha1.p.rapidapi.com/api/skalpha/charts/lua?ticker_id=62&period=1Y"
 ```
 
-Options chain. The date comes from `/symbols/TGT/option-expirations`.
+Options chain. `/symbols/TGT/option-expirations` returns `M/D/YYYY` strings; convert the chosen date to `YYYY-MM-DD` before calling `/options/chain`.
 
 ```sh
 curl "https://skalpha1.p.rapidapi.com/api/skalpha/symbols/TGT/option-expirations"
@@ -91,7 +99,7 @@ curl "https://skalpha1.p.rapidapi.com/api/skalpha/ticker-metric-grades?filter_sl
 curl "https://skalpha1.p.rapidapi.com/api/skalpha/symbols/tgt/sector_metrics?filter_fields=analysts_up,analysts_down,analysts_up_percent,analysts_down_percent"
 ```
 
-Rating offsets `0`, `3`, and `6`. The batch route, with no slug in the path, takes `period_type=weeks`.
+Rating month offsets `0`, `3`, and `6` on one symbol. The batch route, with no slug in the path, takes `period_type=weeks` and week offsets `0,1,2,4`.
 
 ```sh
 curl "https://skalpha1.p.rapidapi.com/api/skalpha/symbols/tgt/rating/periods?filter_periods=0,3,6"
@@ -119,7 +127,7 @@ List and trending. An article category and a news category do not mix. `stock-id
 curl "https://skalpha1.p.rapidapi.com/api/skalpha/articles?filter_category=latest-articles&include=author,primaryTickers,secondaryTickers,sentiments&page_size=10&page_number=1&lang=en"
 curl "https://skalpha1.p.rapidapi.com/api/skalpha/articles/trending?filter_category=latest-articles&fields_article=title,links,author&fields_author=nick,image&include=author&page_size=10"
 curl "https://skalpha1.p.rapidapi.com/api/skalpha/news?filter_category=market-news::notable-calls-insights&fields_news=title,publish_on&include=primaryTickers,secondaryTickers&page_size=25&lang=en"
-curl "https://skalpha1.p.rapidapi.com/api/skalpha/news/trending?filter_category=market-news::all&include=author&page_size=25&page_number=1"
+curl "https://skalpha1.p.rapidapi.com/api/skalpha/news/trending?filter_category=market-news::all&include=primaryTickers,secondaryTickers&page_size=25&page_number=1"
 curl "https://skalpha1.p.rapidapi.com/api/skalpha/full-news/trending?filter_category=market-news::trending&fields_news=title,date,comment_count&fields_tag=slug,name&include=primaryTickers,secondaryTickers&page_size=50&page_number=1"
 ```
 
@@ -194,7 +202,7 @@ curl "https://skalpha1.p.rapidapi.com/api/skalpha/sector-metrics?filter_fields=a
 curl "https://skalpha1.p.rapidapi.com/api/skalpha/dividend-investing"
 ```
 
-Fundamental chart series and profile.
+Fundamental chart series and ETF/fund profile (`issuer`, `etfType`, `inceptionDate`). For stock company descriptions, use `/symbols/{slug}`.
 
 ```sh
 curl "https://skalpha1.p.rapidapi.com/api/skalpha/symbol-data/charting?slugs_list=tgt&metrics=total_assets,total_liabilities,total_revenue&start=2025-09-30&end=2026-09-30"
