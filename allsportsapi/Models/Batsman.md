@@ -9,6 +9,37 @@ context (`fowOver`, `fowScore`).
 
 **Related models:** [Inning](Inning.md) · [Player](Player.md).
 
+### Example (trimmed)
+
+```json
+{
+  "player": { "id": 1015799, "name": "Oliver Davies", "shortName": "O Davies", "position": "BM" },
+  "playerName": "O Davies",
+  "score": 30,
+  "balls": 48,
+  "s4": 4,
+  "s6": 1,
+  "fowScore": 75,
+  "fowOver": 16.5,
+  "wicketBowler": { "id": 972545, "name": "Aaron Hardie" },
+  "wicketBowlerName": "Aaron Hardie",
+  "wicketTypeId": 1,
+  "wicketTypeName": "Bowled"
+}
+```
+
+## Verified `wicketTypeId` values
+
+| `wicketTypeId` | `wicketTypeName` |
+|---------------:|------------------|
+| `1` | `Bowled` |
+| `2` | `LBW` |
+| `3` | `Caught` |
+| `4` | `Stumped` |
+| `8` | `Not out` |
+| `9` | `Did not bat` |
+| `10` | `Batting` |
+
 ## Properties
 
 - **balls** (`number`):

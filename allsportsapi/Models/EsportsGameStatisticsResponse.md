@@ -5,7 +5,18 @@
 `shouldReverseTeams` hint for display. This is the object returned by the esports
 game‑statistics endpoint.
 
+**Where you'll see it:** `GET /api/esport/game/{gameId}/statistics`.
+
 **Related models:** [EsportsGameStatistics](EsportsGameStatistics.md) · [Event](Event.md).
+
+### Example (trimmed)
+
+```json
+{
+  "homeStatistics": { "color": 1, "kills": 13, "goldEarned": 72611, "towerKills": 3 },
+  "awayStatistics": { "color": 0, "kills": 13, "goldEarned": 76267, "towerKills": 9 }
+}
+```
 
 ## Properties
 

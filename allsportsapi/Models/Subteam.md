@@ -2,17 +2,34 @@
 
 A **Subteam** is a side affiliated with a parent [Team](Team.md). It models things
 like the two players of a tennis/badminton doubles pair, the members of a relay team,
-or a reserve/junior squad. On a `Team` you'll find them as `subTeam1` and `subTeam2`.
+or a reserve/junior squad. On a doubles `Team` (`type: 2`), partners appear in
+`subTeams` (or `subTeam1` / `subTeam2` where used).
 
-**Where you'll see it:** doubles and team‑of‑individuals events, and affiliated‑squad
+**Where you'll see it:** doubles and team-of-individuals events, and affiliated-squad
 relationships.
 
 **Related models:** [Team](Team.md) · [Player](Player.md).
 
+### Example (trimmed)
+
+```json
+{
+  "id": 223528,
+  "name": "Boris Arias",
+  "shortName": "B. Arias",
+  "slug": "arias-boris",
+  "nameCode": "ARI",
+  "type": 1,
+  "national": false,
+  "userCount": 139,
+  "country": { "alpha2": "BO", "alpha3": "BOL", "name": "Bolivia", "slug": "bolivia" }
+}
+```
+
 ## Properties
 
-- **country** (`Country`):
-    - Represents the country where the sub-team is based or registered.
+- **country** (`object`):
+    - Country object (`alpha2`, `alpha3`, `name`, `slug`).
 
 - **disabled** (`boolean`):
     - A flag indicating whether the sub-team is currently disabled or inactive.
@@ -36,7 +53,7 @@ relationships.
     - A URL-friendly identifier for the sub-team.
 
 - **type** (`number`):
-    - Indicates the type of sub-team, which could relate to its level, category, or affiliation within the organization.
+    - Competitor kind (`1` individual athlete).
 
 - **userCount** (`number`):
     - The number of users or fans associated with or following the sub-team.

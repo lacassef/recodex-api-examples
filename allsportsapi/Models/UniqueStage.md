@@ -9,13 +9,28 @@ leg within a larger event structure. It is most relevant to sports organised in 
 **Related models:** [Category](Category.md) · [UniqueTournament](UniqueTournament.md) ·
 [Tournament](Tournament.md).
 
+### Example (trimmed)
+
+```json
+{
+  "id": 40,
+  "name": "Formula 1",
+  "slug": "formula-1",
+  "liveActivityEnabled": true,
+  "category": { "id": 36, "name": "Formula 1", "slug": "formula-1", "flag": "formula-1" }
+}
+```
+
 ## Properties
 
 - **category** (`Category`):
-    - The category or division to which the stage belongs, such as a particular round or level within a tournament.
+    - [Category](Category.md) to which the stage belongs.
 
 - **id** (`number`):
-    - A unique identifier for the stage.
+    - Unique identifier for the stage.
+
+- **liveActivityEnabled** (`boolean`):
+    - Whether live activity tracking is enabled for this stage.
 
 - **name** (`string`):
     - The official name of the stage. This could refer to the stage's round name, like "Quarterfinals" or "Group Stage".

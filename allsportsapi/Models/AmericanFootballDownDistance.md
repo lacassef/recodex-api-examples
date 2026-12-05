@@ -9,6 +9,19 @@ spotted, which team has possession and whether they're in goal‑to‑go range. 
 
 **Related models:** [Event](Event.md).
 
+### Example (illustrative)
+
+```json
+{
+  "currentDown": 2,
+  "currentYardsToFirstDown": 7,
+  "currentYardline": 38,
+  "currentPossession": 4389,
+  "currentTeamHalf": 2,
+  "isGoalPossession": false
+}
+```
+
 ## Properties
 
 - **currentDown** (`number`):

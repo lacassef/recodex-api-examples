@@ -5,10 +5,43 @@ the running score and wickets, overs bowled, all the extras (byes, leg‑byes, w
 no‑balls, penalties) and the batting partnerships. Limited‑overs matches have two
 innings; multi‑day formats can have up to four.
 
-**Where you'll see it:** cricket match‑detail / scorecard endpoints.
+**Where you'll see it:** `GET /api/cricket/match/{id}/innings` (`{ "innings": [ ... ] }`).
 
 **Related models:** [Batsman](Batsman.md) · [Team](Team.md) · [Player](Player.md) ·
-[Event](Event.md).
+[Event](Event.md) · [Score](Score.md).
+
+### Example (trimmed)
+
+```json
+{
+  "id": 92581,
+  "number": 1,
+  "score": 405,
+  "wickets": 10,
+  "overs": 96.4,
+  "extra": 15,
+  "bye": 2,
+  "legBye": 4,
+  "wide": 7,
+  "noBall": 2,
+  "penalty": 0,
+  "battingTeam": { "id": 187539, "name": "New South Wales" },
+  "bowlingTeam": { "id": 187545, "name": "Western Australia" },
+  "battingLine": [],
+  "bowlingLine": [
+    {
+      "player": { "id": 967239, "name": "Lance Morris", "position": "B" },
+      "playerName": "Lance Morris",
+      "over": 21,
+      "maiden": 2,
+      "run": 102,
+      "wicket": 3,
+      "wide": 2,
+      "noBall": 0
+    }
+  ]
+}
+```
 
 ## Properties
 
@@ -19,7 +52,7 @@ innings; multi‑day formats can have up to four.
     - The team that is batting during this inning.
 
 - **bowlingLine** (`array of Bowler`):
-    - A list of bowlers who are part of the bowling lineup for the inning.
+    - Bowlers in this inning. Each entry contains `player` ([Player](Player.md)), `playerName` (`string`), `over` (`number`), `maiden` (`number`), `run` (`number`), `wicket` (`number`), `wide` (`number`), and `noBall` (`number`).
 
 - **bowlingTeam** (`Team`):
     - The team that is bowling during this inning.

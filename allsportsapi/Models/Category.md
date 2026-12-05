@@ -12,10 +12,25 @@ directly.
 **Related models:** [UniqueTournament](UniqueTournament.md) · [Tournament](Tournament.md).
 See the [FAQ](../FAQ.md) for the full "list all leagues" recipe.
 
+### Example (trimmed)
+
+```json
+{
+  "id": 1,
+  "name": "England",
+  "slug": "england",
+  "alpha2": "EN",
+  "flag": "england",
+  "priority": 10,
+  "sport": { "id": 1, "name": "Football", "slug": "football" },
+  "country": { "alpha2": "EN", "alpha3": "ENG", "name": "England", "slug": "england" }
+}
+```
+
 ## Properties
 
 - **alpha2** (`string`):
-    - A two-letter code representing the category, possibly related to a country code or short identifier.
+    - Two-letter country/region code (e.g. `"EN"`, `"ES"`).
 
 - **events** (`array of object`):
     - A list of events associated with this category.
@@ -27,7 +42,7 @@ See the [FAQ](../FAQ.md) for the full "list all leagues" recipe.
     - Contains translations for various fields related to the category, supporting internationalization and localization.
 
 - **flag** (`string`):
-    - A flag or marker associated with the category, potentially representing its status, importance, or a country flag.
+    - Flag slug used for country or tour icon lookup (e.g. `"england"`, `"challenger"`).
 
 - **hasEventPlayerStatistics** (`boolean`):
     - A flag indicating whether player statistics are available for events within this category.
@@ -42,43 +57,43 @@ See the [FAQ](../FAQ.md) for the full "list all leagues" recipe.
     - A flag indicating whether content or data related to the category is currently being downloaded.
 
 - **isPinnedSection** (`boolean`):
-    - Indicates whether this category is a pinned section, possibly prioritizing it in a list or menu.
+    - Whether this category is pinned in navigation menus.
 
 - **isPopular** (`boolean`):
-    - A flag indicating whether the category is popular, potentially based on user engagement or relevance.
+    - Whether this category is flagged as popular.
 
 - **isPopularSection** (`boolean`):
-    - Indicates whether this category is part of a popular section, which might be highlighted or featured prominently.
+    - Whether this category belongs to a popular section.
 
 - **isSection** (`boolean`):
-    - A flag indicating whether the category represents a section within a larger grouping or hierarchy.
+    - Whether this entry represents a section header.
 
 - **liveEvents** (`number`):
-    - The number of live events currently ongoing within this category.
+    - Number of live events currently in progress in this category.
 
 - **mccList** (`array of number`):
-    - A list of MCC (Mobile Country Code) values associated with the category, which may be used for geographic or network-related purposes.
+    - Mobile Country Code (MCC) list associated with this category.
 
 - **name** (`string`):
-    - The name of the category.
+    - Display name of the category.
 
 - **priority** (`number`):
-    - A priority level assigned to the category, which could determine its order or prominence in displays.
+    - Display sort priority.
 
 - **remainingLeagues** (`number`):
-    - The number of leagues or subcategories remaining within this category, possibly used to indicate available content.
+    - Number of remaining leagues in this category.
 
 - **slug** (`string`):
-    - A URL-friendly identifier for the category, often used for routing or referencing in web applications.
+    - URL-friendly identifier for the category.
 
-- **sport** (`Sport`):
-    - The sport associated with this category, such as football, basketball, or tennis.
+- **sport** (`object`):
+    - Sport object (`id`, `name`, `slug`).
 
 - **totalEvents** (`number`):
-    - The total number of events within this category.
+    - Total number of events in this category (present on calendar/live category summaries).
 
-- **type** (`CategoryType`):
-    - The type of category, which might indicate its nature or role within the broader application.
+- **type** (`string`):
+    - Category type identifier.
 
 - **uniqueTournamentIds** (`array of number`):
-    - A list of unique tournament IDs associated with this category, linking it to specific competitions or leagues.
+    - List of [UniqueTournament](UniqueTournament.md) IDs in this category.

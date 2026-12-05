@@ -11,7 +11,21 @@ category → tournament tree used to enumerate all leagues of a sport (see the
 [FAQ](../FAQ.md)).
 
 **Related models:** [Category](Category.md) · [UniqueTournament](UniqueTournament.md) ·
-[UniqueStage](UniqueStage.md) · [Event](Event.md).
+[Season](Season.md) · [UniqueStage](UniqueStage.md) · [Event](Event.md).
+
+### Example (trimmed)
+
+```json
+{
+  "id": 1,
+  "name": "Premier League",
+  "slug": "premier-league",
+  "priority": 704,
+  "isLive": false,
+  "category": { "id": 1, "name": "England", "alpha2": "EN" },
+  "uniqueTournament": { "id": 17, "name": "Premier League", "slug": "premier-league" }
+}
+```
 
 ## Properties
 
@@ -40,16 +54,16 @@ category → tournament tree used to enumerate all leagues of a sport (see the
     - The official name of the tournament.
 
 - **order** (`number`):
-    - Represents the order or ranking of the tournament within a list or series of tournaments, possibly indicating its significance or sequence.
+    - Display sort order within a list of tournaments.
 
 - **roundPrefix** (`string`):
-    - A prefix used for the tournament rounds, often used to label or name different stages of the competition (e.g., "Quarterfinal", "Semifinal").
+    - Prefix used when formatting round labels (e.g. `"Quarterfinal"`, `"Semifinal"`).
 
 - **season** (`Season`):
-    - Represents the season in which the tournament is taking place. This can include information about the specific year or cycle of the competition.
+    - [Season](Season.md) for this tournament edition.
 
 - **slug** (`string`):
-    - A URL-friendly identifier for the tournament.
+    - URL-friendly identifier for the tournament.
 
 - **uniqueTournament** (`UniqueTournament`):
-    - Represents a unique instance or version of the tournament, which could be specific to a certain year, season, or variant of the competition.
+    - Parent [UniqueTournament](UniqueTournament.md) across seasons (`uniqueTournament.id` is the ID expected by standings and schedule routes).

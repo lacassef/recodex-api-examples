@@ -29,17 +29,16 @@ endpoint (`image/png`) — see [Examples](../Examples/).
 }
 ```
 
-> ℹ️ Monetary fields (`marketValueRaw`, `proposedMarketValueRaw`) use a `Money` object
-> (amount + currency). Dates (`dateOfBirthTimestamp`, `contractUntilTimestamp`) are
-> UNIX seconds.
+> ℹ️ Monetary fields (`marketValueRaw`, `proposedMarketValueRaw`) use `{ "value": number, "currency": string }` (for example `{ "value": 7800000, "currency": "EUR" }`). Dates (`dateOfBirthTimestamp`, `contractUntilTimestamp`) are Unix seconds.
+> Common `position` codes: `"G"` (goalkeeper), `"D"` (defender), `"M"` (midfielder), `"F"` (forward) in football; `"BM"` (batsman), `"B"` (bowler), `"AR"` (all-rounder), `"WK"` (wicketkeeper) in cricket. `gender` is `"M"` or `"F"`.
 
 ## Properties
 
 - **contractUntilTimestamp** (`number`):
     - A timestamp indicating the date until which the player's current contract is valid.
 
-- **country** (`Country`):
-    - The player's country of nationality.
+- **country** (`object`):
+    - Player's country (`alpha2`, `alpha3`, `name`, `slug`).
 
 - **cricketPlayerInfo** (`CricketPlayerInfo`):
     - Specialized information pertinent to players in cricket, detailing aspects like batting style, bowling style, and cricket-specific statistics.
@@ -80,8 +79,8 @@ endpoint (`image/png`) — see [Examples](../Examples/).
 - **managerId** (`number`):
     - An identifier linking the player to a manager or agent.
 
-- **marketValueRaw** (`Money`):
-    - The player's current market value as a monetary amount.
+- **marketValueRaw** (`object`):
+    - Current market value as `{ "value": number, "currency": string }`.
 
 - **name** (`string`):
     - The player's full name.
@@ -92,8 +91,8 @@ endpoint (`image/png`) — see [Examples](../Examples/).
 - **preferredFoot** (`string`):
     - Indicates the player's preferred foot for playing (e.g., right, left, both).
 
-- **proposedMarketValueRaw** (`Money`):
-    - A proposed market value, potentially used during transfer negotiations or contract renewals.
+- **proposedMarketValueRaw** (`object`):
+    - Proposed market value as `{ "value": number, "currency": string }`.
 
 - **retired** (`boolean`):
     - Indicates whether the player has retired from professional play.

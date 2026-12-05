@@ -1,69 +1,109 @@
 # EventStatisticsItem
 
-An **EventStatisticsItem** is a single statistic row comparing the two teams — e.g.
-"Ball possession 62% / 38%" or "Shots on target 7 / 3". It carries both display strings
-(`home`, `away`), raw numbers (`homeValue`, `awayValue`), optional totals, and
-rendering hints (`renderType`, `compareCode`, `shouldRoundToInt`) so a UI can draw bars
-or pick a winner. The `name` tells you which metric the row represents.
+An **EventStatisticsItem** is a single statistic row comparing both teams — e.g. `"Ball possession"` (`"42%"` / `"58%"`) or `"Long balls"` (`"25/66 (38%)"` / `"20/53 (38%)"`). It carries pre-formatted display strings (`home`, `away`), raw numeric values (`homeValue`, `awayValue`), optional denominators (`homeTotal`, `awayTotal`), and rendering/comparison metadata.
 
-**Where you'll see it:** inside an [EventStatisticsGroup](EventStatisticsGroup.md)'s
-`statisticsItems`.
+**Where you'll see it:** inside an [EventStatisticsGroup](EventStatisticsGroup.md)'s `statisticsItems`.
 
-**Related models:** [EventStatistics](EventStatistics.md) ·
-[EventStatisticsPeriod](EventStatisticsPeriod.md).
+**Related models:** [EventStatistics](EventStatistics.md) · [EventStatisticsPeriod](EventStatisticsPeriod.md).
+
+### Examples (trimmed)
+
+Standard metric (`renderType: 1`) and ratio metric (`renderType: 3`):
+
+```json
+{
+  "name": "Expected goals",
+  "home": "1.41",
+  "away": "2.90",
+  "compareCode": 2,
+  "statisticsType": "positive",
+  "valueType": "event",
+  "homeValue": 1.41,
+  "awayValue": 2.9,
+  "renderType": 1,
+  "key": "expectedGoals"
+}
+```
+
+```json
+{
+  "name": "Long balls",
+  "home": "25/66 (38%)",
+  "away": "20/53 (38%)",
+  "compareCode": 1,
+  "statisticsType": "positive",
+  "valueType": "team",
+  "homeValue": 25,
+  "awayValue": 20,
+  "homeTotal": 66,
+  "awayTotal": 53,
+  "renderType": 3,
+  "key": "accurateLongBalls"
+}
+```
 
 ## Properties
 
 - **addBottomPadding** (`boolean`):
-    - A flag indicating whether bottom padding should be added when rendering this statistic, which may affect the layout or spacing in the display.
+    - UI spacing hint indicating extra bottom padding below this row.
+
+- **avgRatingVersion** (`number`):
+    - Rating formula version when present on rating-related stats.
 
 - **away** (`string`):
-    - A string representing the away team’s label or name for the statistic.
+    - Pre-formatted display string for the away team (e.g. `"58%"`, `"2.90"`, `"20/53 (38%)"`).
 
 - **awayTotal** (`number`):
-    - The total value of the statistic for the away team. This can be used for aggregated or cumulative statistics.
+    - Denominator / total attempts for the away team when `valueType` is `"team"` (`renderType` `3` or `4`).
 
 - **awayValue** (`number`):
-    - The specific value of the statistic for the away team. This is a raw numeric value.
+    - Raw numeric value for the away team.
 
 - **compareCode** (`number`):
-    - A code used for comparison purposes, which may help in sorting, categorizing, or comparing different statistics.
+    - Numeric comparison of `homeValue` vs `awayValue`: `1` (`homeValue > awayValue`), `2` (`awayValue > homeValue`), `3` (`homeValue == awayValue`). Note that `compareCode` compares raw numbers even when `statisticsType` is `"negative"` (e.g. `Fouls`: `8` vs `11` has `compareCode: 2`), so combine it with `statisticsType` to determine which side performed better.
 
 - **hideDivider** (`boolean`):
-    - A flag indicating whether to hide the divider line that might separate this statistic from others in the display.
+    - UI hint indicating the divider line below this row should be hidden.
 
 - **home** (`string`):
-    - A string representing the home team’s label or name for the statistic.
+    - Pre-formatted display string for the home team.
 
 - **homeTotal** (`number`):
-    - The total value of the statistic for the home team. This can be used for aggregated or cumulative statistics.
+    - Denominator / total attempts for the home team when `valueType` is `"team"` (`renderType` `3` or `4`).
 
 - **homeValue** (`number`):
-    - The specific value of the statistic for the home team. This is a raw numeric value.
+    - Raw numeric value for the home team.
 
 - **isExpectedGoals** (`boolean`):
-    - A flag indicating whether this statistic represents expected goals (xG), which is a metric used to estimate the likelihood of goals scored based on various factors.
+    - `true` when the item represents Expected Goals (`xG`).
 
 - **isGoalsPrevented** (`boolean`):
-    - A flag indicating whether this statistic represents goals prevented, which tracks defensive actions or goalkeeper performance.
+    - `true` when the item represents Goals Prevented.
+
+- **key** (`string`):
+    - Stable camelCase identifier for the statistic (e.g. `"ballPossession"`, `"expectedGoals"`, `"accurateLongBalls"`).
 
 - **name** (`string`):
-    - The name of the statistic, which describes what the statistic measures (e.g., "Shots on Target," "Pass Accuracy").
+    - Human-readable statistic label (e.g. `"Ball possession"`, `"Shots on target"`).
 
 - **otherPlayerSelected** (`boolean`):
-    - A flag indicating whether the statistic applies to another player beyond the primary focus, which may affect how it is displayed or calculated.
+    - UI flag used when comparing a secondary selection.
 
 - **renderType** (`number`):
-    - An integer representing the type of rendering or display for this statistic, which may dictate how the data is visualized (e.g., as a bar chart, percentage, or raw number).
+    - Display format code:
+      - `1`: plain number or distance (e.g. `"1.41"`, `"122.5 km"`).
+      - `2`: two-way percentage share summing to 100% (e.g. `"42%"` / `"58%"`).
+      - `3`: `completed/total (pct%)` ratio with `homeTotal` and `awayTotal` (e.g. `"25/66 (38%)"`).
+      - `4`: standalone percentage backed by `homeTotal` and `awayTotal` (e.g. `"60%"` / `"57%"`).
 
 - **shouldReverseTeams** (`boolean`):
-    - A flag indicating whether the teams' roles (home and away) should be reversed when displaying or interpreting the statistic.
+    - Indicates whether home/away orientation should be inverted on display.
 
 - **shouldRoundToInt** (`boolean`):
-    - A flag indicating whether the statistic value should be rounded to an integer when displayed, affecting the precision of the displayed data.
+    - UI hint indicating numeric values should be rounded to whole integers.
 
 - **statisticsType** (`string`):
-    - The type of the statistic, which categorizes it into broader categories such as "Offensive," "Defensive," or "Team Performance."
+    - Whether higher values are better (`"positive"`) or lower values are better (`"negative"`, e.g. fouls, yellow cards, offsides, errors).
 
 - **valueType** (`string`):
-    - The type of value represented by the statistic, such as "Count," "Percentage," or "Rate."
+    - `"event"` for single-value metrics or `"team"` for ratio metrics carrying `homeTotal` / `awayTotal`.

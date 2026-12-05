@@ -1,58 +1,80 @@
 # Transfer
 
-A **Transfer** records the movement of a [Player](Player.md) (or manager) between
-[Team](Team.md)s, including the fee, the direction (from/to), the date and the kind of
-move. The `type` field encodes the nature of the transfer:
+A **Transfer** records the movement of a [Player](Player.md) (or manager) between [Team](Team.md)s, including the fee, direction (`transferFrom` / `transferTo`), date, and transfer `type`:
 
 | `type` | Meaning |
 |--------|---------|
 | `1` | Loan — the player moves temporarily to another team. |
-| `2` | End of loan — the player returns to their original team. |
-| `3` | Permanent transfer — the player is bought/sold outright. |
+| `2` | End of loan — the player returns to their parent team. |
+| `3` | Permanent transfer — the player moves outright (fee or free). |
 
-For draft‑based sports, `round` and `pick` describe the selection slot.
+For draft-based sports, `round` and `pick` describe the selection slot.
 
-**Where you'll see it:** team and player transfer‑history endpoints.
+**Where you'll see it:**
+- `GET /api/transfer?page=1&sort=-transferFee` returns `{ "transfers": [ ... ] }` (paginated across football).
+- `GET /api/team/{id}/transfers` returns `{ "transfersIn": [ ... ], "transfersOut": [ ... ] }` for one club.
+- `GET /api/player/{id}/transfer-history` returns `{ "transferHistory": [ ... ] }` for one player.
 
 **Related models:** [Player](Player.md) · [Team](Team.md).
+
+### Example (trimmed)
+
+```json
+{
+  "id": 3665958,
+  "type": 3,
+  "fromTeamName": "Aston Villa",
+  "toTeamName": "Arsenal",
+  "transferFee": 59600000,
+  "transferFeeDescription": "59.6M €",
+  "transferFeeRaw": { "value": 59600000, "currency": "EUR" },
+  "transferDateTimestamp": 1787270400,
+  "player": { "id": 827679, "name": "Ezri Konsa", "position": "D" },
+  "transferFrom": { "id": 40, "name": "Aston Villa" },
+  "transferTo": { "id": 42, "name": "Arsenal" }
+}
+```
 
 ## Properties
 
 - **fromTeamName** (`string`):
-    - The name of the team from which the player or manager is being transferred.
+    - Name of the team the player or manager is leaving.
 
 - **id** (`number`):
-    - A unique identifier for the transfer.
+    - Unique identifier for the transfer.
 
 - **isManager** (`boolean`):
-    - A flag indicating whether the transfer involves a manager rather than a player.
+    - `true` when the move involves a manager rather than a player.
 
 - **pick** (`number`):
-    - The pick number in the draft or selection process associated with this transfer, if applicable.
+    - Draft pick number in draft-based sports.
 
 - **player** (`Player`):
-    - The player involved in the transfer. If the transfer is for a manager, this field might not be used.
+    - The [Player](Player.md) involved in the transfer.
 
 - **round** (`number`):
-    - The round in which the transfer or draft pick occurred, if applicable.
+    - Draft round number in draft-based sports.
 
 - **toTeamName** (`string`):
-    - The name of the team to which the player or manager is being transferred.
+    - Name of the destination team.
 
 - **transferDateTimestamp** (`number`):
-    - The timestamp representing the date of the transfer, typically in Unix time (seconds since the epoch).
+    - Effective date of the transfer as a Unix timestamp in seconds.
+
+- **transferFee** (`number`):
+    - Numeric fee in the base currency unit (e.g. `59600000`). Absent or `0` for free transfers and undisclosed fees.
 
 - **transferFeeDescription** (`string`):
-    - A textual description of the transfer fee, detailing the amount and potentially any conditions or terms related to the payment.
+    - Formatted fee string (`"59.6M €"`, `"Free"`, or `"-"` when undisclosed/loan).
 
-- **transferFeeRaw** (`Money`):
-    - The raw monetary value of the transfer fee, represented as a `Money` object.
+- **transferFeeRaw** (`object`):
+    - Monetary amount object `{ "value": number, "currency": string }` (e.g. `{ "value": 59600000, "currency": "EUR" }`).
 
 - **transferFrom** (`Team`):
-    - The `Team` object representing the team from which the player or manager is being transferred.
+    - Origin [Team](Team.md) object.
 
 - **transferTo** (`Team`):
-    - The `Team` object representing the team to which the player or manager is being transferred.
+    - Destination [Team](Team.md) object.
 
 - **type** (`number`):
-    - An integer representing the type of transfer, which could denote different kinds of transfers (e.g., loan, permanent, free transfer).
+    - Transfer kind: `1` (loan), `2` (end of loan), `3` (permanent).

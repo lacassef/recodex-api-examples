@@ -1,18 +1,37 @@
 # EventStatisticsGroup
 
-An **EventStatisticsGroup** is a named bucket of related stat rows within a period —
-for example "Possession", "Shots", "Passes" or "Duels". It belongs to an
-[EventStatisticsPeriod](EventStatisticsPeriod.md) and contains the individual
-[EventStatisticsItem](EventStatisticsItem.md) rows shown under that heading.
+An **EventStatisticsGroup** is a named section of related stat rows within an [EventStatisticsPeriod](EventStatisticsPeriod.md) — for example `"Match overview"`, `"Shots"`, `"Attack"`, `"Passes"`, `"Duels"`, or `"Goalkeeping"`.
 
-**Related models:** [EventStatistics](EventStatistics.md) ·
-[EventStatisticsPeriod](EventStatisticsPeriod.md) ·
-[EventStatisticsItem](EventStatisticsItem.md).
+**Related models:** [EventStatistics](EventStatistics.md) · [EventStatisticsPeriod](EventStatisticsPeriod.md) · [EventStatisticsItem](EventStatisticsItem.md).
+
+### Example (trimmed)
+
+```json
+{
+  "groupName": "Passes",
+  "statisticsItems": [
+    {
+      "name": "Long balls",
+      "home": "25/66 (38%)",
+      "away": "20/53 (38%)",
+      "compareCode": 1,
+      "statisticsType": "positive",
+      "valueType": "team",
+      "homeValue": 25,
+      "awayValue": 20,
+      "homeTotal": 66,
+      "awayTotal": 53,
+      "renderType": 3,
+      "key": "accurateLongBalls"
+    }
+  ]
+}
+```
 
 ## Properties
 
 - **groupName** (`string`):
-    - The name of the statistical group, which identifies the category or type of statistics contained in this group. For example, it might represent "Offensive Stats," "Defensive Metrics," or "Player Performance."
+    - Section heading for this group of metrics (e.g. `"Match overview"`, `"Shots"`, `"Passes"`).
 
 - **statisticsItems** (`array of EventStatisticsItem`):
-    - A list of statistical items for the group, where each entry is an instance of `EventStatisticsItem`. This list contains detailed metrics or data points relevant to the group.
+    - Ordered list of [EventStatisticsItem](EventStatisticsItem.md) rows in this group.

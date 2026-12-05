@@ -7,15 +7,38 @@ earned, structures destroyed (towers, inhibitors, barracks), neutral objectives
 match is made of several games; each game has a home and an away statistics object —
 see [EsportsGameStatisticsResponse](EsportsGameStatisticsResponse.md).
 
-**Where you'll see it:** esports match‑statistics endpoints.
+**Where you'll see it:** `GET /api/esport/game/{gameId}/statistics` (`gameId` comes from `GET /api/esport/event/{id}/games`).
 
 **Related models:** [EsportsGameStatisticsResponse](EsportsGameStatisticsResponse.md) ·
 [Event](Event.md).
 
+### Example (trimmed)
+
+```json
+{
+  "bans": [],
+  "color": 1,
+  "kills": 13,
+  "goldEarned": 72611,
+  "dragonKills": 2,
+  "chemtechDrakeKills": 1,
+  "mountainDrakeKills": 1,
+  "cloudDrakeKills": 0,
+  "infernalDrakeKills": 0,
+  "oceanDrakeKills": 0,
+  "hextechDrakeKills": 0,
+  "elderDrakeKills": 0,
+  "nashorKills": 0,
+  "heraldKilled": false,
+  "towerKills": 3,
+  "inhibitorKills": 0
+}
+```
+
 ## Properties
 
-- **bans** (`array of ESportCharacter`):
-    - A list of characters that were banned during the match, representing the characters that teams chose to prohibit from being played.
+- **bans** (`array of object`):
+    - Characters/champions banned during draft (`[]` if none or not tracked).
 
 - **barracksDestroyed** (`number`):
     - The number of enemy barracks (structures) that were destroyed by this team.
@@ -28,6 +51,9 @@ see [EsportsGameStatisticsResponse](EsportsGameStatisticsResponse.md).
 
 - **cloudDrakeKills** (`number`):
     - The number of Cloud Drakes killed by this team during the match.
+
+- **color** (`number`):
+    - Map starting side color code (`0` blue side, `1` red side).
 
 - **dragonKills** (`number`):
     - The total number of dragons of all types that this team killed during the match.

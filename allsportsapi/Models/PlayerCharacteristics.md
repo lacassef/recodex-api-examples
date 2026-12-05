@@ -11,6 +11,16 @@ positions they can play, plus ranked lists of `positive` (strengths) and `negati
 
 **Related models:** [Player](Player.md).
 
+### Example
+
+```json
+{
+  "positive": [{ "type": 26, "rank": 3044 }],
+  "negative": [],
+  "positions": ["AM"]
+}
+```
+
 ## Properties
 
 * **negative** (`array of PlayerCharacteristic`):

@@ -10,9 +10,9 @@ trimmed (inside an `Event`).
 **Where you'll see it:** team endpoints, standings, squads, and as `homeTeam`/`awayTeam`
 on every [Event](Event.md).
 
-**Related models:** [Event](Event.md) · [Player](Player.md) · [Subteam](Subteam.md) ·
-[Transfer](Transfer.md) · [Category](Category.md). Logos come from the team‑image
-endpoint (`image/png`).
+**Related models:** [Event](Event.md) · [Player](Player.md) · [Manager](Manager.md) ·
+[Venue](Venue.md) · [Subteam](Subteam.md) · [Transfer](Transfer.md) ·
+[Category](Category.md). Logos come from the team-image endpoint (`image/png`).
 
 ### Example (trimmed)
 
@@ -43,8 +43,8 @@ endpoint (`image/png`).
 - **category** (`Category`):
     - Represents the category or division the team belongs to, such as a league, conference, or competition level.
 
-- **country** (`Country`):
-    - The country where the team is based or registered.
+- **country** (`object`):
+    - Team's country (`alpha2`, `alpha3`, `name`, `slug`).
 
 - **disabled** (`boolean`):
     - Flag indicating whether the team is currently disabled or inactive in the system.
@@ -71,7 +71,7 @@ endpoint (`image/png`).
     - Represents the luxury tax threshold for the team. Exceeding this amount may result in additional financial penalties.
 
 - **manager** (`Manager`):
-    - Represents the manager or head coach responsible for overseeing the team's operations and performance.
+    - Current [Manager](Manager.md) or head coach.
 
 - **name** (`string`):
     - The official name of the team.
@@ -103,14 +103,17 @@ endpoint (`image/png`).
 - **slug** (`string`):
     - A URL-friendly identifier for the team.
 
-- **sport** (`Sport`):
-    - The sport that the team competes in, such as football, basketball, or cricket.
+- **sport** (`object`):
+    - Sport object (`id`, `name`, `slug`).
 
-- **subTeam1** (`SubTeam`):
-    - Represents the first affiliated sub-team, if any. This might be a junior team or a reserve squad.
+- **subTeam1** (`Subteam`):
+    - First affiliated [Subteam](Subteam.md) (e.g. first doubles partner or reserve squad).
 
-- **subTeam2** (`SubTeam`):
-    - Represents the second affiliated sub-team, if any.
+- **subTeam2** (`Subteam`):
+    - Second affiliated [Subteam](Subteam.md).
+
+- **subTeams** (`array of Subteam`):
+    - Doubles partners when `type` is `2`; `[]` otherwise.
 
 - **teamColors** (`TeamColors`):
     - The official colors of the team.
@@ -125,13 +128,13 @@ endpoint (`image/png`).
     - Represents the tournament or league in which the team is currently participating.
 
 - **type** (`number`):
-    - Indicates the type of team, such as club, national, or regional.
+    - Competitor kind: `0` team or club, `1` individual athlete competitor, `2` doubles pair.
 
 - **userCount** (`number`):
     - The number of users or fans associated with or following the team.
 
 - **venue** (`Venue`):
-    - The home venue or stadium where the team plays its games.
+    - Home [Venue](Venue.md) where the team plays.
 
 - **wdlRecord** (`Record`):
     - The team's win-draw-loss record, providing a summary of their performance in recent matches or seasons.

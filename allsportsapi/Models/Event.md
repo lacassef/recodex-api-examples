@@ -10,8 +10,10 @@ American‑football yardage, combat‑sports weight class, and so on).
 endpoints return a single event or objects keyed to its `id`.
 
 **Related models:** [Team](Team.md) · [Player](Player.md) · [Tournament](Tournament.md) ·
-[Incidents](Incidents.md) · [EventStatistics](EventStatistics.md). For reading the
-match clock and interpreting `status`, see the [FAQ](../FAQ.md).
+[Season](Season.md) · [Score](Score.md) · [Status](Status.md) · [Time](Time.md) ·
+[Venue](Venue.md) · [Referee](Referee.md) · [Incidents](Incidents.md) ·
+[EventStatistics](EventStatistics.md). For reading the match clock and interpreting
+`status`, see the [FAQ](../FAQ.md).
 
 ### Example (trimmed)
 
@@ -38,7 +40,7 @@ match clock and interpreting `status`, see the [FAQ](../FAQ.md).
 ## Properties
 
 - **aggregatedWinnerCode** (`number`):
-    - Represents the code of the team or player who is the aggregated winner of the event.
+    - Aggregate tie winner across multiple legs: `1` home side won, `2` away side won, `3` draw. Absent before a result.
 
 - **attendance** (`number`):
     - Indicates the number of people attending the event.
@@ -47,7 +49,7 @@ match clock and interpreting `status`, see the [FAQ](../FAQ.md).
     - Tracks the number of red cards issued to the away team during the event.
 
 - **awayScore** (`Score`):
-    - Holds the score of the away team.
+    - [Score](Score.md) object for the away side.
 
 - **awayTeam** (`Team`):
     - Represents the away team participating in the event.
@@ -179,7 +181,7 @@ match clock and interpreting `status`, see the [FAQ](../FAQ.md).
     - Tracks the number of red cards issued to the home team during the event.
 
 - **homeScore** (`Score`):
-    - Holds the score of the home team.
+    - [Score](Score.md) object for the home side.
 
 - **homeTeam** (`Team`):
     - Represents the home team participating in the event.
@@ -227,16 +229,16 @@ match clock and interpreting `status`, see the [FAQ](../FAQ.md).
     - ID of the previous leg of the event, if applicable.
 
 - **referee** (`Referee`):
-    - Represents the referee officiating the event.
+    - [Referee](Referee.md) officiating the event.
 
 - **refereeName** (`string`):
     - Name of the referee officiating the event.
 
-- **roundInfo** (`Round`):
-    - Information about the round or stage of the event.
+- **roundInfo** (`object`):
+    - Round or stage details (`round` number, optional `name`, `slug`, `cupRoundType`).
 
 - **season** (`Season`):
-    - Represents the season in which the event is taking place.
+    - [Season](Season.md) in which the event takes place.
 
 - **seasonStatisticsType** (`string`):
     - Indicates the type of statistics used for the season.
@@ -251,13 +253,13 @@ match clock and interpreting `status`, see the [FAQ](../FAQ.md).
     - Timestamp indicating the start time of the event.
 
 - **status** (`Status`):
-    - Current status of the event, such as scheduled, ongoing, completed.
+    - Current [Status](Status.md) (`code`, `description`, `type`).
 
 - **statusReason** (`string`):
     - Reason for the current status of the event.
 
 - **time** (`Time`):
-    - Represents the time-related details of the event.
+    - Live clock [Time](Time.md) object (empty `{}` when not in progress or for untimed sports).
 
 - **tossDecision** (`string`):
     - The decision made by the toss-winning team (e.g., bat, bowl) in a cricket event.
@@ -271,7 +273,7 @@ match clock and interpreting `status`, see the [FAQ](../FAQ.md).
 - **tvUmpireName** (`string`):
     - Name of the TV umpire in a cricket event.
 
-- **typeList** (`HashSet<EventType>`):
+- **typeList** (`array of string`):
     - Set of event types associated with the event.
 
 - **umpire1Name** (`string`):
@@ -281,7 +283,7 @@ match clock and interpreting `status`, see the [FAQ](../FAQ.md).
     - Name of the second on-field umpire in a cricket event.
 
 - **venue** (`Venue`):
-    - Venue where the event is being held.
+    - [Venue](Venue.md) hosting the event.
 
 - **weightClass** (`string`):
     - Weight class of the participants in a combat sports event.
@@ -290,7 +292,7 @@ match clock and interpreting `status`, see the [FAQ](../FAQ.md).
     - Describes the type of win (e.g., knockout, points) in the event.
 
 - **winnerCode** (`number`):
-    - Code representing the winner of the event.
+    - Match result code: `1` home side won, `2` away side won, `3` draw. Absent before the match has a result.
 
 - **yardDistance** (`AmericanFootballDownDistance`):
     - Represents the yard distance in an American football event related to the down distance.

@@ -12,7 +12,24 @@ they all point back to the same `UniqueTournament`. It also carries presentation
 season/standings/top‑players endpoints.
 
 **Related models:** [Category](Category.md) · [Tournament](Tournament.md) ·
-[UniqueStage](UniqueStage.md).
+[Season](Season.md) · [UniqueStage](UniqueStage.md).
+
+### Example (trimmed)
+
+```json
+{
+  "id": 17,
+  "name": "Premier League",
+  "slug": "premier-league",
+  "primaryColorHex": "#3c1c5a",
+  "secondaryColorHex": "#f80158",
+  "userCount": 1179734,
+  "hasEventPlayerStatistics": true,
+  "hasPerformanceGraphFeature": true,
+  "displayInverseHomeAwayTeams": false,
+  "category": { "id": 1, "name": "England", "slug": "england", "alpha2": "EN" }
+}
+```
 
 ## Properties
 
@@ -22,8 +39,8 @@ season/standings/top‑players endpoints.
 - **chairman** (`string`):
     - The name of the chairman or person in charge of the tournament.
 
-- **country** (`Country`):
-    - The country where the tournament is based or primarily held.
+- **country** (`object`):
+    - Country object (`alpha2`, `alpha3`, `name`, `slug`) when the competition is national; `{}` for international tournaments.
 
 - **crowdsourcingEnabled** (`boolean`):
     - A flag indicating whether crowdsourcing features are enabled for the tournament, allowing user-generated content or data contributions.

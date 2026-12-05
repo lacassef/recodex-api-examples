@@ -1,25 +1,50 @@
 # EventStatistics
 
-**EventStatistics** is the top of the match‑statistics tree. It holds one entry per
-period, and each period is broken into named groups of individual stat rows. The full
-nesting is:
+**EventStatistics** is the top-level payload returned by `GET /api/match/{id}/statistics` (or `GET /api/{sport}/match/{id}/statistics`). It holds one entry per period, and each period is broken into named groups of individual stat rows.
 
-```
+```text
 EventStatistics
-└── statistics: [ EventStatisticsPeriod ]   one per period ("ALL", "1st half"…)
-    └── groups: [ EventStatisticsGroup ]    e.g. "Possession", "Shots", "Passes"
-        └── statisticsItems: [ EventStatisticsItem ]   one row, with home/away values
+└── statistics: [ EventStatisticsPeriod ]          e.g. "ALL", "1ST", "2ND"
+    └── groups: [ EventStatisticsGroup ]           e.g. "Match overview", "Shots", "Passes"
+        └── statisticsItems: [ EventStatisticsItem ]  one row with home/away values
 ```
 
-To render a stats table: iterate `statistics` (pick the period you want), then its
-`groups`, then each group's `statisticsItems` (each item has `home`/`away` display
-strings plus `homeValue`/`awayValue` numbers).
+To render a stats table: iterate `statistics` (pick `"ALL"` for full-match totals or `"1ST"`/`"2ND"` by period), then `groups`, then each group's `statisticsItems`.
 
-**Related models:** [EventStatisticsPeriod](EventStatisticsPeriod.md) ·
-[EventStatisticsGroup](EventStatisticsGroup.md) ·
-[EventStatisticsItem](EventStatisticsItem.md) · [Event](Event.md).
+**Related models:** [EventStatisticsPeriod](EventStatisticsPeriod.md) · [EventStatisticsGroup](EventStatisticsGroup.md) · [EventStatisticsItem](EventStatisticsItem.md) · [Event](Event.md).
+
+### Example (trimmed)
+
+```json
+{
+  "statistics": [
+    {
+      "period": "ALL",
+      "groups": [
+        {
+          "groupName": "Match overview",
+          "statisticsItems": [
+            {
+              "name": "Ball possession",
+              "home": "42%",
+              "away": "58%",
+              "compareCode": 2,
+              "statisticsType": "positive",
+              "valueType": "event",
+              "homeValue": 42,
+              "awayValue": 58,
+              "renderType": 2,
+              "key": "ballPossession"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
 
 ## Properties
 
 - **statistics** (`array of EventStatisticsPeriod`):
-    - A list of `EventStatisticsPeriod` objects that contain the statistical data for the event, broken down by period (e.g., quarters, halves, or other defined segments of the event). Each `EventStatisticsPeriod` object in the list contains specific statistics relevant to that period.
+    - List of [EventStatisticsPeriod](EventStatisticsPeriod.md) objects, one for `"ALL"` and one per played period.
