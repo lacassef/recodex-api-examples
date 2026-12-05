@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Options Chain</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --md-sys-color-background: #f8f9ff;
+      --md-sys-color-on-background: #191c20;
+      --md-sys-color-surface: #f8f9ff;
+      --md-sys-color-surface-container-lowest: #ffffff;
+      --md-sys-color-surface-container-low: #f2f3fa;
+      --md-sys-color-surface-container: #ecedf4;
+      --md-sys-color-surface-container-high: #e6e8ee;
+      --md-sys-color-on-surface: #191c20;
+      --md-sys-color-on-surface-variant: #43474e;
+      --md-sys-color-outline: #73777f;
+      --md-sys-color-outline-variant: #c3c6cf;
+      --md-sys-color-primary: #0b57d0;
+      --md-sys-color-on-primary: #ffffff;
+      --md-sys-color-primary-container: #d3e3fd;
+      --md-sys-color-on-primary-container: #041e49;
+      --color-call: #15803d;
+      --color-put: #b91c1c;
+      --itm-bg: rgba(11, 87, 208, 0.08);
+      --target-size: 40px;
+      accent-color: var(--md-sys-color-primary);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --md-sys-color-background: #111318;
+        --md-sys-color-on-background: #e2e2e9;
+        --md-sys-color-surface: #111318;
+        --md-sys-color-surface-container-lowest: #0c0e13;
+        --md-sys-color-surface-container-low: #191c20;
+        --md-sys-color-surface-container: #1d2024;
+        --md-sys-color-surface-container-high: #282a2f;
+        --md-sys-color-on-surface: #e2e2e9;
+        --md-sys-color-on-surface-variant: #c3c6cf;
+        --md-sys-color-outline: #8d9199;
+        --md-sys-color-outline-variant: #43474e;
+        --md-sys-color-primary: #a8c7fa;
+        --md-sys-color-on-primary: #062e6f;
+        --md-sys-color-primary-container: #0842a0;
+        --md-sys-color-on-primary-container: #d3e3fd;
+        --color-call: #4ade80;
+        --color-put: #f87171;
+        --itm-bg: rgba(168, 199, 250, 0.12);
+      }
+    }
+    @media (pointer: coarse) {
+      :root { --target-size: 44px; }
+    }
+    :where(*, *::before, *::after) { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--md-sys-color-background);
+      color: var(--md-sys-color-on-background);
+      line-height: 1.5;
+      overflow-wrap: break-word;
+    }
+    header, main, footer {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 20px;
+    }
+    header {
+      padding-top: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    }
+    h1, h2, h3 {
+      margin: 0 0 6px;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface);
+      text-wrap: balance;
+    }
+    h1 { font-size: 1.5rem; line-height: 1.3; }
+    h2 { font-size: 1.05rem; }
+    p, li { text-wrap: pretty; }
+    .subtitle {
+      margin: 0;
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 0.875rem;
+    }
+    .panel {
+      background: var(--md-sys-color-surface-container-low);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    input, select, button {
+      font: inherit;
+      font-size: 0.875rem;
+      min-block-size: var(--target-size);
+      min-inline-size: var(--target-size);
+    }
+    input, select {
+      border-radius: 8px;
+      border: 1px solid var(--md-sys-color-outline);
+      padding: 8px 12px;
+      background: var(--md-sys-color-surface-container-lowest);
+      color: var(--md-sys-color-on-surface);
+    }
+    button {
+      cursor: pointer;
+      border-radius: 9999px;
+      border: none;
+      padding: 0 22px;
+      background: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+      font-weight: 500;
+    }
+    button.secondary {
+      background: var(--md-sys-color-surface-container-high);
+      color: var(--md-sys-color-on-surface);
+      border: 1px solid var(--md-sys-color-outline-variant);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+    }
+    .status-line {
+      margin-top: 10px;
+      font-size: 0.8125rem;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--md-sys-color-surface-container-lowest);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .kpi-label {
+      font-size: 0.75rem;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    .kpi-val {
+      font-size: 1.05rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+    .svg-box {
+      background: var(--md-sys-color-surface-container-lowest);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+    svg { display: block; width: 100%; height: auto; }
+    .table-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 14px;
+      background: var(--md-sys-color-surface-container-lowest);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--md-sys-color-outline-variant);
+      text-align: right;
+      white-space: nowrap;
+    }
+    th {
+      background: var(--md-sys-color-surface-container);
+      color: var(--md-sys-color-on-surface-variant);
+      font-weight: 600;
+    }
+    td.strike-col, th.strike-col {
+      text-align: center;
+      font-weight: 700;
+      background: var(--md-sys-color-surface-container-low);
+    }
+    td.itm { background: var(--itm-bg); }
+    footer {
+      font-size: 0.8125rem;
+      color: var(--md-sys-color-on-surface-variant);
+      padding-bottom: 32px;
+    }
+    code { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Options Chain</h1>
+    <p class="subtitle">Calls, puts, and open interest via <code>/option-expirations</code> and <code>/options/chain</code></p>
+  </header>
+
+  <main>
+    <section class="panel" aria-label="API Loader">
+      <div class="form-grid">
+        <div class="field">
+          <label for="hostInput">Host / Proxy URL</label>
+          <input id="hostInput" type="text" value="skalpha1.p.rapidapi.com" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="keyInput">RapidAPI Key (empty for local proxy)</label>
+          <input id="keyInput" type="password" placeholder="Leave blank when using http://localhost:3000" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="slugInput">Ticker Slug</label>
+          <input id="slugInput" type="text" value="AAPL" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="expSelect">Expiration (ISO)</label>
+          <select id="expSelect"></select>
+        </div>
+        <div class="field">
+          <button id="loadBtn" type="button">Load Chain</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+          <label for="windowSelect" style="font-size:0.8125rem;">Strike range around spot:</label>
+          <select id="windowSelect">
+            <option value="0.10" selected>±10%</option>
+            <option value="0.20">±20%</option>
+            <option value="99">All loaded strikes</option>
+          </select>
+        </div>
+        <button id="sampleBtn" class="secondary" type="button">Reset Bundled Sample</button>
+      </div>
+      <div id="statusLine" class="status-line" role="status">Showing bundled AAPL 2026-12-18 options chain sample (spot $345.87).</div>
+    </section>
+
+    <section class="panel" aria-label="Chain Summary and Straddle">
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-label">Underlying Spot</div><div id="kpiSpot" class="kpi-val">—</div></div>
+        <div class="kpi"><div class="kpi-label">Call Open Interest</div><div id="kpiCallOi" class="kpi-val" style="color:var(--color-call);">—</div></div>
+        <div class="kpi"><div class="kpi-label">Put Open Interest</div><div id="kpiPutOi" class="kpi-val" style="color:var(--color-put);">—</div></div>
+        <div class="kpi"><div class="kpi-label">Put / Call OI Ratio</div><div id="kpiPcOi" class="kpi-val">—</div></div>
+        <div class="kpi"><div class="kpi-label">Total Volume (C / P)</div><div id="kpiVol" class="kpi-val">—</div></div>
+      </div>
+
+      <div class="svg-box">
+        <h2 style="margin-bottom:8px;">Open Interest by Strike</h2>
+        <svg id="oiChart" viewBox="0 0 800 180" role="img" aria-label="Call and Put open interest by strike"></svg>
+      </div>
+
+      <div class="table-scroll" role="region" aria-label="Options straddle table" tabindex="0">
+        <table id="chainTable"></table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Keep <code>X-RapidAPI-Key</code> on your server in production — use <code>Examples/server_proxy_flask.py</code> or <code>server_proxy_express.js</code> on <code>http://localhost:3000</code>.
+  </footer>
+
+  <script>
+    const SAMPLE_QUOTE = {"real_time_quotes":[{"ticker_id":146,"sa_id":146,"sa_slug":"aapl","symbol":"AAPL","high":350.9199,"low":344.27,"open":349.76,"close":345.87,"prev_close":346.85,"last":345.87,"volume":34402411.095723,"last_time":"2026-12-04T16:00:00.000-05:00","ext_time":"2026-12-04T19:59:56.000-05:00","ext_price":344.95,"ext_market":"post","info":"Market Close","src":"XigniteQuotePuller","updated_at":"2026-12-04T21:27:18.289-05:00"}]};
+    const SAMPLE_OPTIONS = {"expirations":{"data":{"id":"2538630","type":"option_expiration","attributes":{"ticker_id":146,"dates":["11/30/2026","12/2/2026","12/4/2026","12/7/2026","12/9/2026","12/11/2026","12/18/2026","12/24/2026","12/31/2026","1/8/2027","1/15/2027","2/19/2027","3/19/2027","4/16/2027","6/17/2027","7/16/2027","9/17/2027","12/17/2027","1/21/2028","3/17/2028","6/16/2028","12/15/2028","1/19/2029"]}}},"chain":{"options":[{"symbol":"AAPL261218C00290000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"call","expiration_date":"2026-12-18","strike_price":290,"currency":"USD","last":55.66,"last_size":1,"open":59.84,"close":55.66,"high":60.2,"low":54.91,"volume":329,"open_interest":13624,"open_interest_date":"2026-12-04","previous_close":56.95,"previous_close_date":"2026-12-03","change":-1.29,"percent_change":-2.27,"bid":55.8,"bid_size":107,"ask":57.8,"ask_size":323,"in_the_money":true,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:33:40.000-05:00","bid_time":"2026-12-04T15:59:59.000-05:00","ask_time":"2026-12-04T15:59:59.000-05:00"},{"symbol":"AAPL261218C00295000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"call","expiration_date":"2026-12-18","strike_price":295,"currency":"USD","last":51.33,"last_size":1,"open":55.99,"close":51.33,"high":55.99,"low":50.16,"volume":116,"open_interest":4014,"open_interest_date":"2026-12-04","previous_close":51.12,"previous_close_date":"2026-12-03","change":0.21,"percent_change":0.41,"bid":50.7,"bid_size":199,"ask":53.3,"ask_size":1,"in_the_money":true,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:30:52.000-05:00","bid_time":"2026-12-04T15:59:59.000-05:00","ask_time":"2026-12-04T16:14:59.000-05:00"},{"symbol":"AAPL261218C00300000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"call","expiration_date":"2026-12-18","strike_price":300,"currency":"USD","last":46.28,"last_size":1,"open":51.15,"close":46.28,"high":51.15,"low":45.1,"volume":200,"open_interest":20684,"open_interest_date":"2026-12-04","previous_close":47.2,"previous_close_date":"2026-12-03","change":-0.92,"percent_change":-1.95,"bid":45.9,"bid_size":70,"ask":48.35,"ask_size":2,"in_the_money":true,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:53:51.000-05:00","bid_time":"2026-12-04T15:59:59.000-05:00","ask_time":"2026-12-04T16:14:59.000-05:00"},{"symbol":"AAPL261218C00305000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"call","expiration_date":"2026-12-18","strike_price":305,"currency":"USD","last":41.29,"last_size":1,"open":44.45,"close":41.29,"high":44.93,"low":40.4,"volume":120,"open_interest":4055,"open_interest_date":"2026-12-04","previous_close":41.57,"previous_close_date":"2026-12-03","change":-0.28,"percent_change":-0.67,"bid":40.95,"bid_size":87,"ask":43.4,"ask_size":356,"in_the_money":true,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:05:25.000-05:00","bid_time":"2026-12-04T15:59:59.000-05:00","ask_time":"2026-12-04T16:14:19.000-05:00"},{"symbol":"AAPL261218C00310000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"call","expiration_date":"2026-12-18","strike_price":310,"currency":"USD","last":35.85,"last_size":25,"open":40.7,"close":35.85,"high":40.7,"low":35.85,"volume":138,"open_interest":5951,"open_interest_date":"2026-12-04","previous_close":37.55,"previous_close_date":"2026-12-03","change":-1.7,"percent_change":-4.53,"bid":36,"bid_size":209,"ask":38.45,"ask_size":151,"in_the_money":true,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:06:33.000-05:00","bid_time":"2026-12-04T15:59:59.000-05:00","ask_time":"2026-12-04T16:13:31.000-05:00"},{"symbol":"AAPL261218C00315000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"call","expiration_date":"2026-12-18","strike_price":315,"currency":"USD","last":30.98,"last_size":5,"open":34.5,"close":30.98,"high":35.03,"low":30.98,"volume":245,"open_interest":4780,"open_interest_date":"2026-12-04","previous_close":32,"previous_close_date":"2026-12-03","change":-1.02,"percent_change":-3.19,"bid":31.55,"bid_size":12,"ask":33.6,"ask_size":10,"in_the_money":true,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:25:04.000-05:00","bid_time":"2026-12-04T16:00:00.000-05:00","ask_time":"2026-12-04T16:14:59.000-05:00"},{"symbol":"AAPL261218C00320000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"call","expiration_date":"2026-12-18","strike_price":320,"currency":"USD","last":26,"last_size":1,"open":30.65,"close":26,"high":31.35,"low":26,"volume":343,"open_interest":10368,"open_interest_date":"2026-12-04","previous_close":27.67,"previous_close_date":"2026-12-03","change":-1.67,"percent_change":-6.04,"bid":26.65,"bid_size":121,"ask":28.9,"ask_size":11,"in_the_money":true,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:25:58.000-05:00","bid_time":"2026-12-04T15:59:59.000-05:00","ask_time":"2026-12-04T16:15:00.000-05:00"},{"symbol":"AAPL261218C00322500","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"call","expiration_date":"2026-12-18","strike_price":322.5,"currency":"USD","last":25.39,"last_size":1,"open":27.83,"close":25.39,"high":28.61,"low":24.65,"volume":16,"open_interest":10,"open_interest_date":"2026-12-04","previous_close":32.81,"previous_close_date":"2026-11-30","change":-7.42,"percent_change":-22.62,"bid":24.15,"bid_size":176,"ask":26.6,"ask_size":212,"in_the_money":true,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T14:13:40.000-05:00","bid_time":"2026-12-04T15:59:59.000-05:00","ask_time":"2026-12-04T16:08:59.000-05:00"},{"symbol":"AAPL261218C00325000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"call","expiration_date":"2026-12-18","strike_price":325,"currency":"USD","last":22,"last_size":10,"open":25.45,"close":22,"high":26.26,"low":21.4,"volume":75,"open_interest":5883,"open_interest_date":"2026-12-04","previous_close":23.1,"previous_close_date":"2026-12-03","change":-1.1,"percent_change":-4.76,"bid":22.35,"bid_size":29,"ask":22.8,"ask_size":1,"in_the_money":true,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:43:49.000-05:00","bid_time":"2026-12-04T15:59:59.000-05:00","ask_time":"2026-12-04T16:14:59.000-05:00"},{"symbol":"AAPL261218C00327500","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"call","expiration_date":"2026-12-18","strike_price":327.5,"currency":"USD","last":19.46,"last_size":1,"open":19.75,"close":19.46,"high":19.76,"low":19.33,"volume":6,"open_interest":1,"open_interest_date":"2026-12-04","previous_close":20.93,"previous_close_date":"2026-12-03","change":-1.47,"percent_change":-7.02,"bid":19.65,"bid_size":100,"ask":21.55,"ask_size":243,"in_the_money":true,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:32:00.000-05:00","bid_time":"2026-12-04T15:59:59.000-05:00","ask_time":"2026-12-04T15:59:59.000-05:00"},{"symbol":"AAPL261218C00330000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"call","expiration_date":"2026-12-18","strike_price":330,"currency":"USD","last":18.35,"last_size":3,"open":21.86,"close":18.35,"high":21.86,"low":17.35,"volume":201,"open_interest":20345,"open_interest_date":"2026-12-04","previous_close":18.34,"previous_close_date":"2026-12-03","change":0.01,"percent_change":0.05,"bid":18.05,"bid_size":15,"ask":20,"ask_size":10,"in_the_money":true,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:46:57.000-05:00","bid_time":"2026-12-04T16:00:00.000-05:00","ask_time":"2026-12-04T16:14:59.000-05:00"},{"symbol":"AAPL261218C00332500","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"call","expiration_date":"2026-12-18","strike_price":332.5,"currency":"USD","last":16.3,"last_size":1,"open":19.95,"close":16.3,"high":19.95,"low":16.3,"volume":5,"open_interest":57,"open_interest_date":"2026-12-04","previous_close":16.16,"previous_close_date":"2026-12-03","change":0.14,"percent_change":0.87,"bid":15.4,"bid_size":242,"ask":17.9,"ask_size":10,"in_the_money":true,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T14:37:07.000-05:00","bid_time":"2026-12-04T15:59:59.000-05:00","ask_time":"2026-12-04T16:15:00.000-05:00"},{"symbol":"AAPL261218C00335000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"call","expiration_date":"2026-12-18","strike_price":335,"currency":"USD","last":14.6,"last_size":1,"open":17.16,"close":14.6,"high":17.16,"low":13.53,"volume":98,"open_interest":5413,"open_interest_date":"2026-12-04","previous_close":14.1,"previous_close_date":"2026-12-03","change":0.5,"percent_change":3.55,"bid":13.7,"bid_size":117,"ask":15.3,"ask_size":193,"in_the_money":true,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:54:40.000-05:00","bid_time":"2026-12-04T16:00:00.000-05:00","ask_time":"2026-12-04T16:05:56.000-05:00"},{"symbol":"AAPL261218C00337500","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"call","expiration_date":"2026-12-18","strike_price":337.5,"currency":"USD","last":12.7,"last_size":6,"open":15.6,"close":12.7,"high":16.05,"low":12.25,"volume":65,"open_interest":56,"open_interest_date":"2026-12-04","previous_close":12.6,"previous_close_date":"2026-12-03","change":0.1,"percent_change":0.79,"bid":12.1,"bid_size":26,"ask":13.15,"ask_size":136,"in_the_money":true,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:54:40.000-05:00","bid_time":"2026-12-04T15:59:59.000-05:00","ask_time":"2026-12-04T16:00:00.000-05:00"},{"symbol":"AAPL261218C00340000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"call","expiration_date":"2026-12-18","strike_price":340,"currency":"USD","last":10.75,"last_size":1,"open":12.05,"close":10.75,"high":13.6,"low":9.7,"volume":115,"open_interest":16935,"open_interest_date":"2026-12-04","previous_close":11.1,"previous_close_date":"2026-12-03","change":-0.35,"percent_change":-3.15,"bid":10.35,"bid_size":34,"ask":11.15,"ask_size":60,"in_the_money":true,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:54:40.000-05:00","bid_time":"2026-12-04T15:59:59.000-05:00","ask_time":"2026-12-04T16:00:00.000-05:00"},{"symbol":"AAPL261218C00342500","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"call","expiration_date":"2026-12-18","strike_price":342.5,"currency":"USD","last":8.15,"last_size":1,"open":11.9,"close":8.15,"high":11.9,"low":8.09,"volume":12,"open_interest":194,"open_interest_date":"2026-12-04","previous_close":9.45,"previous_close_date":"2026-12-03","change":-1.3,"percent_change":-13.76,"bid":8.7,"bid_size":9,"ask":9.15,"ask_size":77,"in_the_money":true,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:28:42.000-05:00","bid_time":"2026-12-04T16:00:00.000-05:00","ask_time":"2026-12-04T16:13:31.000-05:00"},{"symbol":"AAPL261218C00345000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"call","expiration_date":"2026-12-18","strike_price":345,"currency":"USD","last":7.5,"last_size":20,"open":9.75,"close":7.5,"high":10.4,"low":6.6,"volume":1372,"open_interest":11207,"open_interest_date":"2026-12-04","previous_close":7.9,"previous_close_date":"2026-12-03","change":-0.4,"percent_change":-5.06,"bid":7.15,"bid_size":37,"ask":7.5,"ask_size":49,"in_the_money":true,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:59:25.000-05:00","bid_time":"2026-12-04T16:00:00.000-05:00","ask_time":"2026-12-04T16:11:57.000-05:00"},{"symbol":"AAPL261218C00347500","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"call","expiration_date":"2026-12-18","strike_price":347.5,"currency":"USD","last":5.93,"last_size":2,"open":7.85,"close":5.93,"high":8.7,"low":5.35,"volume":612,"open_interest":309,"open_interest_date":"2026-12-04","previous_close":6.51,"previous_close_date":"2026-12-03","change":-0.58,"percent_change":-8.91,"bid":5.8,"bid_size":10,"ask":6.1,"ask_size":90,"in_the_money":false,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:59:52.000-05:00","bid_time":"2026-12-04T16:00:03.000-05:00","ask_time":"2026-12-04T15:59:59.000-05:00"},{"symbol":"AAPL261218C00350000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"call","expiration_date":"2026-12-18","strike_price":350,"currency":"USD","last":4.75,"last_size":1,"open":6.2,"close":4.75,"high":7.3,"low":4.15,"volume":3830,"open_interest":29118,"open_interest_date":"2026-12-04","previous_close":5.39,"previous_close_date":"2026-12-03","change":-0.64,"percent_change":-11.87,"bid":4.6,"bid_size":15,"ask":4.85,"ask_size":97,"in_the_money":false,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:59:56.000-05:00","bid_time":"2026-12-04T16:04:32.000-05:00","ask_time":"2026-12-04T16:06:22.000-05:00"},{"symbol":"AAPL261218C00352500","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"call","expiration_date":"2026-12-18","strike_price":352.5,"currency":"USD","last":3.9,"last_size":1,"open":5.25,"close":3.9,"high":5.75,"low":3.25,"volume":839,"open_interest":1040,"open_interest_date":"2026-12-04","previous_close":4.25,"previous_close_date":"2026-12-03","change":-0.35,"percent_change":-8.24,"bid":3.5,"bid_size":20,"ask":3.85,"ask_size":247,"in_the_money":false,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:58:35.000-05:00","bid_time":"2026-12-04T16:00:00.000-05:00","ask_time":"2026-12-04T16:00:00.000-05:00"},{"symbol":"AAPL261218C00355000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"call","expiration_date":"2026-12-18","strike_price":355,"currency":"USD","last":2.93,"last_size":1,"open":4.2,"close":2.93,"high":4.72,"low":2.35,"volume":1074,"open_interest":6036,"open_interest_date":"2026-12-04","previous_close":3.26,"previous_close_date":"2026-12-03","change":-0.33,"percent_change":-10.12,"bid":2.64,"bid_size":64,"ask":2.75,"ask_size":1,"in_the_money":false,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:59:29.000-05:00","bid_time":"2026-12-04T16:00:15.000-05:00","ask_time":"2026-12-04T16:15:00.000-05:00"},{"symbol":"AAPL261218C00357500","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"call","expiration_date":"2026-12-18","strike_price":357.5,"currency":"USD","last":2.15,"last_size":1,"open":3.17,"close":2.15,"high":3.45,"low":1.71,"volume":810,"open_interest":1622,"open_interest_date":"2026-12-04","previous_close":2.45,"previous_close_date":"2026-12-03","change":-0.3,"percent_change":-12.24,"bid":1.94,"bid_size":174,"ask":2.19,"ask_size":409,"in_the_money":false,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:59:05.000-05:00","bid_time":"2026-12-04T15:59:59.000-05:00","ask_time":"2026-12-04T15:59:59.000-05:00"},{"symbol":"AAPL261218C00360000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"call","expiration_date":"2026-12-18","strike_price":360,"currency":"USD","last":1.59,"last_size":1,"open":2.52,"close":1.59,"high":2.8,"low":1.24,"volume":5363,"open_interest":40580,"open_interest_date":"2026-12-04","previous_close":1.79,"previous_close_date":"2026-12-03","change":-0.2,"percent_change":-11.17,"bid":1.4,"bid_size":122,"ask":1.6,"ask_size":122,"in_the_money":false,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:57:58.000-05:00","bid_time":"2026-12-04T16:00:00.000-05:00","ask_time":"2026-12-04T16:08:27.000-05:00"},{"symbol":"AAPL261218C00362500","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"call","expiration_date":"2026-12-18","strike_price":362.5,"currency":"USD","last":1.12,"last_size":3,"open":1.84,"close":1.12,"high":2.07,"low":0.86,"volume":1018,"open_interest":919,"open_interest_date":"2026-12-04","previous_close":1.33,"previous_close_date":"2026-12-03","change":-0.21,"percent_change":-15.79,"bid":0.96,"bid_size":191,"ask":1.16,"ask_size":113,"in_the_money":false,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:57:27.000-05:00","bid_time":"2026-12-04T15:59:59.000-05:00","ask_time":"2026-12-04T16:00:00.000-05:00"},{"symbol":"AAPL261218C00365000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"call","expiration_date":"2026-12-18","strike_price":365,"currency":"USD","last":0.75,"last_size":1,"open":1.27,"close":0.75,"high":1.53,"low":0.59,"volume":12831,"open_interest":27798,"open_interest_date":"2026-12-04","previous_close":0.93,"previous_close_date":"2026-12-03","change":-0.18,"percent_change":-19.35,"bid":0.68,"bid_size":25,"ask":0.79,"ask_size":114,"in_the_money":false,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:59:09.000-05:00","bid_time":"2026-12-04T16:00:00.000-05:00","ask_time":"2026-12-04T16:00:00.000-05:00"},{"symbol":"AAPL261218C00367500","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"call","expiration_date":"2026-12-18","strike_price":367.5,"currency":"USD","last":0.51,"last_size":1,"open":0.84,"close":0.51,"high":1.11,"low":0.41,"volume":278,"open_interest":20593,"open_interest_date":"2026-12-04","previous_close":0.64,"previous_close_date":"2026-12-03","change":-0.13,"percent_change":-20.31,"bid":0.42,"bid_size":235,"ask":0.56,"ask_size":127,"in_the_money":false,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:59:13.000-05:00","bid_time":"2026-12-04T15:59:59.000-05:00","ask_time":"2026-12-04T16:00:00.000-05:00"},{"symbol":"AAPL261218C00370000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"call","expiration_date":"2026-12-18","strike_price":370,"currency":"USD","last":0.35,"last_size":1,"open":0.61,"close":0.35,"high":0.76,"low":0.27,"volume":1714,"open_interest":23431,"open_interest_date":"2026-12-04","previous_close":0.44,"previous_close_date":"2026-12-03","change":-0.09,"percent_change":-20.45,"bid":0.32,"bid_size":9,"ask":0.36,"ask_size":130,"in_the_money":false,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:59:26.000-05:00","bid_time":"2026-12-04T15:59:59.000-05:00","ask_time":"2026-12-04T15:59:59.000-05:00"},{"symbol":"AAPL261218C00375000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"call","expiration_date":"2026-12-18","strike_price":375,"currency":"USD","last":0.16,"last_size":150,"open":0.32,"close":0.16,"high":0.33,"low":0.13,"volume":2002,"open_interest":17387,"open_interest_date":"2026-12-04","previous_close":0.19,"previous_close_date":"2026-12-03","change":-0.03,"percent_change":-15.79,"bid":0.14,"bid_size":20,"ask":0.17,"ask_size":60,"in_the_money":false,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:59:45.000-05:00","bid_time":"2026-12-04T16:00:00.000-05:00","ask_time":"2026-12-04T16:00:00.000-05:00"},{"symbol":"AAPL261218C00380000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"call","expiration_date":"2026-12-18","strike_price":380,"currency":"USD","last":0.08,"last_size":4,"open":0.15,"close":0.08,"high":0.2,"low":0.07,"volume":1978,"open_interest":29904,"open_interest_date":"2026-12-04","previous_close":0.1,"previous_close_date":"2026-12-03","change":-0.02,"percent_change":-20,"bid":0.07,"bid_size":2,"ask":0.1,"ask_size":83,"in_the_money":false,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:59:44.000-05:00","bid_time":"2026-12-04T15:59:59.000-05:00","ask_time":"2026-12-04T16:00:00.000-05:00"},{"symbol":"AAPL261218C00385000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"call","expiration_date":"2026-12-18","strike_price":385,"currency":"USD","last":0.04,"last_size":1,"open":0.07,"close":0.04,"high":0.07,"low":0.02,"volume":88,"open_interest":10951,"open_interest_date":"2026-12-04","previous_close":0.08,"previous_close_date":"2026-12-03","change":-0.04,"percent_change":-50,"bid":0.04,"bid_size":5,"ask":0.1,"ask_size":21,"in_the_money":false,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:59:33.000-05:00","bid_time":"2026-12-04T15:59:59.000-05:00","ask_time":"2026-12-04T16:00:00.000-05:00"},{"symbol":"AAPL261218C00390000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"call","expiration_date":"2026-12-18","strike_price":390,"currency":"USD","last":0.04,"last_size":3,"open":0.11,"close":0.04,"high":0.11,"low":0.02,"volume":192,"open_interest":9981,"open_interest_date":"2026-12-04","previous_close":0.02,"previous_close_date":"2026-12-03","change":0.02,"percent_change":100,"bid":0.03,"bid_size":3,"ask":0.05,"ask_size":74,"in_the_money":false,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:31:23.000-05:00","bid_time":"2026-12-04T16:00:00.000-05:00","ask_time":"2026-12-04T16:00:00.000-05:00"},{"symbol":"AAPL261218C00395000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"call","expiration_date":"2026-12-18","strike_price":395,"currency":"USD","last":0.04,"last_size":2,"open":0.06,"close":0.04,"high":0.1,"low":0.01,"volume":154,"open_interest":2973,"open_interest_date":"2026-12-04","previous_close":0.02,"previous_close_date":"2026-12-03","change":0.02,"percent_change":100,"bid":0.01,"bid_size":5,"ask":0.18,"ask_size":341,"in_the_money":false,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:41:03.000-05:00","bid_time":"2026-12-04T15:59:59.000-05:00","ask_time":"2026-12-04T15:59:59.000-05:00"},{"symbol":"AAPL261218C00400000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"call","expiration_date":"2026-12-18","strike_price":400,"currency":"USD","last":0.02,"last_size":5,"open":0.01,"close":0.02,"high":0.05,"low":0.01,"volume":114,"open_interest":23095,"open_interest_date":"2026-12-04","previous_close":0.02,"previous_close_date":"2026-12-03","change":0,"percent_change":0,"bid":0.02,"bid_size":1,"ask":0.03,"ask_size":10,"in_the_money":false,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:56:53.000-05:00","bid_time":"2026-12-04T16:12:32.000-05:00","ask_time":"2026-12-04T15:59:59.000-05:00"},{"symbol":"AAPL261218P00290000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"put","expiration_date":"2026-12-18","strike_price":290,"currency":"USD","last":0.16,"last_size":1,"open":0.15,"close":0.16,"high":0.17,"low":0.13,"volume":79,"open_interest":9173,"open_interest_date":"2026-12-04","previous_close":0.17,"previous_close_date":"2026-12-03","change":-0.01,"percent_change":-5.88,"bid":0.13,"bid_size":66,"ask":0.18,"ask_size":29,"in_the_money":false,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:58:43.000-05:00","bid_time":"2026-12-04T16:00:00.000-05:00","ask_time":"2026-12-04T16:00:00.000-05:00"},{"symbol":"AAPL261218P00295000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"put","expiration_date":"2026-12-18","strike_price":295,"currency":"USD","last":0.2,"last_size":1,"open":0.18,"close":0.2,"high":0.22,"low":0.17,"volume":574,"open_interest":9787,"open_interest_date":"2026-12-04","previous_close":0.25,"previous_close_date":"2026-12-03","change":-0.05,"percent_change":-20,"bid":0.16,"bid_size":253,"ask":0.23,"ask_size":266,"in_the_money":false,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:56:10.000-05:00","bid_time":"2026-12-04T15:59:59.000-05:00","ask_time":"2026-12-04T15:59:59.000-05:00"},{"symbol":"AAPL261218P00300000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"put","expiration_date":"2026-12-18","strike_price":300,"currency":"USD","last":0.25,"last_size":10,"open":0.27,"close":0.25,"high":0.29,"low":0.2,"volume":345,"open_interest":48936,"open_interest_date":"2026-12-04","previous_close":0.27,"previous_close_date":"2026-12-03","change":-0.02,"percent_change":-7.41,"bid":0.27,"bid_size":15,"ask":0.27,"ask_size":7,"in_the_money":false,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:59:33.000-05:00","bid_time":"2026-12-04T16:14:59.000-05:00","ask_time":"2026-12-04T16:00:00.000-05:00"},{"symbol":"AAPL261218P00305000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"put","expiration_date":"2026-12-18","strike_price":305,"currency":"USD","last":0.33,"last_size":1,"open":0.34,"close":0.33,"high":0.4,"low":0.27,"volume":116,"open_interest":14492,"open_interest_date":"2026-12-04","previous_close":0.35,"previous_close_date":"2026-12-03","change":-0.02,"percent_change":-5.71,"bid":0.31,"bid_size":68,"ask":0.36,"ask_size":33,"in_the_money":false,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:56:56.000-05:00","bid_time":"2026-12-04T16:00:00.000-05:00","ask_time":"2026-12-04T15:59:59.000-05:00"},{"symbol":"AAPL261218P00310000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"put","expiration_date":"2026-12-18","strike_price":310,"currency":"USD","last":0.44,"last_size":1,"open":0.37,"close":0.44,"high":0.54,"low":0.37,"volume":4000,"open_interest":25214,"open_interest_date":"2026-12-04","previous_close":0.49,"previous_close_date":"2026-12-03","change":-0.05,"percent_change":-10.2,"bid":0.4,"bid_size":123,"ask":0.49,"ask_size":26,"in_the_money":false,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:58:54.000-05:00","bid_time":"2026-12-04T15:59:59.000-05:00","ask_time":"2026-12-04T16:00:00.000-05:00"},{"symbol":"AAPL261218P00315000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"put","expiration_date":"2026-12-18","strike_price":315,"currency":"USD","last":0.61,"last_size":2,"open":0.5,"close":0.61,"high":0.79,"low":0.49,"volume":468,"open_interest":14237,"open_interest_date":"2026-12-04","previous_close":0.62,"previous_close_date":"2026-12-03","change":-0.01,"percent_change":-1.61,"bid":0.59,"bid_size":78,"ask":0.69,"ask_size":69,"in_the_money":false,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:57:34.000-05:00","bid_time":"2026-12-04T16:00:00.000-05:00","ask_time":"2026-12-04T15:59:59.000-05:00"},{"symbol":"AAPL261218P00320000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"put","expiration_date":"2026-12-18","strike_price":320,"currency":"USD","last":0.93,"last_size":1,"open":0.65,"close":0.93,"high":1.14,"low":0.65,"volume":3509,"open_interest":36384,"open_interest_date":"2026-12-04","previous_close":0.87,"previous_close_date":"2026-12-03","change":0.06,"percent_change":6.9,"bid":0.87,"bid_size":91,"ask":0.98,"ask_size":17,"in_the_money":false,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:59:39.000-05:00","bid_time":"2026-12-04T16:08:00.000-05:00","ask_time":"2026-12-04T16:00:00.000-05:00"},{"symbol":"AAPL261218P00322500","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"put","expiration_date":"2026-12-18","strike_price":322.5,"currency":"USD","last":1.17,"last_size":1,"open":0.8,"close":1.17,"high":1.3,"low":0.8,"volume":314,"open_interest":572,"open_interest_date":"2026-12-04","previous_close":1.17,"previous_close_date":"2026-12-03","change":0,"percent_change":0,"bid":1.02,"bid_size":53,"ask":1.19,"ask_size":26,"in_the_money":false,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:50:00.000-05:00","bid_time":"2026-12-04T15:59:59.000-05:00","ask_time":"2026-12-04T15:59:59.000-05:00"},{"symbol":"AAPL261218P00325000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"put","expiration_date":"2026-12-18","strike_price":325,"currency":"USD","last":1.37,"last_size":1,"open":0.91,"close":1.37,"high":1.6,"low":0.9,"volume":1516,"open_interest":19971,"open_interest_date":"2026-12-04","previous_close":1.29,"previous_close_date":"2026-12-03","change":0.08,"percent_change":6.2,"bid":1.29,"bid_size":95,"ask":1.44,"ask_size":105,"in_the_money":false,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:52:06.000-05:00","bid_time":"2026-12-04T15:59:59.000-05:00","ask_time":"2026-12-04T15:59:59.000-05:00"},{"symbol":"AAPL261218P00327500","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"put","expiration_date":"2026-12-18","strike_price":327.5,"currency":"USD","last":1.63,"last_size":1,"open":1.08,"close":1.63,"high":1.85,"low":1.08,"volume":62,"open_interest":432,"open_interest_date":"2026-12-04","previous_close":1.5,"previous_close_date":"2026-12-03","change":0.13,"percent_change":8.67,"bid":1.49,"bid_size":139,"ask":1.77,"ask_size":106,"in_the_money":false,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:59:48.000-05:00","bid_time":"2026-12-04T16:14:19.000-05:00","ask_time":"2026-12-04T16:00:00.000-05:00"},{"symbol":"AAPL261218P00330000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"put","expiration_date":"2026-12-18","strike_price":330,"currency":"USD","last":2,"last_size":3,"open":1.41,"close":2,"high":2.35,"low":1.29,"volume":2237,"open_interest":24035,"open_interest_date":"2026-12-04","previous_close":1.82,"previous_close_date":"2026-12-03","change":0.18,"percent_change":9.89,"bid":1.9,"bid_size":80,"ask":2,"ask_size":1,"in_the_money":false,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:59:53.000-05:00","bid_time":"2026-12-04T16:11:51.000-05:00","ask_time":"2026-12-04T16:14:59.000-05:00"},{"symbol":"AAPL261218P00332500","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"put","expiration_date":"2026-12-18","strike_price":332.5,"currency":"USD","last":2.5,"last_size":1,"open":1.59,"close":2.5,"high":2.78,"low":1.59,"volume":585,"open_interest":1802,"open_interest_date":"2026-12-04","previous_close":2.2,"previous_close_date":"2026-12-03","change":0.3,"percent_change":13.64,"bid":2.2,"bid_size":140,"ask":2.49,"ask_size":91,"in_the_money":false,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:49:07.000-05:00","bid_time":"2026-12-04T16:00:00.000-05:00","ask_time":"2026-12-04T16:00:00.000-05:00"},{"symbol":"AAPL261218P00335000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"put","expiration_date":"2026-12-18","strike_price":335,"currency":"USD","last":2.75,"last_size":1,"open":2.11,"close":2.75,"high":3.35,"low":1.85,"volume":3201,"open_interest":14820,"open_interest_date":"2026-12-04","previous_close":2.61,"previous_close_date":"2026-12-03","change":0.14,"percent_change":5.36,"bid":2.78,"bid_size":62,"ask":2.99,"ask_size":29,"in_the_money":false,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:58:48.000-05:00","bid_time":"2026-12-04T15:59:59.000-05:00","ask_time":"2026-12-04T16:12:49.000-05:00"},{"symbol":"AAPL261218P00337500","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"put","expiration_date":"2026-12-18","strike_price":337.5,"currency":"USD","last":3.24,"last_size":1,"open":2.32,"close":3.24,"high":4.1,"low":2.28,"volume":220,"open_interest":657,"open_interest_date":"2026-12-04","previous_close":3.26,"previous_close_date":"2026-12-03","change":-0.02,"percent_change":-0.61,"bid":3.25,"bid_size":59,"ask":3.6,"ask_size":20,"in_the_money":false,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:57:40.000-05:00","bid_time":"2026-12-04T16:00:00.000-05:00","ask_time":"2026-12-04T16:00:00.000-05:00"},{"symbol":"AAPL261218P00340000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"put","expiration_date":"2026-12-18","strike_price":340,"currency":"USD","last":4,"last_size":3,"open":3.05,"close":4,"high":4.77,"low":2.71,"volume":6630,"open_interest":23204,"open_interest_date":"2026-12-04","previous_close":3.81,"previous_close_date":"2026-12-03","change":0.19,"percent_change":4.99,"bid":4,"bid_size":94,"ask":4.3,"ask_size":44,"in_the_money":false,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:59:38.000-05:00","bid_time":"2026-12-04T15:59:59.000-05:00","ask_time":"2026-12-04T16:00:00.000-05:00"},{"symbol":"AAPL261218P00342500","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"put","expiration_date":"2026-12-18","strike_price":342.5,"currency":"USD","last":4.95,"last_size":3,"open":3.67,"close":4.95,"high":5.8,"low":3.5,"volume":347,"open_interest":1349,"open_interest_date":"2026-12-04","previous_close":4.72,"previous_close_date":"2026-12-03","change":0.23,"percent_change":4.87,"bid":4.8,"bid_size":50,"ask":5.1,"ask_size":16,"in_the_money":false,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:59:58.000-05:00","bid_time":"2026-12-04T16:07:53.000-05:00","ask_time":"2026-12-04T15:59:59.000-05:00"},{"symbol":"AAPL261218P00345000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"put","expiration_date":"2026-12-18","strike_price":345,"currency":"USD","last":5.79,"last_size":1,"open":4.52,"close":5.79,"high":6.75,"low":4,"volume":5901,"open_interest":12694,"open_interest_date":"2026-12-04","previous_close":5.55,"previous_close_date":"2026-12-03","change":0.24,"percent_change":4.32,"bid":5.8,"bid_size":42,"ask":6.1,"ask_size":35,"in_the_money":false,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:59:20.000-05:00","bid_time":"2026-12-04T16:07:53.000-05:00","ask_time":"2026-12-04T16:00:00.000-05:00"},{"symbol":"AAPL261218P00347500","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"put","expiration_date":"2026-12-18","strike_price":347.5,"currency":"USD","last":6.7,"last_size":1,"open":5.7,"close":6.7,"high":7.8,"low":5,"volume":465,"open_interest":375,"open_interest_date":"2026-12-04","previous_close":7.21,"previous_close_date":"2026-12-03","change":-0.51,"percent_change":-7.07,"bid":6.8,"bid_size":44,"ask":7.25,"ask_size":28,"in_the_money":true,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:55:34.000-05:00","bid_time":"2026-12-04T16:06:33.000-05:00","ask_time":"2026-12-04T16:00:00.000-05:00"},{"symbol":"AAPL261218P00350000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"put","expiration_date":"2026-12-18","strike_price":350,"currency":"USD","last":7.9,"last_size":1,"open":6.46,"close":7.9,"high":9.35,"low":5.85,"volume":1394,"open_interest":15417,"open_interest_date":"2026-12-04","previous_close":8,"previous_close_date":"2026-12-03","change":-0.1,"percent_change":-1.25,"bid":7.9,"bid_size":53,"ask":8.5,"ask_size":3,"in_the_money":true,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:58:22.000-05:00","bid_time":"2026-12-04T16:00:00.000-05:00","ask_time":"2026-12-04T15:59:59.000-05:00"},{"symbol":"AAPL261218P00352500","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"put","expiration_date":"2026-12-18","strike_price":352.5,"currency":"USD","last":10.4,"last_size":2,"open":7.27,"close":10.4,"high":10.4,"low":7.27,"volume":42,"open_interest":1194,"open_interest_date":"2026-12-04","previous_close":9.85,"previous_close_date":"2026-12-03","change":0.55,"percent_change":5.58,"bid":9.2,"bid_size":62,"ask":10.15,"ask_size":42,"in_the_money":true,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:41:45.000-05:00","bid_time":"2026-12-04T15:59:59.000-05:00","ask_time":"2026-12-04T15:59:59.000-05:00"},{"symbol":"AAPL261218P00355000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"put","expiration_date":"2026-12-18","strike_price":355,"currency":"USD","last":11,"last_size":1,"open":8.89,"close":11,"high":12.45,"low":8.39,"volume":236,"open_interest":4194,"open_interest_date":"2026-12-04","previous_close":10.9,"previous_close_date":"2026-12-03","change":0.1,"percent_change":0.92,"bid":11.1,"bid_size":69,"ask":11.8,"ask_size":76,"in_the_money":true,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:59:30.000-05:00","bid_time":"2026-12-04T16:00:00.000-05:00","ask_time":"2026-12-04T16:00:00.000-05:00"},{"symbol":"AAPL261218P00357500","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"put","expiration_date":"2026-12-18","strike_price":357.5,"currency":"USD","last":14.13,"last_size":1,"open":9.93,"close":14.13,"high":14.13,"low":9.93,"volume":1025,"open_interest":1217,"open_interest_date":"2026-12-04","previous_close":12.73,"previous_close_date":"2026-12-03","change":1.4,"percent_change":11,"bid":12.25,"bid_size":398,"ask":14,"ask_size":227,"in_the_money":true,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:36:52.000-05:00","bid_time":"2026-12-04T15:59:59.000-05:00","ask_time":"2026-12-04T15:59:59.000-05:00"},{"symbol":"AAPL261218P00360000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"put","expiration_date":"2026-12-18","strike_price":360,"currency":"USD","last":16.03,"last_size":5,"open":14.09,"close":16.03,"high":16.03,"low":12.75,"volume":1290,"open_interest":3815,"open_interest_date":"2026-12-04","previous_close":15.19,"previous_close_date":"2026-12-03","change":0.84,"percent_change":5.53,"bid":14.1,"bid_size":359,"ask":15.6,"ask_size":25,"in_the_money":true,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:38:46.000-05:00","bid_time":"2026-12-04T15:59:59.000-05:00","ask_time":"2026-12-04T16:00:00.000-05:00"},{"symbol":"AAPL261218P00362500","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"put","expiration_date":"2026-12-18","strike_price":362.5,"currency":"USD","last":18.6,"last_size":2,"open":16.8,"close":18.6,"high":18.6,"low":16.8,"volume":16,"open_interest":28,"open_interest_date":"2026-12-04","previous_close":13,"previous_close_date":"2026-12-02","change":5.6,"percent_change":43.08,"bid":15.7,"bid_size":155,"ask":18.15,"ask_size":97,"in_the_money":true,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-03T09:54:44.000-05:00","bid_time":"2026-12-04T16:09:14.000-05:00","ask_time":"2026-12-04T16:00:00.000-05:00"},{"symbol":"AAPL261218P00365000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"put","expiration_date":"2026-12-18","strike_price":365,"currency":"USD","last":19.47,"last_size":250,"open":17.85,"close":19.47,"high":19.47,"low":16.9,"volume":511,"open_interest":1297,"open_interest_date":"2026-12-04","previous_close":19.41,"previous_close_date":"2026-12-03","change":0.06,"percent_change":0.31,"bid":18.3,"bid_size":483,"ask":20.15,"ask_size":101,"in_the_money":true,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T15:59:54.000-05:00","bid_time":"2026-12-04T15:59:59.000-05:00","ask_time":"2026-12-04T15:59:59.000-05:00"},{"symbol":"AAPL261218P00367500","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"put","expiration_date":"2026-12-18","strike_price":367.5,"currency":"USD","last":19.25,"last_size":1,"open":19.95,"close":19.25,"high":19.95,"low":19.25,"volume":2,"open_interest":25,"open_interest_date":"2026-12-04","previous_close":21.71,"previous_close_date":"2026-12-03","change":-2.46,"percent_change":-11.33,"bid":20.15,"bid_size":125,"ask":22.7,"ask_size":104,"in_the_money":true,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T12:02:04.000-05:00","bid_time":"2026-12-04T16:15:00.000-05:00","ask_time":"2026-12-04T15:59:59.000-05:00"},{"symbol":"AAPL261218P00370000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"put","expiration_date":"2026-12-18","strike_price":370,"currency":"USD","last":22,"last_size":1,"open":21.44,"close":22,"high":23.1,"low":20,"volume":16,"open_interest":683,"open_interest_date":"2026-12-04","previous_close":24.77,"previous_close_date":"2026-12-03","change":-2.77,"percent_change":-11.18,"bid":22.7,"bid_size":10,"ask":25.2,"ask_size":225,"in_the_money":true,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T11:20:33.000-05:00","bid_time":"2026-12-04T16:14:59.000-05:00","ask_time":"2026-12-04T15:59:59.000-05:00"},{"symbol":"AAPL261218P00375000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"put","expiration_date":"2026-12-18","strike_price":375,"currency":"USD","last":26.4,"last_size":12,"open":25.5,"close":26.4,"high":26.4,"low":25.5,"volume":24,"open_interest":1,"open_interest_date":"2026-12-04","previous_close":30,"previous_close_date":"2026-12-03","change":-3.6,"percent_change":-12,"bid":27.4,"bid_size":1,"ask":29.95,"ask_size":48,"in_the_money":true,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-04T09:30:40.000-05:00","bid_time":"2026-12-04T16:14:34.000-05:00","ask_time":"2026-12-04T16:00:00.000-05:00"},{"symbol":"AAPL261218P00380000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"put","expiration_date":"2026-12-18","strike_price":380,"currency":"USD","last":33.8,"last_size":170,"open":32.8,"close":33.8,"high":35,"low":32.65,"volume":178,"open_interest":110,"open_interest_date":"2026-12-04","previous_close":29.45,"previous_close_date":"2026-12-02","change":4.35,"percent_change":14.77,"bid":32.4,"bid_size":10,"ask":34.95,"ask_size":58,"in_the_money":true,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-03T15:26:35.000-05:00","bid_time":"2026-12-04T16:14:59.000-05:00","ask_time":"2026-12-04T16:00:00.000-05:00"},{"symbol":"AAPL261218P00385000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"put","expiration_date":"2026-12-18","strike_price":385,"currency":"USD","last":39.6,"last_size":1,"open":32.42,"close":39.6,"high":39.6,"low":32.42,"volume":88,"open_interest":0,"open_interest_date":"2026-12-04","previous_close":36.96,"previous_close_date":"2026-11-19","change":2.64,"percent_change":7.14,"bid":37.4,"bid_size":97,"ask":39.95,"ask_size":78,"in_the_money":true,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-11-20T13:43:18.000-05:00","bid_time":"2026-12-04T16:12:32.000-05:00","ask_time":"2026-12-04T15:59:59.000-05:00"},{"symbol":"AAPL261218P00390000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"put","expiration_date":"2026-12-18","strike_price":390,"currency":"USD","last":44.9,"last_size":1,"open":44.9,"close":44.9,"high":44.9,"low":44.9,"volume":1,"open_interest":0,"open_interest_date":"2026-12-04","previous_close":33,"previous_close_date":"2026-11-30","change":11.9,"percent_change":36.06,"bid":42.65,"bid_size":80,"ask":45.2,"ask_size":71,"in_the_money":true,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-03T15:54:57.000-05:00","bid_time":"2026-12-04T16:05:34.000-05:00","ask_time":"2026-12-04T15:59:59.000-05:00"},{"symbol":"AAPL261218P00395000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"put","expiration_date":"2026-12-18","strike_price":395,"currency":"USD","last":49.88,"last_size":1,"open":49.88,"close":49.88,"high":49.88,"low":49.88,"volume":1,"open_interest":3,"open_interest_date":"2026-12-04","previous_close":45.75,"previous_close_date":"2026-11-19","change":4.13,"percent_change":9.03,"bid":47.4,"bid_size":10,"ask":50.2,"ask_size":56,"in_the_money":true,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-03T15:54:57.000-05:00","bid_time":"2026-12-04T16:14:59.000-05:00","ask_time":"2026-12-04T15:59:59.000-05:00"},{"symbol":"AAPL261218P00400000","symbology_type":"listing_symbol","base_symbol":"AAPL","option_type":"put","expiration_date":"2026-12-18","strike_price":400,"currency":"USD","last":53.82,"last_size":1,"open":53.83,"close":53.82,"high":53.83,"low":53.82,"volume":2,"open_interest":0,"open_interest_date":"2026-12-04","previous_close":47.5,"previous_close_date":"2026-11-16","change":6.32,"percent_change":13.31,"bid":52.4,"bid_size":9,"ask":54.95,"ask_size":43,"in_the_money":true,"exchange":"opra","outcome":"Success","message":"","last_time":"2026-12-03T10:19:35.000-05:00","bid_time":"2026-12-04T16:14:59.000-05:00","ask_time":"2026-12-04T15:59:59.000-05:00"}]}};
+
+    const state = {
+      spot: SAMPLE_QUOTE.real_time_quotes[0].last,
+      expirations: SAMPLE_OPTIONS.expirations.data.attributes.dates,
+      contracts: SAMPLE_OPTIONS.chain.options,
+      selectedIso: '2026-12-18',
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function mdyToIso(mdy) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(mdy)) return mdy;
+      const [m, d, y] = mdy.split('/');
+      return `${y.padStart(4, '0')}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+    }
+
+    function buildBaseUrl(hostOrUrl) {
+      const clean = hostOrUrl.trim().replace(/\/+$/, '');
+      if (clean.startsWith('http://') || clean.startsWith('https://')) return clean;
+      return `https://${clean}`;
+    }
+
+    async function apiGet(baseUrl, path, hostHeader, key) {
+      const headers = {};
+      if (key) {
+        headers['X-RapidAPI-Key'] = key;
+        headers['X-RapidAPI-Host'] = hostHeader;
+      }
+      const res = await fetch(`${baseUrl}${path}`, { headers, signal: AbortSignal.timeout(25000) });
+      if (res.status === 204) return null;
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    function populateExpirations() {
+      const isoDates = state.expirations.map(mdyToIso);
+      $('expSelect').innerHTML = isoDates
+        .map((d) => `<option value="${d}"${d === state.selectedIso ? ' selected' : ''}>${d}</option>`)
+        .join('');
+    }
+
+    function renderAll() {
+      populateExpirations();
+      const contracts = state.contracts ?? [];
+      const calls = new Map();
+      const puts = new Map();
+      for (const c of contracts) {
+        if (c.option_type === 'call') calls.set(c.strike_price, c);
+        else if (c.option_type === 'put') puts.set(c.strike_price, c);
+      }
+
+      const pctWin = Number($('windowSelect').value);
+      const allStrikes = Array.from(new Set([...calls.keys(), ...puts.keys()])).sort((a, b) => a - b);
+      const strikes = pctWin >= 99 || !state.spot
+        ? allStrikes
+        : allStrikes.filter((k) => Math.abs(k - state.spot) / state.spot <= pctWin);
+
+      let callOi = 0;
+      let putOi = 0;
+      let callVol = 0;
+      let putVol = 0;
+      for (const c of calls.values()) {
+        callOi += c.open_interest || 0;
+        callVol += c.volume || 0;
+      }
+      for (const p of puts.values()) {
+        putOi += p.open_interest || 0;
+        putVol += p.volume || 0;
+      }
+
+      $('kpiSpot').textContent = state.spot != null ? `$${state.spot.toFixed(2)}` : '—';
+      $('kpiCallOi').textContent = callOi.toLocaleString('en-US');
+      $('kpiPutOi').textContent = putOi.toLocaleString('en-US');
+      $('kpiPcOi').textContent = callOi ? (putOi / callOi).toFixed(2) : '—';
+      $('kpiVol').textContent = `${callVol.toLocaleString('en-US')} / ${putVol.toLocaleString('en-US')}`;
+
+      const svg = $('oiChart');
+      if (!strikes.length) {
+        svg.innerHTML = '<text x="20" y="90" fill="currentColor" font-size="13">No contracts in selected strike window.</text>';
+        $('chainTable').innerHTML = '';
+        return;
+      }
+
+      const maxOi = Math.max(
+        1,
+        ...strikes.map((k) => Math.max(calls.get(k)?.open_interest || 0, puts.get(k)?.open_interest || 0)),
+      );
+      const W = 800;
+      const H = 180;
+      const padL = 24;
+      const padR = 24;
+      const padT = 18;
+      const padB = 26;
+      const plotH = H - padT - padB;
+      const step = (W - padL - padR) / strikes.length;
+      const bw = Math.max(2, step * 0.36);
+
+      const bars = strikes.map((k, i) => {
+        const x = padL + i * step + step * 0.12;
+        const cOi = calls.get(k)?.open_interest || 0;
+        const pOi = puts.get(k)?.open_interest || 0;
+        const cH = (cOi / maxOi) * plotH;
+        const pH = (pOi / maxOi) * plotH;
+        const lbl = i % Math.max(1, Math.floor(strikes.length / 8)) === 0
+          ? `<text x="${(x + bw).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="10" fill="var(--md-sys-color-on-surface-variant)">${k}</text>`
+          : '';
+        return `
+          <rect x="${x.toFixed(1)}" y="${(padT + plotH - cH).toFixed(1)}" width="${bw.toFixed(1)}" height="${cH.toFixed(1)}" fill="var(--color-call)" opacity="0.85">
+            <title>Strike ${k} Call OI: ${cOi.toLocaleString('en-US')}</title>
+          </rect>
+          <rect x="${(x + bw + 1).toFixed(1)}" y="${(padT + plotH - pH).toFixed(1)}" width="${bw.toFixed(1)}" height="${pH.toFixed(1)}" fill="var(--color-put)" opacity="0.85">
+            <title>Strike ${k} Put OI: ${pOi.toLocaleString('en-US')}</title>
+          </rect>
+          ${lbl}
+        `;
+      }).join('');
+      svg.innerHTML = bars;
+
+      const head = `
+        <thead>
+          <tr>
+            <th colspan="4" style="text-align:center;color:var(--color-call);">CALLS</th>
+            <th class="strike-col">Strike</th>
+            <th colspan="4" style="text-align:center;color:var(--color-put);">PUTS</th>
+          </tr>
+          <tr>
+            <th>OI</th><th>Vol</th><th>Last</th><th>Bid / Ask</th>
+            <th class="strike-col">$</th>
+            <th>Bid / Ask</th><th>Last</th><th>Vol</th><th>OI</th>
+          </tr>
+        </thead>
+      `;
+      const fmtBa = (o) => (o ? `${(o.bid ?? 0).toFixed(2)} / ${(o.ask ?? 0).toFixed(2)}` : '—');
+      const body = strikes.map((k) => {
+        const c = calls.get(k);
+        const p = puts.get(k);
+        const cCls = c?.in_the_money ? ' class="itm"' : '';
+        const pCls = p?.in_the_money ? ' class="itm"' : '';
+        return `<tr>
+          <td${cCls}>${c ? (c.open_interest ?? 0).toLocaleString('en-US') : '—'}</td>
+          <td${cCls}>${c ? (c.volume ?? 0).toLocaleString('en-US') : '—'}</td>
+          <td${cCls}>${c?.last != null ? c.last.toFixed(2) : '—'}</td>
+          <td${cCls}>${fmtBa(c)}</td>
+          <td class="strike-col">${k.toFixed(2)}</td>
+          <td${pCls}>${fmtBa(p)}</td>
+          <td${pCls}>${p?.last != null ? p.last.toFixed(2) : '—'}</td>
+          <td${pCls}>${p ? (p.volume ?? 0).toLocaleString('en-US') : '—'}</td>
+          <td${pCls}>${p ? (p.open_interest ?? 0).toLocaleString('en-US') : '—'}</td>
+        </tr>`;
+      }).join('');
+      $('chainTable').innerHTML = `${head}<tbody>${body}</tbody>`;
+    }
+
+    async function loadLive(keepSelectedExp = false) {
+      const hostInput = $('hostInput').value.trim() || 'skalpha1.p.rapidapi.com';
+      const baseUrl = buildBaseUrl(hostInput);
+      const hostHeader = baseUrl.replace(/^https?:\/\//, '');
+      const key = $('keyInput').value.trim();
+      const slug = ($('slugInput').value.trim() || 'AAPL').toUpperCase();
+
+      $('statusLine').textContent = `Loading ${slug} option expirations & chain…`;
+      try {
+        const [quoteRes, expRes] = await Promise.all([
+          apiGet(baseUrl, `/api/skalpha/quotes/realtime?sa_slugs=${encodeURIComponent(slug.toLowerCase())}`, hostHeader, key),
+          apiGet(baseUrl, `/api/skalpha/symbols/${encodeURIComponent(slug)}/option-expirations`, hostHeader, key),
+        ]);
+        const q = quoteRes?.real_time_quotes?.[0];
+        const rawDates = expRes?.data?.attributes?.dates ?? [];
+        if (!q?.ticker_id || !rawDates.length) throw new Error('Missing ticker_id or option expirations.');
+
+        const isoDates = rawDates.map(mdyToIso).sort();
+        const chosen = keepSelectedExp && isoDates.includes($('expSelect').value)
+          ? $('expSelect').value
+          : isoDates.find((d) => d >= new Date().toISOString().slice(0, 10)) || isoDates[0];
+
+        const chainRes = await apiGet(
+          baseUrl,
+          `/api/skalpha/options/chain?ticker_id=${q.ticker_id}&expiration_date=${encodeURIComponent(chosen)}`,
+          hostHeader,
+          key,
+        );
+        if (!chainRes?.options?.length) throw new Error(`No contracts for ${chosen} (204).`);
+
+        state.spot = q.last ?? q.close;
+        state.expirations = rawDates;
+        state.selectedIso = chosen;
+        state.contracts = chainRes.options;
+        renderAll();
+        $('statusLine').textContent = `Loaded ${chainRes.options.length} contracts for ${slug} (${chosen}) from ${hostHeader}.`;
+      } catch (err) {
+        state.spot = SAMPLE_QUOTE.real_time_quotes[0].last;
+        state.expirations = SAMPLE_OPTIONS.expirations.data.attributes.dates;
+        state.selectedIso = '2026-12-18';
+        state.contracts = SAMPLE_OPTIONS.chain.options;
+        renderAll();
+        $('statusLine').textContent = `Live fetch failed (${err.message}) — reverted to bundled AAPL 2026-12-18 sample.`;
+      }
+    }
+
+    $('loadBtn').addEventListener('click', () => loadLive(false));
+    $('expSelect').addEventListener('change', () => {
+      if ($('keyInput').value.trim() || $('hostInput').value.trim().startsWith('http://')) {
+        loadLive(true);
+      }
+    });
+    $('windowSelect').addEventListener('change', renderAll);
+    $('sampleBtn').addEventListener('click', () => {
+      state.spot = SAMPLE_QUOTE.real_time_quotes[0].last;
+      state.expirations = SAMPLE_OPTIONS.expirations.data.attributes.dates;
+      state.selectedIso = '2026-12-18';
+      state.contracts = SAMPLE_OPTIONS.chain.options;
+      $('slugInput').value = 'AAPL';
+      renderAll();
+      $('statusLine').textContent = 'Showing bundled AAPL 2026-12-18 options chain sample (spot $345.87).';
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

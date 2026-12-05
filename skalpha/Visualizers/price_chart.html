@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Price Chart</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --md-sys-color-background: #f8f9ff;
+      --md-sys-color-on-background: #191c20;
+      --md-sys-color-surface: #f8f9ff;
+      --md-sys-color-surface-container-lowest: #ffffff;
+      --md-sys-color-surface-container-low: #f2f3fa;
+      --md-sys-color-surface-container: #ecedf4;
+      --md-sys-color-surface-container-high: #e6e8ee;
+      --md-sys-color-on-surface: #191c20;
+      --md-sys-color-on-surface-variant: #43474e;
+      --md-sys-color-outline: #73777f;
+      --md-sys-color-outline-variant: #c3c6cf;
+      --md-sys-color-primary: #0b57d0;
+      --md-sys-color-on-primary: #ffffff;
+      --md-sys-color-primary-container: #d3e3fd;
+      --md-sys-color-on-primary-container: #041e49;
+      --color-up: #15803d;
+      --color-down: #b91c1c;
+      --color-sma20: #d97706;
+      --color-sma50: #7c3aed;
+      --target-size: 40px;
+      accent-color: var(--md-sys-color-primary);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --md-sys-color-background: #111318;
+        --md-sys-color-on-background: #e2e2e9;
+        --md-sys-color-surface: #111318;
+        --md-sys-color-surface-container-lowest: #0c0e13;
+        --md-sys-color-surface-container-low: #191c20;
+        --md-sys-color-surface-container: #1d2024;
+        --md-sys-color-surface-container-high: #282a2f;
+        --md-sys-color-on-surface: #e2e2e9;
+        --md-sys-color-on-surface-variant: #c3c6cf;
+        --md-sys-color-outline: #8d9199;
+        --md-sys-color-outline-variant: #43474e;
+        --md-sys-color-primary: #a8c7fa;
+        --md-sys-color-on-primary: #062e6f;
+        --md-sys-color-primary-container: #0842a0;
+        --md-sys-color-on-primary-container: #d3e3fd;
+        --color-up: #4ade80;
+        --color-down: #f87171;
+        --color-sma20: #fbbf24;
+        --color-sma50: #c084fc;
+      }
+    }
+    @media (pointer: coarse) {
+      :root { --target-size: 44px; }
+    }
+    :where(*, *::before, *::after) { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--md-sys-color-background);
+      color: var(--md-sys-color-on-background);
+      line-height: 1.5;
+      overflow-wrap: break-word;
+    }
+    header, main, footer {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 20px;
+    }
+    header {
+      padding-top: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    }
+    h1, h2, h3 {
+      margin: 0 0 4px;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface);
+      text-wrap: balance;
+    }
+    h1 { font-size: 1.5rem; line-height: 1.3; }
+    h2 { font-size: 1.05rem; margin-bottom: 10px; }
+    p, li { text-wrap: pretty; }
+    .subtitle {
+      margin: 0;
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 0.875rem;
+    }
+    .panel {
+      background: var(--md-sys-color-surface-container-low);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    input, select, button {
+      font: inherit;
+      font-size: 0.875rem;
+      min-block-size: var(--target-size);
+      min-inline-size: var(--target-size);
+    }
+    input, select {
+      border-radius: 8px;
+      border: 1px solid var(--md-sys-color-outline);
+      padding: 8px 12px;
+      background: var(--md-sys-color-surface-container-lowest);
+      color: var(--md-sys-color-on-surface);
+    }
+    button {
+      cursor: pointer;
+      border-radius: 9999px;
+      border: none;
+      padding: 0 22px;
+      background: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+      font-weight: 500;
+    }
+    button.secondary {
+      background: var(--md-sys-color-surface-container-high);
+      color: var(--md-sys-color-on-surface);
+      border: 1px solid var(--md-sys-color-outline-variant);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+    }
+    .toggle-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    label.check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      background: var(--md-sys-color-surface-container);
+      color: var(--md-sys-color-on-surface);
+      font-size: 0.8125rem;
+      cursor: pointer;
+    }
+    .status-line {
+      margin-top: 10px;
+      font-size: 0.8125rem;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    .ticker-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .ticker-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 12px;
+      border-radius: 10px;
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+      font-weight: 700;
+      font-size: 0.9375rem;
+      letter-spacing: 0.03em;
+    }
+    .price-big {
+      font-size: 1.75rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .up { color: var(--color-up); }
+    .down { color: var(--color-down); }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--md-sys-color-surface-container-lowest);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .kpi-label {
+      font-size: 0.75rem;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    .kpi-val {
+      font-size: 1.05rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+    .chart-wrap {
+      position: relative;
+      background: var(--md-sys-color-surface-container-lowest);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 16px;
+      padding: 12px;
+    }
+    .crosshair-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--md-sys-color-on-surface-variant);
+      margin-bottom: 8px;
+      min-block-size: 24px;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 380px;
+      cursor: crosshair;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 0.75rem;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    footer {
+      font-size: 0.8125rem;
+      color: var(--md-sys-color-on-surface-variant);
+      padding-bottom: 32px;
+    }
+    code { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Price Chart</h1>
+    <p class="subtitle">Candlestick &amp; split/dividend-adjusted close (<code>close * adj</code>) via <code>/charts/lua</code> and <code>/quotes/realtime</code></p>
+  </header>
+
+  <main>
+    <section class="panel" aria-label="API Loader">
+      <div class="form-grid">
+        <div class="field">
+          <label for="hostInput">Host / Proxy URL</label>
+          <input id="hostInput" type="text" value="skalpha1.p.rapidapi.com" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="keyInput">RapidAPI Key (empty for local proxy)</label>
+          <input id="keyInput" type="password" placeholder="Leave blank when using http://localhost:3000" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="slugInput">Ticker Slug</label>
+          <input id="slugInput" type="text" value="aapl" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="periodSelect">Period</label>
+          <select id="periodSelect">
+            <option value="1D">1D</option>
+            <option value="5D">5D</option>
+            <option value="1M">1M</option>
+            <option value="6M">6M</option>
+            <option value="1Y" selected>1Y</option>
+            <option value="5Y">5Y</option>
+            <option value="MAX">MAX</option>
+          </select>
+        </div>
+        <div class="field">
+          <button id="loadBtn" type="button">Load Chart</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="toggle-group">
+          <label class="check-pill"><input id="modeCandles" type="radio" name="chartMode" value="candles" checked> Candlestick</label>
+          <label class="check-pill"><input id="modeArea" type="radio" name="chartMode" value="area"> Adjusted Area</label>
+          <label class="check-pill"><input id="adjToggle" type="checkbox" checked> Adjust OHLC (<code>* adj</code>)</label>
+          <label class="check-pill"><input id="sma20Toggle" type="checkbox" checked> SMA 20</label>
+          <label class="check-pill"><input id="sma50Toggle" type="checkbox" checked> SMA 50</label>
+        </div>
+        <button id="sampleBtn" class="secondary" type="button">Reset Bundled Sample</button>
+      </div>
+      <div id="statusLine" class="status-line" role="status">Showing bundled AAPL 1Y live-captured sample (last 120 sessions).</div>
+    </section>
+
+    <section class="panel" aria-label="Chart Display">
+      <div class="ticker-head">
+        <div class="ticker-title">
+          <span id="badgeSym" class="badge">AAPL</span>
+          <div>
+            <h2 id="chartTitle" style="margin:0;">AAPL — chart_1y_price</h2>
+            <div id="quoteMeta" class="subtitle">Market Close · Extended post: $344.95</div>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div id="lastPrice" class="price-big">$345.87</div>
+          <div id="dayChange" class="subtitle down">-0.98 (-0.28%)</div>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-label">Period Return</div><div id="kpiReturn" class="kpi-val">—</div></div>
+        <div class="kpi"><div class="kpi-label">Period High</div><div id="kpiHigh" class="kpi-val">—</div></div>
+        <div class="kpi"><div class="kpi-label">Period Low</div><div id="kpiLow" class="kpi-val">—</div></div>
+        <div class="kpi"><div class="kpi-label">Max Drawdown</div><div id="kpiDD" class="kpi-val">—</div></div>
+        <div class="kpi"><div class="kpi-label">Avg Volume</div><div id="kpiVol" class="kpi-val">—</div></div>
+      </div>
+
+      <div class="chart-wrap">
+        <div id="crosshairBar" class="crosshair-bar">Move pointer across the chart to inspect OHLCV values.</div>
+        <canvas id="chartCanvas" aria-label="OHLCV price and volume chart"></canvas>
+        <div class="legend">
+          <span><span class="dot" style="background:var(--color-up)"></span>Up bar</span>
+          <span><span class="dot" style="background:var(--color-down)"></span>Down bar</span>
+          <span><span class="dot" style="background:var(--color-sma20)"></span>SMA 20</span>
+          <span><span class="dot" style="background:var(--color-sma50)"></span>SMA 50</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Keep <code>X-RapidAPI-Key</code> on your server in production — use <code>Examples/server_proxy_flask.py</code> or <code>server_proxy_express.js</code> on <code>http://localhost:3000</code>.
+  </footer>
+
+  <script>
+    const SAMPLE_QUOTE = {"real_time_quotes":[{"ticker_id":146,"sa_id":146,"sa_slug":"aapl","symbol":"AAPL","high":350.9199,"low":344.27,"open":349.76,"close":345.87,"prev_close":346.85,"last":345.87,"volume":34402411.095723,"last_time":"2026-12-04T16:00:00.000-05:00","ext_time":"2026-12-04T19:59:56.000-05:00","ext_price":344.95,"ext_market":"post","info":"Market Close","src":"XigniteQuotePuller","updated_at":"2026-12-04T21:27:18.289-05:00"}]};
+    const SAMPLE_CHART = {"id":"AAPL","type":"chart_1y_price","attributes":{"2026-06-16 00:00:00":{"open":295.245,"high":300.48,"low":293.97,"close":299.24,"volume":39874404.494416,"adj":0.9983797253041038,"session":"market"},"2026-06-17 00:00:00":{"open":300.845,"high":302.07,"low":294.36,"close":295.95,"volume":42745060.273941,"adj":0.9983797263051192,"session":"market"},"2026-06-18 00:00:00":{"open":298.11,"high":300.57,"low":295.62,"close":298.01,"volume":85962201.899097,"adj":0.9983797255125668,"session":"market"},"2026-06-22 00:00:00":{"open":297.31,"high":302.42,"low":296.76,"close":297.01,"volume":44879914.64568,"adj":0.9983797279552878,"session":"market"},"2026-06-23 00:00:00":{"open":297.538,"high":301.64,"low":294.18,"close":294.3,"volume":52010929.893368,"adj":0.9983797281685354,"session":"market"},"2026-06-24 00:00:00":{"open":295.355,"high":299.7,"low":292.94,"close":293.08,"volume":53081859.943258,"adj":0.9983797256721714,"session":"market"},"2026-06-25 00:00:00":{"open":287.4,"high":288.8,"low":273.75,"close":275.15,"volume":107253659.652143,"adj":0.9983797274214066,"session":"market"},"2026-06-26 00:00:00":{"open":275.0,"high":285.95,"low":274.21,"close":283.78,"volume":261775450.225352,"adj":0.9983797272535063,"session":"market"},"2026-06-29 00:00:00":{"open":286.73,"high":288.3697,"low":279.85,"close":281.74,"volume":66427002.269936,"adj":0.9983797259885,"session":"market"},"2026-06-30 00:00:00":{"open":281.17,"high":289.94,"low":280.695,"close":289.36,"volume":65100155.812256,"adj":0.9983797276748687,"session":"market"},"2026-07-01 00:00:00":{"open":293.44,"high":296.59,"low":289.195,"close":294.38,"volume":50164232.292328,"adj":0.9983797268836199,"session":"market"},"2026-07-02 00:00:00":{"open":294.12,"high":309.42,"low":293.68,"close":308.63,"volume":75400626.397298,"adj":0.9983797265333895,"session":"market"},"2026-07-06 00:00:00":{"open":307.36,"high":314.2,"low":307.0,"close":312.66,"volume":53589977.639994,"adj":0.9983797255805028,"session":"market"},"2026-07-07 00:00:00":{"open":315.29,"high":315.48,"low":310.15,"close":310.66,"volume":42490002.88419,"adj":0.9983797270327689,"session":"market"},"2026-07-08 00:00:00":{"open":311.91,"high":314.82,"low":307.05,"close":313.39,"volume":41323480.327779,"adj":0.9983797281342737,"session":"market"},"2026-07-09 00:00:00":{"open":310.51,"high":316.53,"low":308.16,"close":316.22,"volume":48124490.304069,"adj":0.9983797261400289,"session":"market"},"2026-07-10 00:00:00":{"open":314.72,"high":316.91,"low":312.17,"close":315.32,"volume":34132321.918857,"adj":0.9983797253583662,"session":"market"},"2026-07-13 00:00:00":{"open":317.015,"high":323.45,"low":315.78,"close":317.31,"volume":43257804.466756,"adj":0.9983797264504742,"session":"market"},"2026-07-14 00:00:00":{"open":313.76,"high":316.19,"low":311.91,"close":314.86,"volume":36336829.943842,"adj":0.9983797274979356,"session":"market"},"2026-07-15 00:00:00":{"open":317.615,"high":328.73,"low":317.32,"close":327.5,"volume":60957644.062383,"adj":0.9983797282442748,"session":"market"},"2026-07-16 00:00:00":{"open":328.005,"high":334.68,"low":326.79,"close":333.26,"volume":62970617.113233,"adj":0.9983797275400589,"session":"market"},"2026-07-17 00:00:00":{"open":331.98,"high":334.99,"low":329.0006,"close":333.74,"volume":63407059.275952,"adj":0.9983797267333853,"session":"market"},"2026-07-20 00:00:00":{"open":333.505,"high":333.71,"low":323.68,"close":326.59,"volume":53468008.054497,"adj":0.9983797268746747,"session":"market"},"2026-07-21 00:00:00":{"open":323.13,"high":329.6,"low":322.2204,"close":327.74,"volume":41338917.558808,"adj":0.9983797278330384,"session":"market"},"2026-07-22 00:00:00":{"open":327.87,"high":328.9995,"low":323.34,"close":325.89,"volume":38755929.89213,"adj":0.9983797262880113,"session":"market"},"2026-07-23 00:00:00":{"open":321.73,"high":323.3,"low":319.35,"close":321.66,"volume":40840778.677808,"adj":0.9983797270409749,"session":"market"},"2026-07-24 00:00:00":{"open":321.79,"high":334.37,"low":321.62,"close":333.02,"volume":47489415.903844,"adj":0.9983797279442677,"session":"market"},"2026-07-27 00:00:00":{"open":334.54,"high":339.57,"low":334.02,"close":336.91,"volume":49604297.229375,"adj":0.9983797275236709,"session":"market"},"2026-07-28 00:00:00":{"open":340.03,"high":342.89,"low":335.6,"close":340.08,"volume":51859042.576473,"adj":0.9983797282992237,"session":"market"},"2026-07-29 00:00:00":{"open":339.73,"high":344.5699,"low":337.3501,"close":338.19,"volume":56090840.685498,"adj":0.9983797273721873,"session":"market"},"2026-07-30 00:00:00":{"open":333.1,"high":334.75,"low":329.59,"close":333.43,"volume":74817792.878014,"adj":0.9983797258794949,"session":"market"},"2026-07-31 00:00:00":{"open":304.81,"high":310.69,"low":300.0,"close":308.91,"volume":132489137.317501,"adj":0.9983797254863876,"session":"market"},"2026-08-03 00:00:00":{"open":309.58,"high":311.8,"low":302.56,"close":303.42,"volume":75051951.0,"adj":0.9983797277700877,"session":"market"},"2026-08-04 00:00:00":{"open":302.725,"high":310.42,"low":301.32,"close":309.38,"volume":68000969.0,"adj":0.9983797271963281,"session":"market"},"2026-08-05 00:00:00":{"open":309.36,"high":311.71,"low":305.67,"close":311.0,"volume":49438763.622132,"adj":0.9983797266881029,"session":"market"},"2026-08-06 00:00:00":{"open":314.34,"high":316.2894,"low":309.23,"close":312.41,"volume":46139901.970149,"adj":0.9983797253609039,"session":"market"},"2026-08-07 00:00:00":{"open":311.45,"high":314.81,"low":310.74,"close":313.33,"volume":34437191.007859,"adj":0.998379727443909,"session":"market"},"2026-08-10 00:00:00":{"open":306.83,"high":308.26,"low":304.61,"close":308.26,"volume":44812503.00883,"adj":0.999240783753974,"session":"market"},"2026-08-11 00:00:00":{"open":307.75,"high":309.97,"low":302.79,"close":304.91,"volume":37476746.0,"adj":0.9992407825259912,"session":"market"},"2026-08-12 00:00:00":{"open":305.1,"high":305.66,"low":300.57,"close":302.25,"volume":41657768.303266,"adj":0.9992407841191068,"session":"market"},"2026-08-13 00:00:00":{"open":304.21,"high":306.0,"low":302.05,"close":305.26,"volume":40349289.46625,"adj":0.9992407849046714,"session":"market"},"2026-08-14 00:00:00":{"open":306.0,"high":307.49,"low":304.3,"close":305.93,"volume":28229375.485403,"adj":0.9992407838394405,"session":"market"},"2026-08-17 00:00:00":{"open":306.21,"high":307.66,"low":302.939,"close":305.59,"volume":38169263.837284,"adj":0.9992407834025985,"session":"market"},"2026-08-18 00:00:00":{"open":307.58,"high":311.49,"low":305.74,"close":310.03,"volume":53424535.21961,"adj":0.9992407831500179,"session":"market"},"2026-08-19 00:00:00":{"open":310.14,"high":319.2799,"low":309.6,"close":316.83,"volume":50505646.741982,"adj":0.9992407852791718,"session":"market"},"2026-08-20 00:00:00":{"open":317.455,"high":320.28,"low":310.65,"close":311.3,"volume":40959184.98359,"adj":0.9992407838098296,"session":"market"},"2026-08-21 00:00:00":{"open":312.05,"high":312.38,"low":307.01,"close":309.35,"volume":46876815.909428,"adj":0.9992407855180216,"session":"market"},"2026-08-24 00:00:00":{"open":311.47,"high":313.36,"low":309.97,"close":310.34,"volume":34673582.951668,"adj":0.9992407843010891,"session":"market"},"2026-08-25 00:00:00":{"open":310.79,"high":313.59,"low":308.21,"close":309.9,"volume":25869807.752578,"adj":0.9992407841239109,"session":"market"},"2026-08-26 00:00:00":{"open":310.3,"high":315.43,"low":308.8001,"close":313.45,"volume":34024486.623868,"adj":0.9992407848141649,"session":"market"},"2026-08-27 00:00:00":{"open":310.545,"high":315.4,"low":309.4001,"close":314.58,"volume":32419233.540189,"adj":0.9992407845381143,"session":"market"},"2026-08-28 00:00:00":{"open":316.845,"high":322.37,"low":315.4504,"close":319.7,"volume":38649398.679189,"adj":0.9992407851110418,"session":"market"},"2026-08-31 00:00:00":{"open":319.6,"high":321.235,"low":312.8,"close":316.85,"volume":41242724.869047,"adj":0.9992407827047498,"session":"market"},"2026-09-01 00:00:00":{"open":316.98,"high":327.3,"low":314.73,"close":325.13,"volume":53167388.094327,"adj":0.9992407836865254,"session":"market"},"2026-09-02 00:00:00":{"open":326.865,"high":328.4,"low":323.53,"close":324.96,"volume":33776370.489241,"adj":0.9992407834810438,"session":"market"},"2026-09-03 00:00:00":{"open":324.87,"high":330.81,"low":324.11,"close":328.21,"volume":37225838.643891,"adj":0.9992407848633498,"session":"market"},"2026-09-04 00:00:00":{"open":328.305,"high":328.93,"low":317.86,"close":319.97,"volume":39606884.986309,"adj":0.9992407850736006,"session":"market"},"2026-09-08 00:00:00":{"open":317.1,"high":320.7,"low":314.9,"close":316.22,"volume":35477090.54685,"adj":0.9992407848965909,"session":"market"},"2026-09-09 00:00:00":{"open":315.485,"high":319.15,"low":309.9,"close":315.34,"volume":65639962.372183,"adj":0.9992407845500096,"session":"market"},"2026-09-10 00:00:00":{"open":316.67,"high":326.74,"low":316.51,"close":326.57,"volume":70011913.06091,"adj":0.9992407845178676,"session":"market"},"2026-09-11 00:00:00":{"open":327.45,"high":336.22,"low":326.3,"close":332.27,"volume":50716865.00676,"adj":0.999240783098083,"session":"market"},"2026-09-14 00:00:00":{"open":334.79,"high":335.5,"low":331.34,"close":333.08,"volume":39269147.943173,"adj":0.9992407829950762,"session":"market"},"2026-09-15 00:00:00":{"open":330.135,"high":331.78,"low":328.35,"close":331.34,"volume":31748183.0,"adj":0.9992407828816322,"session":"market"},"2026-09-16 00:00:00":{"open":332.53,"high":335.48,"low":330.7,"close":332.41,"volume":35981000.498392,"adj":0.9992407839716012,"session":"market"},"2026-09-17 00:00:00":{"open":334.77,"high":338.34,"low":330.1833,"close":337.0,"volume":36700225.151252,"adj":0.9992407833827893,"session":"market"},"2026-09-18 00:00:00":{"open":337.905,"high":338.49,"low":332.53,"close":336.13,"volume":86588203.222784,"adj":0.9992407848153988,"session":"market"},"2026-09-21 00:00:00":{"open":335.28,"high":339.64,"low":333.05,"close":338.98,"volume":34999229.055064,"adj":0.9992407841170571,"session":"market"},"2026-09-22 00:00:00":{"open":340.135,"high":345.34,"low":338.75,"close":339.75,"volume":40711786.804545,"adj":0.999240782928624,"session":"market"},"2026-09-23 00:00:00":{"open":341.075,"high":341.8,"low":335.5,"close":337.02,"volume":31658823.376529,"adj":0.9992407839297373,"session":"market"},"2026-09-24 00:00:00":{"open":336.72,"high":338.91,"low":334.3,"close":335.92,"volume":24733098.021661,"adj":0.9992407835198857,"session":"market"},"2026-09-25 00:00:00":{"open":336.04,"high":341.67,"low":334.53,"close":341.07,"volume":30002507.354057,"adj":0.9992407834168939,"session":"market"},"2026-09-28 00:00:00":{"open":340.37,"high":342.988,"low":338.04,"close":338.4,"volume":32820848.98415,"adj":0.9992407830969268,"session":"market"},"2026-09-29 00:00:00":{"open":336.965,"high":337.085,"low":328.7,"close":329.4,"volume":38478037.237258,"adj":0.9992407832422588,"session":"market"},"2026-09-30 00:00:00":{"open":330.8,"high":339.5,"low":330.1401,"close":333.02,"volume":49988558.23475,"adj":0.999240784337277,"session":"market"},"2026-10-01 00:00:00":{"open":330.0,"high":332.4816,"low":325.81,"close":330.32,"volume":36306346.557309,"adj":0.9992407846936304,"session":"market"},"2026-10-02 00:00:00":{"open":333.26,"high":334.54,"low":330.61,"close":333.69,"volume":33278552.153126,"adj":0.999240783361803,"session":"market"},"2026-10-05 00:00:00":{"open":332.815,"high":336.21,"low":331.65,"close":332.89,"volume":34400850.337603,"adj":0.9992407852443751,"session":"market"},"2026-10-06 00:00:00":{"open":332.28,"high":334.38,"low":330.62,"close":333.63,"volume":30449005.583105,"adj":0.9992407847016156,"session":"market"},"2026-10-07 00:00:00":{"open":336.96,"high":338.67,"low":332.78,"close":336.67,"volume":34147860.457336,"adj":0.9992407847447055,"session":"market"},"2026-10-08 00:00:00":{"open":336.815,"high":341.57,"low":335.9,"close":340.42,"volume":35332449.596014,"adj":0.9992407849127547,"session":"market"},"2026-10-09 00:00:00":{"open":331.695,"high":338.61,"low":330.7,"close":336.64,"volume":37881199.697701,"adj":0.9992407854087453,"session":"market"},"2026-10-12 00:00:00":{"open":338.215,"high":342.63,"low":337.6,"close":340.97,"volume":25900599.107368,"adj":0.9992407836466551,"session":"market"},"2026-10-13 00:00:00":{"open":344.665,"high":348.1499,"low":340.74,"close":341.27,"volume":38983839.306983,"adj":0.9992407829577754,"session":"market"},"2026-10-14 00:00:00":{"open":344.605,"high":347.09,"low":341.72,"close":342.96,"volume":50061053.04604,"adj":0.9992407831817122,"session":"market"},"2026-10-15 00:00:00":{"open":346.95,"high":347.85,"low":341.6,"close":342.0,"volume":39767256.0,"adj":0.999240783625731,"session":"market"},"2026-10-16 00:00:00":{"open":346.085,"high":347.82,"low":340.46,"close":343.46,"volume":59946368.513045,"adj":0.9992407849531241,"session":"market"},"2026-10-19 00:00:00":{"open":340.775,"high":346.0,"low":340.115,"close":342.94,"volume":34573181.500186,"adj":0.9992407826441944,"session":"market"},"2026-10-20 00:00:00":{"open":339.86,"high":343.06,"low":338.7,"close":339.5,"volume":35851382.0,"adj":0.9992407835051547,"session":"market"},"2026-10-21 00:00:00":{"open":339.36,"high":345.25,"low":338.83,"close":343.99,"volume":35614126.795002,"adj":0.9992407831623012,"session":"market"},"2026-10-22 00:00:00":{"open":344.94,"high":348.36,"low":342.28,"close":348.22,"volume":46898875.748938,"adj":0.999240784561484,"session":"market"},"2026-10-23 00:00:00":{"open":349.115,"high":351.73,"low":345.75,"close":347.725,"volume":39539690.012018,"adj":0.9992407851031706,"session":"market"},"2026-10-26 00:00:00":{"open":343.92,"high":347.09,"low":341.03,"close":343.91,"volume":42743575.651348,"adj":0.999240783926027,"session":"market"},"2026-10-27 00:00:00":{"open":343.165,"high":347.78,"low":342.39,"close":347.1,"volume":39984395.428269,"adj":0.9992407836358398,"session":"market"},"2026-10-28 00:00:00":{"open":346.92,"high":347.18,"low":343.52,"close":343.83,"volume":35714331.479702,"adj":0.9992407846901086,"session":"market"},"2026-10-29 00:00:00":{"open":348.0,"high":351.43,"low":347.3,"close":348.91,"volume":42582126.245661,"adj":0.9992407841563726,"session":"market"},"2026-10-30 00:00:00":{"open":346.715,"high":349.19,"low":334.35,"close":344.63,"volume":67841555.362797,"adj":0.9992407828685838,"session":"market"},"2026-11-02 00:00:00":{"open":342.67,"high":343.8,"low":335.82,"close":338.32,"volume":64757691.921687,"adj":0.9992407838732562,"session":"market"},"2026-11-03 00:00:00":{"open":325.58,"high":334.5,"low":325.33,"close":331.9,"volume":63160026.363804,"adj":0.9992407833684845,"session":"market"},"2026-11-04 00:00:00":{"open":341.565,"high":354.5,"low":340.99,"close":349.51,"volume":89637749.560619,"adj":0.99924078281022,"session":"market"},"2026-11-05 00:00:00":{"open":353.89,"high":355.38,"low":342.06,"close":344.17,"volume":75678945.18339,"adj":0.9992407850771421,"session":"market"},"2026-11-06 00:00:00":{"open":338.73,"high":345.79,"low":338.3,"close":342.37,"volume":44703806.360675,"adj":0.9992407833630284,"session":"market"},"2026-11-09 00:00:00":{"open":344.995,"high":352.33,"low":344.78,"close":350.69,"volume":48753052.22934,"adj":0.9992407853089623,"session":"market"},"2026-11-10 00:00:00":{"open":351.35,"high":353.87,"low":346.4605,"close":348.51,"volume":29756060.192259,"adj":0.9992407850563829,"session":"market"},"2026-11-11 00:00:00":{"open":349.545,"high":355.91,"low":349.325,"close":355.63,"volume":34453477.933644,"adj":0.9992407839608582,"session":"market"},"2026-11-12 00:00:00":{"open":357.81,"high":359.3684,"low":354.41,"close":354.88,"volume":31874978.734215,"adj":1.0,"session":"market"},"2026-11-13 00:00:00":{"open":357.96,"high":360.83,"low":355.75,"close":356.27,"volume":40027467.763977,"adj":1.0,"session":"market"},"2026-11-16 00:00:00":{"open":357.125,"high":357.125,"low":351.31,"close":352.78,"volume":50292161.875793,"adj":1.0,"session":"market"},"2026-11-17 00:00:00":{"open":352.83,"high":355.36,"low":349.67,"close":351.91,"volume":37407537.280686,"adj":1.0,"session":"market"},"2026-11-18 00:00:00":{"open":351.94,"high":356.42,"low":351.4706,"close":352.45,"volume":34209928.017599,"adj":1.0,"session":"market"},"2026-11-19 00:00:00":{"open":352.91,"high":355.28,"low":346.47,"close":349.21,"volume":40906860.177934,"adj":1.0,"session":"market"},"2026-11-20 00:00:00":{"open":352.865,"high":354.34,"low":340.56,"close":342.56,"volume":80692545.776734,"adj":1.0,"session":"market"},"2026-11-23 00:00:00":{"open":347.87,"high":352.6,"low":345.442189,"close":349.08,"volume":58588703.300041,"adj":1.0,"session":"market"},"2026-11-24 00:00:00":{"open":348.06,"high":354.4,"low":345.88,"close":354.07,"volume":41270446.945827,"adj":1.0,"session":"market"},"2026-11-25 00:00:00":{"open":353.475,"high":356.75,"low":345.13,"close":355.58,"volume":54285255.388427,"adj":1.0,"session":"market"},"2026-11-27 00:00:00":{"open":358.21,"high":359.5,"low":355.64,"close":358.54,"volume":22683910.206792,"adj":1.0,"session":"market"},"2026-11-30 00:00:00":{"open":359.045,"high":359.44,"low":352.11,"close":354.0,"volume":62214861.346955,"adj":1.0,"session":"market"},"2026-12-01 00:00:00":{"open":350.985,"high":351.72,"low":348.45,"close":351.19,"volume":38480745.008177,"adj":1.0,"session":"market"},"2026-12-02 00:00:00":{"open":352.07,"high":352.305,"low":349.46,"close":350.95,"volume":30797279.193033,"adj":1.0,"session":"market"},"2026-12-03 00:00:00":{"open":349.485,"high":349.485,"low":343.72,"close":346.85,"volume":33543945.092618,"adj":1.0,"session":"market"},"2026-12-04 00:00:00":{"open":349.76,"high":350.9199,"low":344.27,"close":345.87,"volume":34402411.095723,"adj":1.0,"session":"market"}}};
+
+    const state = {
+      chart: SAMPLE_CHART,
+      quote: SAMPLE_QUOTE.real_time_quotes[0],
+      bars: [],
+      hoverIdx: -1,
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function buildBaseUrl(hostOrUrl) {
+      const clean = hostOrUrl.trim().replace(/\/+$/, '');
+      if (clean.startsWith('http://') || clean.startsWith('https://')) return clean;
+      return `https://${clean}`;
+    }
+
+    async function apiGet(baseUrl, path, hostHeader, key) {
+      const headers = {};
+      if (key) {
+        headers['X-RapidAPI-Key'] = key;
+        headers['X-RapidAPI-Host'] = hostHeader;
+      }
+      const res = await fetch(`${baseUrl}${path}`, { headers, signal: AbortSignal.timeout(25000) });
+      if (res.status === 204) return null;
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    function normalizeBars(chart) {
+      const attrs = chart?.attributes ?? {};
+      const useAdj = $('adjToggle').checked;
+      const keys = Object.keys(attrs).sort();
+      const raw = keys.map((ts) => {
+        const b = attrs[ts];
+        const m = useAdj ? (b.adj ?? 1) : 1;
+        return {
+          ts,
+          open: b.open * m,
+          high: b.high * m,
+          low: b.low * m,
+          close: b.close * m,
+          rawClose: b.close,
+          adj: b.adj ?? 1,
+          volume: b.volume ?? 0,
+        };
+      });
+
+      const sma = (idx, win) => {
+        if (idx + 1 < win) return null;
+        let sum = 0;
+        for (let i = idx - win + 1; i <= idx; i++) sum += raw[i].close;
+        return sum / win;
+      };
+      return raw.map((b, i) => ({ ...b, sma20: sma(i, 20), sma50: sma(i, 50) }));
+    }
+
+    function fmtNum(n) {
+      return n == null ? '—' : `$${n.toFixed(2)}`;
+    }
+
+    function fmtVol(v) {
+      if (v >= 1e9) return `${(v / 1e9).toFixed(2)}B`;
+      if (v >= 1e6) return `${(v / 1e6).toFixed(1)}M`;
+      if (v >= 1e3) return `${(v / 1e3).toFixed(0)}K`;
+      return String(Math.round(v));
+    }
+
+    function updateHeaderAndKpis() {
+      const q = state.quote;
+      const bars = state.bars;
+      const sym = state.chart?.id || q?.symbol || '—';
+      $('badgeSym').textContent = sym;
+      $('chartTitle').textContent = `${sym} — ${state.chart?.type || $('periodSelect').value} (${bars.length} bars)`;
+
+      if (q && q.last != null) {
+        $('lastPrice').textContent = fmtNum(q.last);
+        if (q.prev_close) {
+          const chg = q.last - q.prev_close;
+          const pct = (chg / q.prev_close) * 100;
+          $('dayChange').textContent = `${chg >= 0 ? '+' : ''}${chg.toFixed(2)} (${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%)`;
+          $('dayChange').className = `subtitle ${chg >= 0 ? 'up' : 'down'}`;
+        }
+        const ext = q.ext_price != null && q.ext_market ? ` · Extended ${q.ext_market}: ${fmtNum(q.ext_price)}` : '';
+        $('quoteMeta').textContent = `${q.info || 'Quote'}${ext}`;
+      } else if (bars.length) {
+        const last = bars[bars.length - 1];
+        $('lastPrice').textContent = fmtNum(last.rawClose);
+        $('dayChange').textContent = `Latest bar ${last.ts.slice(0, 10)}`;
+        $('dayChange').className = 'subtitle';
+        $('quoteMeta').textContent = 'Chart series';
+      }
+
+      if (!bars.length) return;
+      const first = bars[0];
+      const latest = bars[bars.length - 1];
+      const ret = (latest.close / first.close - 1) * 100;
+      const hi = Math.max(...bars.map((b) => b.high));
+      const lo = Math.min(...bars.map((b) => b.low));
+      let peak = bars[0].close;
+      let maxDd = 0;
+      let volSum = 0;
+      for (const b of bars) {
+        peak = Math.max(peak, b.close);
+        maxDd = Math.min(maxDd, (b.close / peak - 1) * 100);
+        volSum += b.volume;
+      }
+      $('kpiReturn').textContent = `${ret >= 0 ? '+' : ''}${ret.toFixed(2)}%`;
+      $('kpiReturn').className = `kpi-val ${ret >= 0 ? 'up' : 'down'}`;
+      $('kpiHigh').textContent = fmtNum(hi);
+      $('kpiLow').textContent = fmtNum(lo);
+      $('kpiDD').textContent = `${maxDd.toFixed(2)}%`;
+      $('kpiDD').className = 'kpi-val down';
+      $('kpiVol').textContent = fmtVol(volSum / bars.length);
+    }
+
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function drawChart() {
+      const canvas = $('chartCanvas');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(320, rect.width);
+      const h = 380;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      const bars = state.bars;
+      if (!bars.length) return;
+
+      const padL = 12;
+      const padR = 62;
+      const padT = 14;
+      const priceH = 248;
+      const volTop = 278;
+      const volH = 74;
+      const plotW = w - padL - padR;
+
+      const minP = Math.min(...bars.map((b) => b.low));
+      const maxP = Math.max(...bars.map((b) => b.high));
+      const spanP = Math.max(0.01, maxP - minP);
+      const maxV = Math.max(1, ...bars.map((b) => b.volume));
+
+      const yPrice = (p) => padT + ((maxP - p) / spanP) * priceH;
+      const xAt = (i) => padL + ((i + 0.5) / bars.length) * plotW;
+      const step = plotW / bars.length;
+      const candleW = Math.max(2, Math.min(10, step * 0.65));
+
+      const outlineVar = cssVar('--md-sys-color-outline-variant');
+      const textVar = cssVar('--md-sys-color-on-surface-variant');
+      const primary = cssVar('--md-sys-color-primary');
+      const upCol = cssVar('--color-up');
+      const downCol = cssVar('--color-down');
+      const sma20Col = cssVar('--color-sma20');
+      const sma50Col = cssVar('--color-sma50');
+
+      ctx.strokeStyle = outlineVar;
+      ctx.fillStyle = textVar;
+      ctx.font = '11px system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      for (let g = 0; g <= 4; g++) {
+        const val = minP + (spanP * g) / 4;
+        const y = yPrice(val);
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + plotW, y);
+        ctx.stroke();
+        ctx.fillText(`$${val.toFixed(2)}`, padL + plotW + 6, y + 4);
+      }
+
+      if ($('modeArea').checked) {
+        ctx.beginPath();
+        bars.forEach((b, i) => {
+          const x = xAt(i);
+          const y = yPrice(b.close);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = primary;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.lineTo(xAt(bars.length - 1), padT + priceH);
+        ctx.lineTo(xAt(0), padT + priceH);
+        ctx.closePath();
+        ctx.globalAlpha = 0.14;
+        ctx.fillStyle = primary;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      } else {
+        bars.forEach((b, i) => {
+          const x = xAt(i);
+          const isUp = b.close >= b.open;
+          const col = isUp ? upCol : downCol;
+          ctx.strokeStyle = col;
+          ctx.fillStyle = col;
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.moveTo(x, yPrice(b.high));
+          ctx.lineTo(x, yPrice(b.low));
+          ctx.stroke();
+
+          const top = yPrice(Math.max(b.open, b.close));
+          const bot = yPrice(Math.min(b.open, b.close));
+          ctx.fillRect(x - candleW / 2, top, candleW, Math.max(1.5, bot - top));
+        });
+      }
+
+      const drawSma = (key, color) => {
+        ctx.beginPath();
+        let started = false;
+        bars.forEach((b, i) => {
+          if (b[key] == null) return;
+          const x = xAt(i);
+          const y = yPrice(b[key]);
+          if (!started) {
+            ctx.moveTo(x, y);
+            started = true;
+          } else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      };
+      if ($('sma20Toggle').checked) drawSma('sma20', sma20Col);
+      if ($('sma50Toggle').checked) drawSma('sma50', sma50Col);
+
+      bars.forEach((b, i) => {
+        const x = xAt(i);
+        const vh = (b.volume / maxV) * volH;
+        ctx.fillStyle = b.close >= b.open ? upCol : downCol;
+        ctx.globalAlpha = 0.45;
+        ctx.fillRect(x - candleW / 2, volTop + volH - vh, candleW, Math.max(1, vh));
+      });
+      ctx.globalAlpha = 1;
+
+      ctx.fillStyle = textVar;
+      ctx.textAlign = 'center';
+      const labelStep = Math.max(1, Math.floor(bars.length / 5));
+      for (let i = 0; i < bars.length; i += labelStep) {
+        ctx.fillText(bars[i].ts.slice(0, 10), xAt(i), h - 6);
+      }
+
+      if (state.hoverIdx >= 0 && state.hoverIdx < bars.length) {
+        const b = bars[state.hoverIdx];
+        const hx = xAt(state.hoverIdx);
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = textVar;
+        ctx.beginPath();
+        ctx.moveTo(hx, padT);
+        ctx.lineTo(hx, volTop + volH);
+        ctx.stroke();
+        ctx.restore();
+        $('crosshairBar').textContent =
+          `${b.ts.slice(0, 16)} · O ${fmtNum(b.open)} · H ${fmtNum(b.high)} · L ${fmtNum(b.low)} · C ${fmtNum(b.close)} · Vol ${fmtVol(b.volume)}`;
+      }
+    }
+
+    function renderAll() {
+      state.bars = normalizeBars(state.chart);
+      updateHeaderAndKpis();
+      drawChart();
+    }
+
+    async function loadLive() {
+      const hostInput = $('hostInput').value.trim() || 'skalpha1.p.rapidapi.com';
+      const baseUrl = buildBaseUrl(hostInput);
+      const hostHeader = baseUrl.replace(/^https?:\/\//, '');
+      const key = $('keyInput').value.trim();
+      const slug = ($('slugInput').value.trim() || 'aapl').toLowerCase();
+      const period = $('periodSelect').value;
+
+      $('statusLine').textContent = `Loading ${slug.toUpperCase()} (${period})…`;
+      try {
+        const quoteRes = await apiGet(
+          baseUrl,
+          `/api/skalpha/quotes/realtime?sa_slugs=${encodeURIComponent(slug)}`,
+          hostHeader,
+          key,
+        );
+        const q = quoteRes?.real_time_quotes?.[0];
+        if (!q?.ticker_id) throw new Error(`Ticker '${slug}' returned no quote/ticker_id.`);
+        const chartRes = await apiGet(
+          baseUrl,
+          `/api/skalpha/charts/lua?ticker_id=${q.ticker_id}&period=${encodeURIComponent(period)}`,
+          hostHeader,
+          key,
+        );
+        if (!chartRes?.attributes) throw new Error('Chart endpoint returned no bars (204).');
+        state.quote = q;
+        state.chart = chartRes;
+        state.hoverIdx = -1;
+        renderAll();
+        $('statusLine').textContent = `Loaded live ${q.symbol} (${period}) from ${hostHeader}.`;
+      } catch (err) {
+        state.quote = SAMPLE_QUOTE.real_time_quotes[0];
+        state.chart = SAMPLE_CHART;
+        state.hoverIdx = -1;
+        renderAll();
+        $('statusLine').textContent = `Live fetch failed (${err.message}) — reverted to bundled AAPL sample.`;
+      }
+    }
+
+    $('loadBtn').addEventListener('click', loadLive);
+    $('sampleBtn').addEventListener('click', () => {
+      state.quote = SAMPLE_QUOTE.real_time_quotes[0];
+      state.chart = SAMPLE_CHART;
+      state.hoverIdx = -1;
+      $('slugInput').value = 'aapl';
+      $('periodSelect').value = '1Y';
+      renderAll();
+      $('statusLine').textContent = 'Showing bundled AAPL 1Y live-captured sample (last 120 sessions).';
+    });
+    ['modeCandles', 'modeArea', 'adjToggle', 'sma20Toggle', 'sma50Toggle'].forEach((id) => {
+      $(id).addEventListener('change', renderAll);
+    });
+    $('chartCanvas').addEventListener('mousemove', (ev) => {
+      if (!state.bars.length) return;
+      const rect = ev.currentTarget.getBoundingClientRect();
+      const plotW = Math.max(1, rect.width - 74);
+      const relX = Math.max(0, Math.min(plotW, ev.clientX - rect.left - 12));
+      state.hoverIdx = Math.min(state.bars.length - 1, Math.floor((relX / plotW) * state.bars.length));
+      drawChart();
+    });
+    $('chartCanvas').addEventListener('mouseleave', () => {
+      state.hoverIdx = -1;
+      $('crosshairBar').textContent = 'Move pointer across the chart to inspect OHLCV values.';
+      drawChart();
+    });
+    window.addEventListener('resize', drawChart);
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawChart);
+
+    renderAll();
+  </script>
+</body>
+</html>

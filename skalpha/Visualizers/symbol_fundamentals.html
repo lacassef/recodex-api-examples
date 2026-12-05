@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Symbol Fundamentals</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --md-sys-color-background: #f8f9ff;
+      --md-sys-color-on-background: #191c20;
+      --md-sys-color-surface: #f8f9ff;
+      --md-sys-color-surface-container-lowest: #ffffff;
+      --md-sys-color-surface-container-low: #f2f3fa;
+      --md-sys-color-surface-container: #ecedf4;
+      --md-sys-color-surface-container-high: #e6e8ee;
+      --md-sys-color-on-surface: #191c20;
+      --md-sys-color-on-surface-variant: #43474e;
+      --md-sys-color-outline: #73777f;
+      --md-sys-color-outline-variant: #c3c6cf;
+      --md-sys-color-primary: #0b57d0;
+      --md-sys-color-on-primary: #ffffff;
+      --md-sys-color-primary-container: #d3e3fd;
+      --md-sys-color-on-primary-container: #041e49;
+      --grade-a-bg: #dcfce7;
+      --grade-a-fg: #14532d;
+      --grade-b-bg: #e0f2fe;
+      --grade-b-fg: #0c4a6e;
+      --grade-c-bg: #fef9c3;
+      --grade-c-fg: #713f12;
+      --grade-d-bg: #fee2e2;
+      --grade-d-fg: #7f1d1d;
+      --color-rev: #0b57d0;
+      --color-ni: #15803d;
+      --target-size: 40px;
+      accent-color: var(--md-sys-color-primary);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --md-sys-color-background: #111318;
+        --md-sys-color-on-background: #e2e2e9;
+        --md-sys-color-surface: #111318;
+        --md-sys-color-surface-container-lowest: #0c0e13;
+        --md-sys-color-surface-container-low: #191c20;
+        --md-sys-color-surface-container: #1d2024;
+        --md-sys-color-surface-container-high: #282a2f;
+        --md-sys-color-on-surface: #e2e2e9;
+        --md-sys-color-on-surface-variant: #c3c6cf;
+        --md-sys-color-outline: #8d9199;
+        --md-sys-color-outline-variant: #43474e;
+        --md-sys-color-primary: #a8c7fa;
+        --md-sys-color-on-primary: #062e6f;
+        --md-sys-color-primary-container: #0842a0;
+        --md-sys-color-on-primary-container: #d3e3fd;
+        --grade-a-bg: #14532d;
+        --grade-a-fg: #bbf7d0;
+        --grade-b-bg: #0c4a6e;
+        --grade-b-fg: #bae6fd;
+        --grade-c-bg: #713f12;
+        --grade-c-fg: #fef08a;
+        --grade-d-bg: #7f1d1d;
+        --grade-d-fg: #fecaca;
+        --color-rev: #a8c7fa;
+        --color-ni: #4ade80;
+      }
+    }
+    @media (pointer: coarse) {
+      :root { --target-size: 44px; }
+    }
+    :where(*, *::before, *::after) { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--md-sys-color-background);
+      color: var(--md-sys-color-on-background);
+      line-height: 1.5;
+      overflow-wrap: break-word;
+    }
+    header, main, footer {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 16px 20px;
+    }
+    header {
+      padding-top: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    }
+    h1, h2, h3 {
+      margin: 0 0 6px;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface);
+      text-wrap: balance;
+    }
+    h1 { font-size: 1.5rem; line-height: 1.3; }
+    h2 { font-size: 1.05rem; }
+    p, li { text-wrap: pretty; }
+    .subtitle {
+      margin: 0;
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 0.875rem;
+    }
+    .panel {
+      background: var(--md-sys-color-surface-container-low);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    input, select, button {
+      font: inherit;
+      font-size: 0.875rem;
+      min-block-size: var(--target-size);
+      min-inline-size: var(--target-size);
+    }
+    input, select {
+      border-radius: 8px;
+      border: 1px solid var(--md-sys-color-outline);
+      padding: 8px 12px;
+      background: var(--md-sys-color-surface-container-lowest);
+      color: var(--md-sys-color-on-surface);
+    }
+    button {
+      cursor: pointer;
+      border-radius: 9999px;
+      border: none;
+      padding: 0 22px;
+      background: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+      font-weight: 500;
+    }
+    button.secondary {
+      background: var(--md-sys-color-surface-container-high);
+      color: var(--md-sys-color-on-surface);
+      border: 1px solid var(--md-sys-color-outline-variant);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+    }
+    .status-line {
+      margin-top: 10px;
+      font-size: 0.8125rem;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: 10px;
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+      font-weight: 700;
+      font-size: 0.9375rem;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .kpi {
+      background: var(--md-sys-color-surface-container-lowest);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .kpi-label {
+      font-size: 0.75rem;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    .kpi-val {
+      font-size: 1.05rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+    .grade-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .grade-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: var(--md-sys-color-surface-container-lowest);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      font-size: 0.8125rem;
+    }
+    .grade-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: 28px;
+      padding: 2px 7px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.75rem;
+    }
+    .grade-a { background: var(--grade-a-bg); color: var(--grade-a-fg); }
+    .grade-b { background: var(--grade-b-bg); color: var(--grade-b-fg); }
+    .grade-c { background: var(--grade-c-bg); color: var(--grade-c-fg); }
+    .grade-d { background: var(--grade-d-bg); color: var(--grade-d-fg); }
+    .svg-box {
+      background: var(--md-sys-color-surface-container-lowest);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    svg { display: block; width: 100%; height: auto; }
+    .table-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 14px;
+      background: var(--md-sys-color-surface-container-lowest);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--md-sys-color-outline-variant);
+      text-align: right;
+      white-space: nowrap;
+    }
+    th:first-child, td:first-child {
+      text-align: left;
+      position: sticky;
+      left: 0;
+      background: var(--md-sys-color-surface-container-lowest);
+      z-index: 1;
+    }
+    th {
+      background: var(--md-sys-color-surface-container);
+      color: var(--md-sys-color-on-surface-variant);
+      font-weight: 600;
+    }
+    th:first-child { background: var(--md-sys-color-surface-container); }
+    tr.section-row td {
+      background: var(--md-sys-color-surface-container-low);
+      font-weight: 600;
+      color: var(--md-sys-color-primary);
+      text-align: left;
+    }
+    tr.bold-row td:first-child { font-weight: 600; }
+    footer {
+      font-size: 0.8125rem;
+      color: var(--md-sys-color-on-surface-variant);
+      padding-bottom: 32px;
+    }
+    code { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Symbol Fundamentals</h1>
+    <p class="subtitle">Company profile, Quant Factor Grades (<code>1–13</code> → <code>A+–F</code>), Consensus EPS, and Financial Statements (skipping <code>archive-lock</code> columns)</p>
+  </header>
+
+  <main>
+    <section class="panel" aria-label="API Loader">
+      <div class="form-grid">
+        <div class="field">
+          <label for="hostInput">Host / Proxy URL</label>
+          <input id="hostInput" type="text" value="skalpha1.p.rapidapi.com" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="keyInput">RapidAPI Key (empty for local proxy)</label>
+          <input id="keyInput" type="password" placeholder="Leave blank when using http://localhost:3000" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="slugInput">Ticker Slug</label>
+          <input id="slugInput" type="text" value="aapl" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="stmtSelect">Statement</label>
+          <select id="stmtSelect">
+            <option value="income-statement" selected>Income Statement</option>
+            <option value="balance-sheet">Balance Sheet</option>
+            <option value="cash-flow-statement">Cash Flow</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="periodTypeSelect">Period</label>
+          <select id="periodTypeSelect">
+            <option value="annual" selected>Annual</option>
+            <option value="quarterly">Quarterly</option>
+          </select>
+        </div>
+        <div class="field">
+          <button id="loadBtn" type="button">Load Symbol</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+          <label for="cellViewSelect" style="font-size:0.8125rem;">Cell display:</label>
+          <select id="cellViewSelect">
+            <option value="value" selected>Formatted ($M / $)</option>
+            <option value="yoy_value">YoY Growth %</option>
+            <option value="revenue_percent">% of Revenue</option>
+          </select>
+        </div>
+        <button id="sampleBtn" class="secondary" type="button">Reset Bundled Sample</button>
+      </div>
+      <div id="statusLine" class="status-line" role="status">Showing bundled AAPL profile &amp; income statement (plus TGT consensus EPS sample).</div>
+    </section>
+
+    <section class="panel" aria-label="Profile and Metrics">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span id="badgeSym" class="badge">AAPL</span>
+          <div>
+            <h2 id="companyTitle" style="margin:0;">Apple Inc.</h2>
+            <div id="companyMeta" class="subtitle">NASDAQ · Information Technology · Technology Hardware</div>
+          </div>
+        </div>
+        <div id="hqMeta" class="subtitle">Cupertino, CA · Founded 1976 · 167,000 employees</div>
+      </div>
+
+      <p id="companyDesc" class="subtitle" style="margin-top:10px;"></p>
+
+      <div id="kpiGrid" class="kpi-grid"></div>
+    </section>
+
+    <section class="grid-2">
+      <div class="panel" aria-label="Ratings and Factor Grades">
+        <h2>Ratings &amp; Grades</h2>
+        <div id="ratingSummary" class="subtitle"></div>
+        <div id="gradeList" class="grade-list"></div>
+      </div>
+
+      <div class="panel" aria-label="Revenue and Consensus EPS Charts">
+        <h2>Revenue &amp; Net Income</h2>
+        <div class="svg-box">
+          <svg id="revChart" viewBox="0 0 480 185" role="img" aria-label="Revenue and Net Income bar chart"></svg>
+        </div>
+        <div id="estList" class="subtitle" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Financial Statement Table">
+      <h2 id="stmtTitle">Income Statement</h2>
+      <div class="table-scroll" role="region" aria-label="Financial statement table" tabindex="0">
+        <table id="stmtTable"></table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Keep <code>X-RapidAPI-Key</code> on your server in production — use <code>Examples/server_proxy_flask.py</code> or <code>server_proxy_express.js</code> on <code>http://localhost:3000</code>.
+  </footer>
+
+  <script>
+    const SAMPLE_BUNDLE = {"symbol":{"data":{"id":"146","type":"ticker","attributes":{"slug":"aapl","name":"AAPL","companyName":"Apple Inc.","equityType":"stocks","indexGroup":null,"currency":"USD","exchange":"NASDAQ","exchangeTitle":"NASDAQ","companyPrimaryCurrency":"USD","tradingViewSlug":"NASDAQ:AAPL","exchangeDescription":null,"company":"Apple Inc.","isBdc":false,"visible":true,"searchable":true,"private":false,"pending":false,"isDefunct":false,"followersCount":2921479,"fundTypeId":0,"articleRtaCount":15,"newsRtaCount":93,"divYieldType":"forward","mergedOn":null,"primaryEpsConsensusMeanType":"normalized","mergedInto":[],"mergedTickers":[],"isReit":false,"isEtn":null,"tickerType":"primary","fundType":"Stock","sectorDisplay":"Information Technology","industryDisplay":"Technology Hardware, Storage and Peripherals"},"relationships":{"sector":{"data":{"id":"45","type":"sector"}},"subIndustry":{"data":{"id":"45202030","type":"subIndustry"}},"defunct":{"data":null},"etfTagExtra":{"data":null},"companyInfo":{"data":{"id":"24937","type":"companyInfo"}},"ratingChangeNotices":{"data":[]}},"meta":{"companyLogoUrlLight":"https://static.seekingalpha.com/cdn/s3/company_logos/mark_vector_light/AAPL.svg","companyLogoUrlDark":"https://static.seekingalpha.com/cdn/s3/company_logos/mark_vector_dark/AAPL.svg"}},"included":[{"id":"45","type":"sector","attributes":{"quant_tickers_count":542,"name":"Information Technology"},"meta":{"screener_links":{"self":"/screeners/9679329f-Top-Technology-Stocks","canonical":"https://seekingalpha.com/screeners/9679329f-Top-Technology-Stocks"}}},{"id":"45202030","type":"sub_industry","attributes":{"name":"Technology Hardware, Storage and Peripherals","quant_tickers_count":30},"meta":{"screener_links":{"self":"/screeners/9409aed04c-Top-Technology-Hardware--Storage-and-Peripherals-Stocks","canonical":"https://seekingalpha.com/screeners/9409aed04c-Top-Technology-Hardware--Storage-and-Peripherals-Stocks"}}},{"id":"24937","type":"companyInfo","attributes":{"companyname":"Apple Inc.","city":"Cupertino","officephonevalue":"(408) 996-1010","streetaddress":"One Apple Park Way","streetaddress2":"MS 927-4GC","streetaddress3":null,"streetaddress4":null,"zipcode":"95014","yearfounded":1976,"webpage":"www.apple.com","country":"United States","state":"CA","businessDescription":"Apple Inc. designs, manufactures, and markets smartphones, personal computers, tablets, wearables, and accessories. The company offers iPhone, a line of smartphones; Mac, a line of personal computers; iPad, a line of multi-purpose tablets; and wearables, home, and accessories, including Apple Watch, AirPods, Beats products, Apple Vision Pro, Apple TV 4K, HomePod, and Apple HomeView, as well as Apple branded and third-party accessories. It also provides advertising services comprising third-party licensing arrangements and own advertising platforms; AppleCare and cloud services; and payment services, including Apple Card and Apple Pay. In addition, the company operates App Store that allow customers to discover and download applications and digital content, such as books, music, video, games, and podcasts. Further, it provides digital content through subscription-based services, including Apple Arcade, a game service; Apple Fitness+, a personalized fitness service; Apple Music, which offers users a curated listening experience; Apple News+, a news and magazine service; and Apple TV, which offers original content and live sports. The company sells its products and resells third-party products through its retail and online stores, and direct sales force; its services through its various service platforms; and third-party cellular network carriers and other resellers. It serves consumer, small and mid-sized business, education, enterprise, and government markets. The company operates in North and South America, European countries, India, the Middle East, Africa, China mainland, Hong Kong, Taiwan, Japan, Australia, New Zealand, and rest of Asia. The company was formerly known as Apple Computer, Inc. and changed its name to Apple Inc. in January 2007. Apple Inc. was founded in 1976 and is headquartered in Cupertino, California.","numberOfEmployees":167000}}],"meta":{"marketData":{"open":false,"openTime":"2026-12-07T09:30:00.000-05:00","refreshRate":60000},"chartTimes":{"MARKET_OPEN_TS":1796481000,"END_TIME":"12/04/2026 16:00","1D":"12/04/2026 9:30","PREV_1D":"12/04/2026 9:30","5D":"11/30/2026 9:30","1M":"11/05/2026 9:30","3M":"09/04/2026 9:30","6M":"06/05/2026 16:00","1Y":"12/05/2025 16:00","5Y":"12/03/2021 16:00","10Y":"12/05/2016 16:00","20Y":"12/05/2006 16:00","MAX":"01/01/1950 9:30"},"contentCounters":{"analysis":10688,"related_analysis":30236,"transcripts":92,"earning_slides":0,"news":8984,"partnerNews":17175,"pressReleases":393,"annual_dividends":22,"annual_earnings_estimates":2,"dividend_news":65,"sec_filings":80,"sec_filings_fin_and_news":64,"sec_filings_tenders":117,"sec_filings_other":115,"sec_filings_ownership":962,"sector_rating_change_notices":596,"sector_quant_warnings":546,"sector_dividend_safety_warnings":50,"quarterly_revenue":6,"annual_revenue":4,"bulls_say":3,"bears_say":3},"showRatings":{"quant_rating":true,"authors_rating":true,"sell_side_rating":true,"dividend_rating":true},"availableData":{"growth":true,"valuation":true,"holdings_breakdown":false,"company_profile":true,"fund_profile":true,"virtual_analyst_report":true,"partial_exposed_virtual_analyst_report":false,"dividend_yield":true,"cash_flow":true,"long_term":true,"returns":true,"capital_structure":true,"ffo_available":false,"dividend_history":true,"hypothetical_dividends":true,"seasonality":true,"comments":{"articles":true,"news":true},"earnings":{"gaap":true,"non_gaap":true},"key_stats_comparison":true,"related_etf":true,"related_stocks":true}}},"quote":{"ticker_id":146,"sa_id":146,"sa_slug":"aapl","symbol":"AAPL","high":350.9199,"low":344.27,"open":349.76,"close":345.87,"prev_close":346.85,"last":345.87,"volume":34402411.095723,"last_time":"2026-12-04T16:00:00.000-05:00","ext_time":"2026-12-04T19:59:56.000-05:00","ext_price":344.95,"ext_market":"post","info":"Market Close","src":"XigniteQuotePuller","updated_at":"2026-12-04T21:27:18.289-05:00"},"metrics":{"data":[{"id":"[62, 22]","type":"metric","attributes":{"value":16.208982,"meaningful":true},"relationships":{"metric_type":{"data":{"id":"22","type":"metric_type"}},"ticker":{"data":{"id":"62","type":"ticker"}}}},{"id":"[62, 111]","type":"metric","attributes":{"value":16.432726,"meaningful":true},"relationships":{"metric_type":{"data":{"id":"111","type":"metric_type"}},"ticker":{"data":{"id":"62","type":"ticker"}}}},{"id":"[62, 7915]","type":"metric","attributes":{"value":80062920000.0,"meaningful":true},"relationships":{"metric_type":{"data":{"id":"7915","type":"metric_type"}},"ticker":{"data":{"id":"62","type":"ticker"}}}},{"id":"[62, 7933]","type":"metric","attributes":{"value":94766920000.0,"meaningful":true},"relationships":{"metric_type":{"data":{"id":"7933","type":"metric_type"}},"ticker":{"data":{"id":"62","type":"ticker"}}}},{"id":"[62, 7936]","type":"metric","attributes":{"value":19168000000.0,"meaningful":true},"relationships":{"metric_type":{"data":{"id":"7936","type":"metric_type"}},"ticker":{"data":{"id":"62","type":"ticker"}}}},{"id":"[62, 234870]","type":"metric","attributes":{"value":4464000000.0,"meaningful":true},"relationships":{"metric_type":{"data":{"id":"234870","type":"metric_type"}},"ticker":{"data":{"id":"62","type":"ticker"}}}},{"id":"[146, 22]","type":"metric","attributes":{"value":38.55853,"meaningful":true},"relationships":{"metric_type":{"data":{"id":"22","type":"metric_type"}},"ticker":{"data":{"id":"146","type":"ticker"}}}},{"id":"[146, 111]","type":"metric","attributes":{"value":38.51559,"meaningful":true},"relationships":{"metric_type":{"data":{"id":"111","type":"metric_type"}},"ticker":{"data":{"id":"146","type":"ticker"}}}},{"id":"[146, 7915]","type":"metric","attributes":{"value":5026246000000.0,"meaningful":true},"relationships":{"metric_type":{"data":{"id":"7915","type":"metric_type"}},"ticker":{"data":{"id":"146","type":"ticker"}}}},{"id":"[146, 7933]","type":"metric","attributes":{"value":4983790000000.0,"meaningful":true},"relationships":{"metric_type":{"data":{"id":"7933","type":"metric_type"}},"ticker":{"data":{"id":"146","type":"ticker"}}}},{"id":"[146, 7936]","type":"metric","attributes":{"value":94479000000.0,"meaningful":true},"relationships":{"metric_type":{"data":{"id":"7936","type":"metric_type"}},"ticker":{"data":{"id":"146","type":"ticker"}}}},{"id":"[146, 234870]","type":"metric","attributes":{"value":56722000000.0,"meaningful":true},"relationships":{"metric_type":{"data":{"id":"234870","type":"metric_type"}},"ticker":{"data":{"id":"146","type":"ticker"}}}}],"included":[{"id":"22","type":"metric_type","attributes":{"field":"pe_nongaap"}},{"id":"62","type":"ticker","attributes":{"slug":"tgt","name":"TGT","companyName":"Target Corporation","equityType":"stocks","indexGroup":null,"currency":"USD","exchange":"NYSE","exchangeTitle":"NYSE","tradingViewSlug":"NYSE:TGT","exchangeDescription":null,"company":"Target Corporation","isBdc":false,"visible":true,"searchable":true,"private":false,"pending":false,"isDefunct":false,"followersCount":194661,"fundTypeId":0,"articleRtaCount":2,"newsRtaCount":38,"divYieldType":"forward","mergedOn":null,"primaryEpsConsensusMeanType":"normalized","isReit":false,"tickerType":"primary","fundType":"Stock","sectorDisplay":null,"industryDisplay":null},"relationships":{},"meta":{"companyLogoUrlLight":"https://static.seekingalpha.com/cdn/s3/company_logos/mark_vector_light/TGT.svg","companyLogoUrlDark":"https://static.seekingalpha.com/cdn/s3/company_logos/mark_vector_dark/TGT.svg"}},{"id":"111","type":"metric_type","attributes":{"field":"pe_ratio"}},{"id":"7915","type":"metric_type","attributes":{"field":"marketcap"}},{"id":"7933","type":"metric_type","attributes":{"field":"tev"}},{"id":"7936","type":"metric_type","attributes":{"field":"total_debt"}},{"id":"234870","type":"metric_type","attributes":{"field":"total_cash"}},{"id":"146","type":"ticker","attributes":{"slug":"aapl","name":"AAPL","companyName":"Apple Inc.","equityType":"stocks","indexGroup":null,"currency":"USD","exchange":"NASDAQ","exchangeTitle":"NASDAQ","tradingViewSlug":"NASDAQ:AAPL","exchangeDescription":null,"company":"Apple Inc.","isBdc":false,"visible":true,"searchable":true,"private":false,"pending":false,"isDefunct":false,"followersCount":2921479,"fundTypeId":0,"articleRtaCount":15,"newsRtaCount":93,"divYieldType":"forward","mergedOn":null,"primaryEpsConsensusMeanType":"normalized","isReit":false,"tickerType":"primary","fundType":"Stock","sectorDisplay":null,"industryDisplay":null},"relationships":{},"meta":{"companyLogoUrlLight":"https://static.seekingalpha.com/cdn/s3/company_logos/mark_vector_light/AAPL.svg","companyLogoUrlDark":"https://static.seekingalpha.com/cdn/s3/company_logos/mark_vector_dark/AAPL.svg"}}]},"grades":{"data":[{"id":"[146, 22, \"main_quant\"]","type":"ticker_metric_grade","attributes":{"grade":11,"algo":"main_quant"},"relationships":{"metric_type":{"data":{"id":"22","type":"metric_type"}},"ticker":{"data":{"id":"146","type":"ticker"}}}},{"id":"[62, 22, \"main_quant\"]","type":"ticker_metric_grade","attributes":{"grade":7,"algo":"main_quant"},"relationships":{"metric_type":{"data":{"id":"22","type":"metric_type"}},"ticker":{"data":{"id":"62","type":"ticker"}}}}],"included":[{"id":"22","type":"metric_type","attributes":{"field":"pe_nongaap"}},{"id":"146","type":"ticker","attributes":{"slug":"aapl","name":"AAPL","companyName":"Apple Inc.","equityType":"stocks","indexGroup":null,"currency":"USD","exchange":"NASDAQ","exchangeTitle":"NASDAQ","tradingViewSlug":"NASDAQ:AAPL","exchangeDescription":null,"company":"Apple Inc.","isBdc":false,"visible":true,"searchable":true,"private":false,"pending":false,"isDefunct":false,"followersCount":2921479,"fundTypeId":0,"articleRtaCount":15,"newsRtaCount":93,"divYieldType":"forward","mergedOn":null,"primaryEpsConsensusMeanType":"normalized","isReit":false,"tickerType":"primary","fundType":"Stock","sectorDisplay":null,"industryDisplay":null},"relationships":{},"meta":{"companyLogoUrlLight":"https://static.seekingalpha.com/cdn/s3/company_logos/mark_vector_light/AAPL.svg","companyLogoUrlDark":"https://static.seekingalpha.com/cdn/s3/company_logos/mark_vector_dark/AAPL.svg"}},{"id":"62","type":"ticker","attributes":{"slug":"tgt","name":"TGT","companyName":"Target Corporation","equityType":"stocks","indexGroup":null,"currency":"USD","exchange":"NYSE","exchangeTitle":"NYSE","tradingViewSlug":"NYSE:TGT","exchangeDescription":null,"company":"Target Corporation","isBdc":false,"visible":true,"searchable":true,"private":false,"pending":false,"isDefunct":false,"followersCount":194661,"fundTypeId":0,"articleRtaCount":2,"newsRtaCount":38,"divYieldType":"forward","mergedOn":null,"primaryEpsConsensusMeanType":"normalized","isReit":false,"tickerType":"primary","fundType":"Stock","sectorDisplay":null,"industryDisplay":null},"relationships":{},"meta":{"companyLogoUrlLight":"https://static.seekingalpha.com/cdn/s3/company_logos/mark_vector_light/TGT.svg","companyLogoUrlDark":"https://static.seekingalpha.com/cdn/s3/company_logos/mark_vector_dark/TGT.svg"}}]},"ratings":{"data":[{"id":"[146, Sat, 05 Dec 2026]","type":"rating","attributes":{"asDate":"2026-12-05","tickerId":146,"ratings":{"sellSideRating":3.84091}},"meta":{"period":0,"is_locked":true}},{"id":"[146, Sat, 05 Sep 2026]","type":"rating","attributes":{"asDate":"2026-09-05","tickerId":146,"ratings":{"sellSideRating":3.76744}},"meta":{"period":3,"is_locked":true}},{"id":"[146, Fri, 05 Jun 2026]","type":"rating","attributes":{"asDate":"2026-06-05","tickerId":146,"ratings":{"authorsRating":3.35714,"sellSideRating":4.02083,"quantRating":3.484843144166373,"authorsCount":14.0,"authorsRatingBuyCount":6.0,"authorsRatingBuyCount30Day":6.0,"authorsRatingBuyCount90Day":19.0,"authorsRatingHoldCount":5.0,"authorsRatingHoldCount30Day":5.0,"authorsRatingHoldCount90Day":16.0,"authorsRatingSellCount":1.0,"authorsRatingSellCount30Day":1.0,"authorsRatingSellCount90Day":2.0,"authorsRatingStrongBuyCount":1.0,"authorsRatingStrongBuyCount30Day":1.0,"authorsRatingStrongBuyCount90Day":4.0,"authorsRatingStrongSellCount":1.0,"authorsRatingStrongSellCount30Day":1.0,"authorsRatingStrongSellCount90Day":3.0,"divConsistencyCategoryGrade":5,"divGrowthCategoryGrade":1,"divSafetyCategoryGrade":2,"dividendYieldGrade":11,"dpsRevisionsGrade":5,"epsRevisionsGrade":5,"growthGrade":12,"momentumGrade":7,"profitabilityGrade":1,"valueGrade":13,"yieldOnCostGrade":12}},"meta":{"period":6,"is_locked":false}}]},"estimates":{"revisions":{},"estimates":{"62":{"eps_normalized_num_of_estimates":{"1":[{"effectivedate":"2026-12-02T07:28:52.000-05:00","dataitemvalue":"30.0","period":{"periodtypeid":"annual","fiscalquarter":4,"fiscalyear":2027,"calendarquarter":4,"calendaryear":2026,"periodenddate":"2027-01-31T00:00:00.000-05:00","advancedate":null}}],"0":[{"effectivedate":"2026-03-02T05:46:42.000-05:00","dataitemvalue":"36.0","period":{"periodtypeid":"annual","fiscalquarter":4,"fiscalyear":2026,"calendarquarter":4,"calendaryear":2025,"periodenddate":"2026-01-31T00:00:00.000-05:00","advancedate":"2026-03-03T11:30:00.000-05:00"}}]},"eps_normalized_consensus_low":{"1":[{"effectivedate":"2026-12-02T07:28:52.000-05:00","dataitemvalue":"10.44","period":{"periodtypeid":"annual","fiscalquarter":4,"fiscalyear":2027,"calendarquarter":4,"calendaryear":2026,"periodenddate":"2027-01-31T00:00:00.000-05:00","advancedate":null}}],"0":[{"effectivedate":"2026-03-02T05:46:42.000-05:00","dataitemvalue":"6.97","period":{"periodtypeid":"annual","fiscalquarter":4,"fiscalyear":2026,"calendarquarter":4,"calendaryear":2025,"periodenddate":"2026-01-31T00:00:00.000-05:00","advancedate":"2026-03-03T11:30:00.000-05:00"}}]},"eps_normalized_consensus_high":{"1":[{"effectivedate":"2026-12-02T07:28:52.000-05:00","dataitemvalue":"11.317","period":{"periodtypeid":"annual","fiscalquarter":4,"fiscalyear":2027,"calendarquarter":4,"calendaryear":2026,"periodenddate":"2027-01-31T00:00:00.000-05:00","advancedate":null}}],"0":[{"effectivedate":"2026-03-02T05:46:42.000-05:00","dataitemvalue":"7.88","period":{"periodtypeid":"annual","fiscalquarter":4,"fiscalyear":2026,"calendarquarter":4,"calendaryear":2025,"periodenddate":"2026-01-31T00:00:00.000-05:00","advancedate":"2026-03-03T11:30:00.000-05:00"}}]},"eps_normalized_consensus_mean":{"1":[{"effectivedate":"2026-12-02T07:28:52.000-05:00","dataitemvalue":"11.07749","period":{"periodtypeid":"annual","fiscalquarter":4,"fiscalyear":2027,"calendarquarter":4,"calendaryear":2026,"periodenddate":"2027-01-31T00:00:00.000-05:00","advancedate":null}}],"0":[{"effectivedate":"2026-03-02T05:46:42.000-05:00","dataitemvalue":"7.30967","period":{"periodtypeid":"annual","fiscalquarter":4,"fiscalyear":2026,"calendarquarter":4,"calendaryear":2025,"periodenddate":"2026-01-31T00:00:00.000-05:00","advancedate":"2026-03-03T11:30:00.000-05:00"}}]},"eps_normalized_actual":{"0":[{"effectivedate":"2026-03-03T11:30:00.000-05:00","dataitemvalue":"7.57","period":{"periodtypeid":"annual","fiscalquarter":4,"fiscalyear":2026,"calendarquarter":4,"calendaryear":2025,"periodenddate":"2026-01-31T00:00:00.000-05:00","advancedate":"2026-03-03T11:30:00.000-05:00"}}]}}}},"statement":[{"title":"Revenues","section_group":"revenue","type":"section","rows":[{"name":"revenues","term":"Revenues","value":"Revenues","bold":false,"item_id":112,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2018","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2019","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2020","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2021","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2022","value":"394,328.0","raw_value":394328000000.0,"format":{},"yoy_value":"-","revenue_percent":"100.00%"},{"name":"Sep 2023","value":"383,285.0","raw_value":383285000000.0,"format":{},"yoy_value":"(2.80%)","revenue_percent":"100.00%"},{"name":"Sep 2024","value":"391,035.0","raw_value":391035000000.0,"format":{},"yoy_value":"2.02%","revenue_percent":"100.00%"},{"name":"Sep 2025","value":"416,161.0","raw_value":416161000000.0,"format":{},"yoy_value":"6.43%","revenue_percent":"100.00%"},{"name":"Sep 2026","value":"478,834.0","raw_value":478834000000.0,"format":{},"yoy_value":"15.06%","revenue_percent":"100.00%"},{"name":"TTM","value":"478,834.0","raw_value":478834000000.0,"format":{},"yoy_value":"15.06%","revenue_percent":"100.00%"}]},{"name":"other_revenues_summary_subtotal","term":"Other Revenues","value":"Other Revenues","bold":false,"item_id":357,"type":"row","force_display":true,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2018","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2019","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2020","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2021","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2022","value":"-","revenue_percent":""},{"name":"Sep 2023","value":"-","revenue_percent":""},{"name":"Sep 2024","value":"-","revenue_percent":""},{"name":"Sep 2025","value":"-","revenue_percent":""},{"name":"Sep 2026","value":"-","revenue_percent":""},{"name":"TTM","value":"-","revenue_percent":""}]},{"name":"total_revenue","term":"Total Revenues","value":"Total Revenues","bold":true,"item_id":28,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock","revenue_percent":"100%"},{"name":"Sep 2018","value":false,"class":"archive-lock","revenue_percent":"100%"},{"name":"Sep 2019","value":false,"class":"archive-lock","revenue_percent":"100%"},{"name":"Sep 2020","value":false,"class":"archive-lock","revenue_percent":"100%"},{"name":"Sep 2021","value":false,"class":"archive-lock","revenue_percent":"100%"},{"name":"Sep 2022","value":"394,328.0","raw_value":394328000000.0,"format":{},"yoy_value":"-","revenue_percent":"100%"},{"name":"Sep 2023","value":"383,285.0","raw_value":383285000000.0,"format":{},"yoy_value":"(2.80%)","revenue_percent":"100%"},{"name":"Sep 2024","value":"391,035.0","raw_value":391035000000.0,"format":{},"yoy_value":"2.02%","revenue_percent":"100%"},{"name":"Sep 2025","value":"416,161.0","raw_value":416161000000.0,"format":{},"yoy_value":"6.43%","revenue_percent":"100%"},{"name":"Sep 2026","value":"478,834.0","raw_value":478834000000.0,"format":{},"yoy_value":"15.06%","revenue_percent":"100%"},{"name":"TTM","value":"478,834.0","raw_value":478834000000.0,"format":{},"yoy_value":"15.06%","revenue_percent":"100%"}]},{"name":"cost_revenue","term":"Cost Of Revenues","value":"Cost Of Revenues","bold":false,"item_id":1,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2018","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2019","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2020","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2021","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2022","value":"223,546.0","raw_value":223546000000.0,"format":{},"yoy_value":"-","revenue_percent":"56.69%"},{"name":"Sep 2023","value":"214,137.0","raw_value":214137000000.0,"format":{},"yoy_value":"(4.21%)","revenue_percent":"55.87%"},{"name":"Sep 2024","value":"210,352.0","raw_value":210352000000.0,"format":{},"yoy_value":"(1.77%)","revenue_percent":"53.79%"},{"name":"Sep 2025","value":"220,960.0","raw_value":220960000000.0,"format":{},"yoy_value":"5.04%","revenue_percent":"53.09%"},{"name":"Sep 2026","value":"245,232.0","raw_value":245232000000.0,"format":{},"yoy_value":"10.98%","revenue_percent":"51.21%"},{"name":"TTM","value":"245,232.0","raw_value":245232000000.0,"format":{},"yoy_value":"10.98%","revenue_percent":"51.21%"}]},{"name":"gross_profit","term":"Gross Profit","value":"Gross Profit","bold":true,"item_id":10,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2018","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2019","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2020","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2021","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2022","value":"170,782.0","raw_value":170782000000.0,"format":{},"yoy_value":"-","revenue_percent":"43.31%"},{"name":"Sep 2023","value":"169,148.0","raw_value":169148000000.0,"format":{},"yoy_value":"(0.96%)","revenue_percent":"44.13%"},{"name":"Sep 2024","value":"180,683.0","raw_value":180683000000.0,"format":{},"yoy_value":"6.82%","revenue_percent":"46.21%"},{"name":"Sep 2025","value":"195,201.0","raw_value":195201000000.0,"format":{},"yoy_value":"8.04%","revenue_percent":"46.91%"},{"name":"Sep 2026","value":"233,602.0","raw_value":233602000000.0,"format":{},"yoy_value":"19.67%","revenue_percent":"48.79%"},{"name":"TTM","value":"233,602.0","raw_value":233602000000.0,"format":{},"yoy_value":"19.67%","revenue_percent":"48.79%"}]}]},{"title":"Operating Expenses & Income","section_group":"revenue","type":"section","rows":[{"name":"selling_general_admin_expenses_total","term":"Selling General & Admin Expenses","value":"Selling General & Admin Expenses","bold":false,"item_id":102,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2018","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2019","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2020","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2021","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2022","value":"25,094.0","raw_value":25094000000.0,"format":{},"yoy_value":"-","revenue_percent":"6.36%"},{"name":"Sep 2023","value":"24,932.0","raw_value":24932000000.0,"format":{},"yoy_value":"(0.65%)","revenue_percent":"6.50%"},{"name":"Sep 2024","value":"26,097.0","raw_value":26097000000.0,"format":{},"yoy_value":"4.67%","revenue_percent":"6.67%"},{"name":"Sep 2025","value":"27,601.0","raw_value":27601000000.0,"format":{},"yoy_value":"5.76%","revenue_percent":"6.63%"},{"name":"Sep 2026","value":"29,774.0","raw_value":29774000000.0,"format":{},"yoy_value":"7.87%","revenue_percent":"6.22%"},{"name":"TTM","value":"29,774.0","raw_value":29774000000.0,"format":{},"yoy_value":"7.87%","revenue_percent":"6.22%"}]},{"name":"rd_expenses","term":"R&D Expenses","value":"R&D Expenses","bold":false,"item_id":100,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2018","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2019","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2020","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2021","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2022","value":"26,251.0","raw_value":26251000000.0,"format":{},"yoy_value":"-","revenue_percent":"6.66%"},{"name":"Sep 2023","value":"29,915.0","raw_value":29915000000.0,"format":{},"yoy_value":"13.96%","revenue_percent":"7.80%"},{"name":"Sep 2024","value":"31,370.0","raw_value":31370000000.0,"format":{},"yoy_value":"4.86%","revenue_percent":"8.02%"},{"name":"Sep 2025","value":"34,550.0","raw_value":34550000000.0,"format":{},"yoy_value":"10.14%","revenue_percent":"8.30%"},{"name":"Sep 2026","value":"45,765.0","raw_value":45765000000.0,"format":{},"yoy_value":"32.46%","revenue_percent":"9.56%"},{"name":"TTM","value":"45,765.0","raw_value":45765000000.0,"format":{},"yoy_value":"32.46%","revenue_percent":"9.56%"}]},{"name":"other_operating_exp_total","term":"Other Operating Expenses, Total","value":"Other Operating Expenses, Total","bold":true,"item_id":380,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2018","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2019","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2020","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2021","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2022","value":"51,345.0","raw_value":51345000000.0,"format":{},"yoy_value":"-","revenue_percent":"13.02%"},{"name":"Sep 2023","value":"54,847.0","raw_value":54847000000.0,"format":{},"yoy_value":"6.82%","revenue_percent":"14.31%"},{"name":"Sep 2024","value":"57,467.0","raw_value":57467000000.0,"format":{},"yoy_value":"4.78%","revenue_percent":"14.70%"},{"name":"Sep 2025","value":"62,151.0","raw_value":62151000000.0,"format":{},"yoy_value":"8.15%","revenue_percent":"14.93%"},{"name":"Sep 2026","value":"75,539.0","raw_value":75539000000.0,"format":{},"yoy_value":"21.54%","revenue_percent":"15.78%"},{"name":"TTM","value":"75,539.0","raw_value":75539000000.0,"format":{},"yoy_value":"21.54%","revenue_percent":"15.78%"}]},{"name":"operating_income","term":"Operating Income","value":"Operating Income","bold":true,"item_id":21,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2018","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2019","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2020","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2021","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2022","value":"119,437.0","raw_value":119437000000.0,"format":{},"yoy_value":"-","revenue_percent":"30.29%"},{"name":"Sep 2023","value":"114,301.0","raw_value":114301000000.0,"format":{},"yoy_value":"(4.30%)","revenue_percent":"29.82%"},{"name":"Sep 2024","value":"123,216.0","raw_value":123216000000.0,"format":{},"yoy_value":"7.80%","revenue_percent":"31.51%"},{"name":"Sep 2025","value":"133,050.0","raw_value":133050000000.0,"format":{},"yoy_value":"7.98%","revenue_percent":"31.97%"},{"name":"Sep 2026","value":"158,063.0","raw_value":158063000000.0,"format":{},"yoy_value":"18.80%","revenue_percent":"33.01%"},{"name":"TTM","value":"158,063.0","raw_value":158063000000.0,"format":{},"yoy_value":"18.80%","revenue_percent":"33.01%"}]}]},{"title":"Earnings from Continuing Operations","section_group":"revenue","type":"section","rows":[{"name":"interest_expense_total","term":"Interest Expense","value":"Interest Expense","bold":false,"item_id":82,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2018","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2019","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2020","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2021","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2022","value":"-","revenue_percent":""},{"name":"Sep 2023","value":"-","revenue_percent":""},{"name":"Sep 2024","value":"-","revenue_percent":""},{"name":"Sep 2025","value":"-","revenue_percent":""},{"name":"Sep 2026","value":"-","revenue_percent":""},{"name":"TTM","value":"-","revenue_percent":""}]},{"name":"interest_and_investment_income","term":"Interest And Investment Income","value":"Interest And Investment Income","bold":false,"item_id":65,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2018","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2019","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2020","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2021","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2022","value":"-","revenue_percent":""},{"name":"Sep 2023","value":"-","revenue_percent":""},{"name":"Sep 2024","value":"-","revenue_percent":""},{"name":"Sep 2025","value":"-","revenue_percent":""},{"name":"Sep 2026","value":"-","revenue_percent":""},{"name":"TTM","value":"-","revenue_percent":""}]},{"name":"net_interest_exp_standard","term":"Net Interest Expenses","value":"Net Interest Expenses","bold":true,"item_id":368,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2018","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2019","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2020","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2021","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2022","value":"-","revenue_percent":""},{"name":"Sep 2023","value":"-","revenue_percent":""},{"name":"Sep 2024","value":"-","revenue_percent":""},{"name":"Sep 2025","value":"-","revenue_percent":""},{"name":"Sep 2026","value":"-","revenue_percent":""},{"name":"TTM","value":"-","revenue_percent":""}]},{"name":"other_non_operating_income","term":"Other Non Operating Income (Expenses)","value":"Other Non Operating Income (Expenses)","bold":false,"item_id":85,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2018","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2019","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2020","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2021","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2022","value":"(334.0)","raw_value":-334000000.0,"format":{},"yoy_value":"-","revenue_percent":"(0.08%)"},{"name":"Sep 2023","value":"(565.0)","raw_value":-565000000.0,"format":{},"yoy_value":"(69.16%)","revenue_percent":"(0.15%)"},{"name":"Sep 2024","value":"269.0","raw_value":269000000.0,"format":{},"yoy_value":"-","revenue_percent":"0.07%"},{"name":"Sep 2025","value":"(321.0)","raw_value":-321000000.0,"format":{},"yoy_value":"-","revenue_percent":"(0.08%)"},{"name":"Sep 2026","value":"1,174.0","raw_value":1174000000.0,"format":{},"yoy_value":"-","revenue_percent":"0.25%"},{"name":"TTM","value":"1,174.0","raw_value":1174000000.0,"format":{},"yoy_value":"-","revenue_percent":"0.25%"}]},{"name":"ebt_incl_unusual_items","term":"EBT, Incl. Unusual Items","value":"EBT, Incl. Unusual Items","bold":true,"item_id":139,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2018","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2019","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2020","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2021","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2022","value":"119,103.0","raw_value":119103000000.0,"format":{},"yoy_value":"-","revenue_percent":"30.20%"},{"name":"Sep 2023","value":"113,736.0","raw_value":113736000000.0,"format":{},"yoy_value":"(4.51%)","revenue_percent":"29.67%"},{"name":"Sep 2024","value":"123,485.0","raw_value":123485000000.0,"format":{},"yoy_value":"8.57%","revenue_percent":"31.58%"},{"name":"Sep 2025","value":"132,729.0","raw_value":132729000000.0,"format":{},"yoy_value":"7.49%","revenue_percent":"31.89%"},{"name":"Sep 2026","value":"159,237.0","raw_value":159237000000.0,"format":{},"yoy_value":"19.97%","revenue_percent":"33.26%"},{"name":"TTM","value":"159,237.0","raw_value":159237000000.0,"format":{},"yoy_value":"19.97%","revenue_percent":"33.26%"}]},{"name":"income_tax_expense","term":"Income Tax Expense","value":"Income Tax Expense","bold":false,"item_id":75,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2018","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2019","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2020","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2021","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2022","value":"19,300.0","raw_value":19300000000.0,"format":{},"yoy_value":"-","revenue_percent":"4.89%"},{"name":"Sep 2023","value":"16,741.0","raw_value":16741000000.0,"format":{},"yoy_value":"(13.26%)","revenue_percent":"4.37%"},{"name":"Sep 2024","value":"29,749.0","raw_value":29749000000.0,"format":{},"yoy_value":"77.70%","revenue_percent":"7.61%"},{"name":"Sep 2025","value":"20,719.0","raw_value":20719000000.0,"format":{},"yoy_value":"(30.35%)","revenue_percent":"4.98%"},{"name":"Sep 2026","value":"27,062.0","raw_value":27062000000.0,"format":{},"yoy_value":"30.61%","revenue_percent":"5.65%"},{"name":"TTM","value":"27,062.0","raw_value":27062000000.0,"format":{},"yoy_value":"30.61%","revenue_percent":"5.65%"}]},{"name":"earnings_from_cont_ops","term":"Earnings From Continuing Operations","value":"Earnings From Continuing Operations","bold":true,"item_id":7,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2018","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2019","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2020","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2021","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2022","value":"99,803.0","raw_value":99803000000.0,"format":{},"yoy_value":"-","revenue_percent":"25.31%"},{"name":"Sep 2023","value":"96,995.0","raw_value":96995000000.0,"format":{},"yoy_value":"(2.81%)","revenue_percent":"25.31%"},{"name":"Sep 2024","value":"93,736.0","raw_value":93736000000.0,"format":{},"yoy_value":"(3.36%)","revenue_percent":"23.97%"},{"name":"Sep 2025","value":"112,010.0","raw_value":112010000000.0,"format":{},"yoy_value":"19.50%","revenue_percent":"26.92%"},{"name":"Sep 2026","value":"132,175.0","raw_value":132175000000.0,"format":{},"yoy_value":"18.00%","revenue_percent":"27.60%"},{"name":"TTM","value":"132,175.0","raw_value":132175000000.0,"format":{},"yoy_value":"18.00%","revenue_percent":"27.60%"}]}]},{"title":"Net Income","section_group":"revenue","type":"section","rows":[{"name":"net_income_to_company","term":"Net Income to Company","value":"Net Income to Company","bold":false,"item_id":41571,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2018","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2019","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2020","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2021","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2022","value":"99,803.0","raw_value":99803000000.0,"format":{},"yoy_value":"-","revenue_percent":"25.31%"},{"name":"Sep 2023","value":"96,995.0","raw_value":96995000000.0,"format":{},"yoy_value":"(2.81%)","revenue_percent":"25.31%"},{"name":"Sep 2024","value":"93,736.0","raw_value":93736000000.0,"format":{},"yoy_value":"(3.36%)","revenue_percent":"23.97%"},{"name":"Sep 2025","value":"112,010.0","raw_value":112010000000.0,"format":{},"yoy_value":"19.50%","revenue_percent":"26.92%"},{"name":"Sep 2026","value":"132,175.0","raw_value":132175000000.0,"format":{},"yoy_value":"18.00%","revenue_percent":"27.60%"},{"name":"TTM","value":"132,175.0","raw_value":132175000000.0,"format":{},"yoy_value":"18.00%","revenue_percent":"27.60%"}]},{"name":"net_income","term":"Net Income","value":"Net Income","bold":true,"item_id":15,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2018","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2019","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2020","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2021","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2022","value":"99,803.0","raw_value":99803000000.0,"format":{},"yoy_value":"-","revenue_percent":"25.31%"},{"name":"Sep 2023","value":"96,995.0","raw_value":96995000000.0,"format":{},"yoy_value":"(2.81%)","revenue_percent":"25.31%"},{"name":"Sep 2024","value":"93,736.0","raw_value":93736000000.0,"format":{},"yoy_value":"(3.36%)","revenue_percent":"23.97%"},{"name":"Sep 2025","value":"112,010.0","raw_value":112010000000.0,"format":{},"yoy_value":"19.50%","revenue_percent":"26.92%"},{"name":"Sep 2026","value":"132,175.0","raw_value":132175000000.0,"format":{},"yoy_value":"18.00%","revenue_percent":"27.60%"},{"name":"TTM","value":"132,175.0","raw_value":132175000000.0,"format":{},"yoy_value":"18.00%","revenue_percent":"27.60%"}]},{"name":"ni_to_common_incl_extra_items","term":"NI to Common Incl Extra Items","value":"NI to Common Incl Extra Items","bold":false,"item_id":16,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2018","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2019","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2020","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2021","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2022","value":"99,803.0","raw_value":99803000000.0,"format":{},"yoy_value":"-","revenue_percent":"25.31%"},{"name":"Sep 2023","value":"96,995.0","raw_value":96995000000.0,"format":{},"yoy_value":"(2.81%)","revenue_percent":"25.31%"},{"name":"Sep 2024","value":"93,736.0","raw_value":93736000000.0,"format":{},"yoy_value":"(3.36%)","revenue_percent":"23.97%"},{"name":"Sep 2025","value":"112,010.0","raw_value":112010000000.0,"format":{},"yoy_value":"19.50%","revenue_percent":"26.92%"},{"name":"Sep 2026","value":"132,175.0","raw_value":132175000000.0,"format":{},"yoy_value":"18.00%","revenue_percent":"27.60%"},{"name":"TTM","value":"132,175.0","raw_value":132175000000.0,"format":{},"yoy_value":"18.00%","revenue_percent":"27.60%"}]},{"name":"ni_to_common_excl_extra_items","term":"NI to Common Excl. Extra Items","value":"NI to Common Excl. Extra Items","bold":true,"item_id":379,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2018","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2019","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2020","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2021","value":false,"class":"archive-lock","revenue_percent":""},{"name":"Sep 2022","value":"99,803.0","raw_value":99803000000.0,"format":{},"yoy_value":"-","revenue_percent":"25.31%"},{"name":"Sep 2023","value":"96,995.0","raw_value":96995000000.0,"format":{},"yoy_value":"(2.81%)","revenue_percent":"25.31%"},{"name":"Sep 2024","value":"93,736.0","raw_value":93736000000.0,"format":{},"yoy_value":"(3.36%)","revenue_percent":"23.97%"},{"name":"Sep 2025","value":"112,010.0","raw_value":112010000000.0,"format":{},"yoy_value":"19.50%","revenue_percent":"26.92%"},{"name":"Sep 2026","value":"132,175.0","raw_value":132175000000.0,"format":{},"yoy_value":"18.00%","revenue_percent":"27.60%"},{"name":"TTM","value":"132,175.0","raw_value":132175000000.0,"format":{},"yoy_value":"18.00%","revenue_percent":"27.60%"}]}]},{"title":"Supplemental Items","section_group":"","type":"section","rows":[{"name":"revenue_per_share","term":"Revenue Per Share","value":"Revenue Per Share","bold":false,"item_id":4382,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock"},{"name":"Sep 2018","value":false,"class":"archive-lock"},{"name":"Sep 2019","value":false,"class":"archive-lock"},{"name":"Sep 2020","value":false,"class":"archive-lock"},{"name":"Sep 2021","value":false,"class":"archive-lock"},{"name":"Sep 2022","value":"$24.32","raw_value":24.317273,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"-"},{"name":"Sep 2023","value":"$24.34","raw_value":24.344472,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"0.11%"},{"name":"Sep 2024","value":"$25.48","raw_value":25.484914,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"4.68%"},{"name":"Sep 2025","value":"$27.84","raw_value":27.839649,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"9.24%"},{"name":"Sep 2026","value":"$32.66","raw_value":32.658308,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"17.31%"},{"name":"TTM","value":"$32.66","raw_value":32.658308,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"17.31%"}]},{"name":"eps","term":"Basic EPS","value":"Basic EPS","bold":false,"item_id":9,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock"},{"name":"Sep 2018","value":false,"class":"archive-lock"},{"name":"Sep 2019","value":false,"class":"archive-lock"},{"name":"Sep 2020","value":false,"class":"archive-lock"},{"name":"Sep 2021","value":false,"class":"archive-lock"},{"name":"Sep 2022","value":"$6.15","raw_value":6.154614,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"-"},{"name":"Sep 2023","value":"$6.16","raw_value":6.160669,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"0.10%"},{"name":"Sep 2024","value":"$6.11","raw_value":6.109054,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"(0.84%)"},{"name":"Sep 2025","value":"$7.49","raw_value":7.493059,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"22.65%"},{"name":"Sep 2026","value":"$9.01","raw_value":9.01484,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"20.31%"},{"name":"TTM","value":"$9.01","raw_value":9.01484,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"20.31%"}]},{"name":"basic_eps_excl_extra_items","term":"Basic EPS - Continuing Ops","value":"Basic EPS - Continuing Ops","bold":false,"item_id":3064,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock"},{"name":"Sep 2018","value":false,"class":"archive-lock"},{"name":"Sep 2019","value":false,"class":"archive-lock"},{"name":"Sep 2020","value":false,"class":"archive-lock"},{"name":"Sep 2021","value":false,"class":"archive-lock"},{"name":"Sep 2022","value":"$6.15","raw_value":6.154614,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"-"},{"name":"Sep 2023","value":"$6.16","raw_value":6.160669,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"0.10%"},{"name":"Sep 2024","value":"$6.11","raw_value":6.109054,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"(0.84%)"},{"name":"Sep 2025","value":"$7.49","raw_value":7.493059,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"22.65%"},{"name":"Sep 2026","value":"$9.01","raw_value":9.01484,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"20.31%"},{"name":"TTM","value":"$9.01","raw_value":9.01484,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"20.31%"}]},{"name":"weighted_average_basic_shares_outstanding","term":"Basic Weighted Average Shares Outst.","value":"Basic Weighted Average Shares Outst.","bold":false,"item_id":3217,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock"},{"name":"Sep 2018","value":false,"class":"archive-lock"},{"name":"Sep 2019","value":false,"class":"archive-lock"},{"name":"Sep 2020","value":false,"class":"archive-lock"},{"name":"Sep 2021","value":false,"class":"archive-lock"},{"name":"Sep 2022","value":"16,216.0","raw_value":16215963000.0,"format":{},"yoy_value":"-"},{"name":"Sep 2023","value":"15,744.2","raw_value":15744231000.0,"format":{},"yoy_value":"(2.91%)"},{"name":"Sep 2024","value":"15,343.8","raw_value":15343783000.0,"format":{},"yoy_value":"(2.54%)"},{"name":"Sep 2025","value":"14,948.5","raw_value":14948500000.0,"format":{},"yoy_value":"(2.58%)"},{"name":"Sep 2026","value":"14,661.9","raw_value":14661935000.0,"format":{},"yoy_value":"(1.92%)"},{"name":"TTM","value":"14,661.9","raw_value":14661935000.0,"format":{},"yoy_value":"(1.92%)"}]},{"name":"diluted_eps","term":"Diluted EPS","value":"Diluted EPS","bold":false,"item_id":8,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock"},{"name":"Sep 2018","value":false,"class":"archive-lock"},{"name":"Sep 2019","value":false,"class":"archive-lock"},{"name":"Sep 2020","value":false,"class":"archive-lock"},{"name":"Sep 2021","value":false,"class":"archive-lock"},{"name":"Sep 2022","value":"$6.11","raw_value":6.11,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"-"},{"name":"Sep 2023","value":"$6.13","raw_value":6.13,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"0.33%"},{"name":"Sep 2024","value":"$6.08","raw_value":6.08,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"(0.82%)"},{"name":"Sep 2025","value":"$7.46","raw_value":7.46,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"22.70%"},{"name":"Sep 2026","value":"$8.98","raw_value":8.98,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"20.38%"},{"name":"TTM","value":"$8.98","raw_value":8.98,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"20.38%"}]},{"name":"diluted_eps_excl_extra_itmes","term":"Diluted EPS - Continuing Ops","value":"Diluted EPS - Continuing Ops","bold":false,"item_id":142,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock"},{"name":"Sep 2018","value":false,"class":"archive-lock"},{"name":"Sep 2019","value":false,"class":"archive-lock"},{"name":"Sep 2020","value":false,"class":"archive-lock"},{"name":"Sep 2021","value":false,"class":"archive-lock"},{"name":"Sep 2022","value":"$6.11","raw_value":6.11,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"-"},{"name":"Sep 2023","value":"$6.13","raw_value":6.13,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"0.33%"},{"name":"Sep 2024","value":"$6.08","raw_value":6.08,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"(0.82%)"},{"name":"Sep 2025","value":"$7.46","raw_value":7.46,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"22.70%"},{"name":"Sep 2026","value":"$8.98","raw_value":8.98,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"20.38%"},{"name":"TTM","value":"$8.98","raw_value":8.98,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"20.38%"}]},{"name":"weighted_average_diluted_shares_outstanding","term":"Diluted Weighted Average Shares Outst.","value":"Diluted Weighted Average Shares Outst.","bold":false,"item_id":342,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock"},{"name":"Sep 2018","value":false,"class":"archive-lock"},{"name":"Sep 2019","value":false,"class":"archive-lock"},{"name":"Sep 2020","value":false,"class":"archive-lock"},{"name":"Sep 2021","value":false,"class":"archive-lock"},{"name":"Sep 2022","value":"16,325.8","raw_value":16325819000.0,"format":{},"yoy_value":"-"},{"name":"Sep 2023","value":"15,812.5","raw_value":15812547000.0,"format":{},"yoy_value":"(3.14%)"},{"name":"Sep 2024","value":"15,408.1","raw_value":15408095000.0,"format":{},"yoy_value":"(2.56%)"},{"name":"Sep 2025","value":"15,004.7","raw_value":15004697000.0,"format":{},"yoy_value":"(2.62%)"},{"name":"Sep 2026","value":"14,720.3","raw_value":14720306000.0,"format":{},"yoy_value":"(1.90%)"},{"name":"TTM","value":"14,720.3","raw_value":14720306000.0,"format":{},"yoy_value":"(1.90%)"}]},{"name":"normalized_basic_eps","term":"Normalized Basic EPS","value":"Normalized Basic EPS","bold":false,"item_id":4379,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock"},{"name":"Sep 2018","value":false,"class":"archive-lock"},{"name":"Sep 2019","value":false,"class":"archive-lock"},{"name":"Sep 2020","value":false,"class":"archive-lock"},{"name":"Sep 2021","value":false,"class":"archive-lock"},{"name":"Sep 2022","value":"$4.59","raw_value":4.590499,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"-"},{"name":"Sep 2023","value":"$4.51","raw_value":4.514987,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"(1.64%)"},{"name":"Sep 2024","value":"$5.03","raw_value":5.029928,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"11.41%"},{"name":"Sep 2025","value":"$5.55","raw_value":5.549428,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"10.33%"},{"name":"Sep 2026","value":"$6.79","raw_value":6.787857,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"22.32%"},{"name":"TTM","value":"$6.79","raw_value":6.787857,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"22.32%"}]},{"name":"normalized_diluted_eps","term":"Normalized Diluted EPS","value":"Normalized Diluted EPS","bold":false,"item_id":4380,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock"},{"name":"Sep 2018","value":false,"class":"archive-lock"},{"name":"Sep 2019","value":false,"class":"archive-lock"},{"name":"Sep 2020","value":false,"class":"archive-lock"},{"name":"Sep 2021","value":false,"class":"archive-lock"},{"name":"Sep 2022","value":"$4.56","raw_value":4.55961,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"-"},{"name":"Sep 2023","value":"$4.50","raw_value":4.49548,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"(1.41%)"},{"name":"Sep 2024","value":"$5.01","raw_value":5.008933,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"11.42%"},{"name":"Sep 2025","value":"$5.53","raw_value":5.528643,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"10.38%"},{"name":"Sep 2026","value":"$6.76","raw_value":6.760941,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"22.29%"},{"name":"TTM","value":"$6.76","raw_value":6.760941,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"22.29%"}]},{"name":"div_rate","term":"Dividend Per Share","value":"Dividend Per Share","bold":false,"item_id":3058,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock"},{"name":"Sep 2018","value":false,"class":"archive-lock"},{"name":"Sep 2019","value":false,"class":"archive-lock"},{"name":"Sep 2020","value":false,"class":"archive-lock"},{"name":"Sep 2021","value":false,"class":"archive-lock"},{"name":"Sep 2022","value":"$0.90","raw_value":0.9,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"-"},{"name":"Sep 2023","value":"$0.94","raw_value":0.94,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"4.44%"},{"name":"Sep 2024","value":"$0.98","raw_value":0.98,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"4.26%"},{"name":"Sep 2025","value":"$1.02","raw_value":1.02,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"4.08%"},{"name":"Sep 2026","value":"$1.06","raw_value":1.06,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"3.92%"},{"name":"TTM","value":"$1.06","raw_value":1.06,"format":{"prefix":"$","suffix":"","noK":true,"decimals":2},"yoy_value":"3.92%"}]},{"name":"payout_ratio","term":"Payout Ratio","value":"Payout Ratio","bold":false,"item_id":4377,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock"},{"name":"Sep 2018","value":false,"class":"archive-lock"},{"name":"Sep 2019","value":false,"class":"archive-lock"},{"name":"Sep 2020","value":false,"class":"archive-lock"},{"name":"Sep 2021","value":false,"class":"archive-lock"},{"name":"Sep 2022","value":"14.87%","raw_value":14.8702,"format":{"prefix":"","suffix":"%","noK":true,"decimals":2},"yoy_value":"-"},{"name":"Sep 2023","value":"15.49%","raw_value":15.4904,"format":{"prefix":"","suffix":"%","noK":true,"decimals":2},"yoy_value":"4.17%"},{"name":"Sep 2024","value":"16.25%","raw_value":16.252,"format":{"prefix":"","suffix":"%","noK":true,"decimals":2},"yoy_value":"4.92%"},{"name":"Sep 2025","value":"13.77%","raw_value":13.7675,"format":{"prefix":"","suffix":"%","noK":true,"decimals":2},"yoy_value":"(15.29%)"},{"name":"Sep 2026","value":"11.89%","raw_value":11.894,"format":{"prefix":"","suffix":"%","noK":true,"decimals":2},"yoy_value":"(13.61%)"},{"name":"TTM","value":"11.89%","raw_value":11.894,"format":{"prefix":"","suffix":"%","noK":true,"decimals":2},"yoy_value":"(13.61%)"}]},{"name":"ebitda","term":"EBITDA","value":"EBITDA","bold":false,"item_id":4051,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock"},{"name":"Sep 2018","value":false,"class":"archive-lock"},{"name":"Sep 2019","value":false,"class":"archive-lock"},{"name":"Sep 2020","value":false,"class":"archive-lock"},{"name":"Sep 2021","value":false,"class":"archive-lock"},{"name":"Sep 2022","value":"130,541.0","raw_value":130541000000.0,"format":{},"yoy_value":"-"},{"name":"Sep 2023","value":"125,820.0","raw_value":125820000000.0,"format":{},"yoy_value":"(3.62%)"},{"name":"Sep 2024","value":"134,661.0","raw_value":134661000000.0,"format":{},"yoy_value":"7.03%"},{"name":"Sep 2025","value":"144,748.0","raw_value":144748000000.0,"format":{},"yoy_value":"7.49%"},{"name":"Sep 2026","value":"171,486.0","raw_value":171486000000.0,"format":{},"yoy_value":"18.47%"},{"name":"TTM","value":"171,486.0","raw_value":171486000000.0,"format":{},"yoy_value":"18.47%"}]},{"name":"ebita","term":"EBITA","value":"EBITA","bold":false,"item_id":100689,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock"},{"name":"Sep 2018","value":false,"class":"archive-lock"},{"name":"Sep 2019","value":false,"class":"archive-lock"},{"name":"Sep 2020","value":false,"class":"archive-lock"},{"name":"Sep 2021","value":false,"class":"archive-lock"},{"name":"Sep 2022","value":"119,437.0","raw_value":119437000000.0,"format":{},"yoy_value":"-"},{"name":"Sep 2023","value":"114,301.0","raw_value":114301000000.0,"format":{},"yoy_value":"(4.30%)"},{"name":"Sep 2024","value":"126,816.0","raw_value":126816000000.0,"format":{},"yoy_value":"10.95%"},{"name":"Sep 2025","value":"136,750.0","raw_value":136750000000.0,"format":{},"yoy_value":"7.83%"},{"name":"Sep 2026","value":"162,963.0","raw_value":162963000000.0,"format":{},"yoy_value":"19.17%"},{"name":"TTM","value":"162,963.0","raw_value":162963000000.0,"format":{},"yoy_value":"19.17%"}]},{"name":"ebit_op_in","term":"EBIT","value":"EBIT","bold":false,"item_id":400,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock"},{"name":"Sep 2018","value":false,"class":"archive-lock"},{"name":"Sep 2019","value":false,"class":"archive-lock"},{"name":"Sep 2020","value":false,"class":"archive-lock"},{"name":"Sep 2021","value":false,"class":"archive-lock"},{"name":"Sep 2022","value":"119,437.0","raw_value":119437000000.0,"format":{},"yoy_value":"-"},{"name":"Sep 2023","value":"114,301.0","raw_value":114301000000.0,"format":{},"yoy_value":"(4.30%)"},{"name":"Sep 2024","value":"123,216.0","raw_value":123216000000.0,"format":{},"yoy_value":"7.80%"},{"name":"Sep 2025","value":"133,050.0","raw_value":133050000000.0,"format":{},"yoy_value":"7.98%"},{"name":"Sep 2026","value":"158,063.0","raw_value":158063000000.0,"format":{},"yoy_value":"18.80%"},{"name":"TTM","value":"158,063.0","raw_value":158063000000.0,"format":{},"yoy_value":"18.80%"}]},{"name":"ebitdar","term":"EBITDAR","value":"EBITDAR","bold":false,"item_id":21674,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock"},{"name":"Sep 2018","value":false,"class":"archive-lock"},{"name":"Sep 2019","value":false,"class":"archive-lock"},{"name":"Sep 2020","value":false,"class":"archive-lock"},{"name":"Sep 2021","value":false,"class":"archive-lock"},{"name":"Sep 2022","value":"147,341.0","raw_value":147341000000.0,"format":{},"yoy_value":"-"},{"name":"Sep 2023","value":"141,720.0","raw_value":141720000000.0,"format":{},"yoy_value":"(3.81%)"},{"name":"Sep 2024","value":"150,461.0","raw_value":150461000000.0,"format":{},"yoy_value":"6.17%"},{"name":"Sep 2025","value":"162,948.0","raw_value":162948000000.0,"format":{},"yoy_value":"8.30%"},{"name":"Sep 2026","value":"191,286.0","raw_value":191286000000.0,"format":{},"yoy_value":"17.39%"},{"name":"TTM","value":"191,286.0","raw_value":191286000000.0,"format":{},"yoy_value":"-"}]},{"name":"effective_tax_rate","term":"Effective Tax Rate","value":"Effective Tax Rate","bold":false,"item_id":4376,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock"},{"name":"Sep 2018","value":false,"class":"archive-lock"},{"name":"Sep 2019","value":false,"class":"archive-lock"},{"name":"Sep 2020","value":false,"class":"archive-lock"},{"name":"Sep 2021","value":false,"class":"archive-lock"},{"name":"Sep 2022","value":"16.2%","raw_value":16.2044,"format":{"prefix":"","suffix":"%","noK":true},"yoy_value":"-"},{"name":"Sep 2023","value":"14.7%","raw_value":14.7191,"format":{"prefix":"","suffix":"%","noK":true},"yoy_value":"(9.17%)"},{"name":"Sep 2024","value":"24.1%","raw_value":24.0911,"format":{"prefix":"","suffix":"%","noK":true},"yoy_value":"63.67%"},{"name":"Sep 2025","value":"15.6%","raw_value":15.61,"format":{"prefix":"","suffix":"%","noK":true},"yoy_value":"(35.20%)"},{"name":"Sep 2026","value":"17.0%","raw_value":16.9947,"format":{"prefix":"","suffix":"%","noK":true},"yoy_value":"8.87%"},{"name":"TTM","value":"17.0%","raw_value":16.9947,"format":{"prefix":"","suffix":"%","noK":true},"yoy_value":"8.87%"}]},{"name":"normalized_net_income","term":"Normalized Net Income","value":"Normalized Net Income","bold":false,"item_id":4378,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock"},{"name":"Sep 2018","value":false,"class":"archive-lock"},{"name":"Sep 2019","value":false,"class":"archive-lock"},{"name":"Sep 2020","value":false,"class":"archive-lock"},{"name":"Sep 2021","value":false,"class":"archive-lock"},{"name":"Sep 2022","value":"74,439.4","raw_value":74439375000.0,"format":{},"yoy_value":"-"},{"name":"Sep 2023","value":"71,085.0","raw_value":71085000000.0,"format":{},"yoy_value":"(4.51%)"},{"name":"Sep 2024","value":"77,178.1","raw_value":77178125000.0,"format":{},"yoy_value":"8.57%"},{"name":"Sep 2025","value":"82,955.6","raw_value":82955625000.0,"format":{},"yoy_value":"7.49%"},{"name":"Sep 2026","value":"99,523.1","raw_value":99523125000.0,"format":{},"yoy_value":"19.97%"},{"name":"TTM","value":"99,523.1","raw_value":99523125000.0,"format":{},"yoy_value":"19.97%"}]},{"name":"interest_on_long_term_debt","term":"Interest on Long-Term Debt","value":"Interest on Long-Term Debt","bold":false,"item_id":3101,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock"},{"name":"Sep 2018","value":false,"class":"archive-lock"},{"name":"Sep 2019","value":false,"class":"archive-lock"},{"name":"Sep 2020","value":false,"class":"archive-lock"},{"name":"Sep 2021","value":false,"class":"archive-lock"},{"name":"Sep 2022","value":"-"},{"name":"Sep 2023","value":"-"},{"name":"Sep 2024","value":"-"},{"name":"Sep 2025","value":"-"},{"name":"Sep 2026","value":"-"},{"name":"TTM","value":"-"}]},{"name":"r_d_exp","term":"R&D Expense From Footnotes","value":"R&D Expense From Footnotes","bold":false,"item_id":3168,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock"},{"name":"Sep 2018","value":false,"class":"archive-lock"},{"name":"Sep 2019","value":false,"class":"archive-lock"},{"name":"Sep 2020","value":false,"class":"archive-lock"},{"name":"Sep 2021","value":false,"class":"archive-lock"},{"name":"Sep 2022","value":"26,251.0","raw_value":26251000000.0,"format":{},"yoy_value":"-"},{"name":"Sep 2023","value":"29,915.0","raw_value":29915000000.0,"format":{},"yoy_value":"13.96%"},{"name":"Sep 2024","value":"31,370.0","raw_value":31370000000.0,"format":{},"yoy_value":"4.86%"},{"name":"Sep 2025","value":"34,550.0","raw_value":34550000000.0,"format":{},"yoy_value":"10.14%"},{"name":"Sep 2026","value":"45,765.0","raw_value":45765000000.0,"format":{},"yoy_value":"32.46%"},{"name":"TTM","value":"45,765.0","raw_value":45765000000.0,"format":{},"yoy_value":"32.46%"}]},{"name":"foreign_sales","term":"Foreign Sales","value":"Foreign Sales","bold":false,"item_id":3084,"type":"row","force_display":false,"cells":[{"name":"Sep 2017","value":false,"class":"archive-lock"},{"name":"Sep 2018","value":false,"class":"archive-lock"},{"name":"Sep 2019","value":false,"class":"archive-lock"},{"name":"Sep 2020","value":false,"class":"archive-lock"},{"name":"Sep 2021","value":false,"class":"archive-lock"},{"name":"Sep 2022","value":"246,469.0","raw_value":246469000000.0,"format":{},"yoy_value":"-"},{"name":"Sep 2023","value":"244,712.0","raw_value":244712000000.0,"format":{},"yoy_value":"(0.71%)"},{"name":"Sep 2024","value":"248,839.0","raw_value":248839000000.0,"format":{},"yoy_value":"1.69%"},{"name":"Sep 2025","value":"264,371.0","raw_value":264371000000.0,"format":{},"yoy_value":"6.24%"},{"name":"Sep 2026","value":"311,088.0","raw_value":311088000000.0,"format":{},"yoy_value":"17.67%"},{"name":"TTM","value":"311,088.0","raw_value":311088000000.0,"format":{},"yoy_value":"-"}]}]}]};
+
+    const GRADE_LETTERS = {
+      1: 'A+', 2: 'A', 3: 'A-',
+      4: 'B+', 5: 'B', 6: 'B-',
+      7: 'C+', 8: 'C', 9: 'C-',
+      10: 'D+', 11: 'D', 12: 'D-',
+      13: 'F',
+    };
+
+    const state = {
+      symbol: SAMPLE_BUNDLE.symbol,
+      quote: SAMPLE_BUNDLE.quote,
+      metrics: SAMPLE_BUNDLE.metrics,
+      grades: SAMPLE_BUNDLE.grades,
+      ratings: SAMPLE_BUNDLE.ratings,
+      estimates: SAMPLE_BUNDLE.estimates,
+      statement: SAMPLE_BUNDLE.statement,
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function buildBaseUrl(hostOrUrl) {
+      const clean = hostOrUrl.trim().replace(/\/+$/, '');
+      if (clean.startsWith('http://') || clean.startsWith('https://')) return clean;
+      return `https://${clean}`;
+    }
+
+    async function apiGet(baseUrl, path, hostHeader, key) {
+      const headers = {};
+      if (key) {
+        headers['X-RapidAPI-Key'] = key;
+        headers['X-RapidAPI-Host'] = hostHeader;
+      }
+      const res = await fetch(`${baseUrl}${path}`, { headers, signal: AbortSignal.timeout(25000) });
+      if (res.status === 204) return null;
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    function indexIncluded(payload) {
+      const map = new Map();
+      for (const item of payload?.included ?? []) {
+        map.set(`${item.type}:${item.id}`, item);
+      }
+      return map;
+    }
+
+    function fmtMoney(val) {
+      if (val == null) return '—';
+      if (Math.abs(val) >= 1e12) return `$${(val / 1e12).toFixed(2)}T`;
+      if (Math.abs(val) >= 1e9) return `$${(val / 1e9).toFixed(2)}B`;
+      if (Math.abs(val) >= 1e6) return `$${(val / 1e6).toFixed(1)}M`;
+      return `$${Number(val).toFixed(2)}`;
+    }
+
+    function gradeClass(g) {
+      if (g <= 3) return 'grade-a';
+      if (g <= 6) return 'grade-b';
+      if (g <= 9) return 'grade-c';
+      return 'grade-d';
+    }
+
+    function ratingLabel(score) {
+      if (score == null) return '—';
+      if (score >= 4.5) return 'Strong Buy';
+      if (score >= 3.5) return 'Buy';
+      if (score >= 2.5) return 'Hold';
+      if (score >= 1.5) return 'Sell';
+      return 'Strong Sell';
+    }
+
+    function renderProfileAndMetrics() {
+      const data = state.symbol?.data ?? {};
+      const attrs = data.attributes ?? {};
+      const inc = indexIncluded(state.symbol);
+      const compRef = data.relationships?.companyInfo?.data;
+      const comp = compRef ? inc.get(`companyInfo:${compRef.id}`)?.attributes ?? {} : {};
+
+      $('badgeSym').textContent = attrs.name || '—';
+      $('companyTitle').textContent = `${attrs.companyName || '—'} (${attrs.tradingViewSlug || attrs.name || ''})`;
+      $('companyMeta').textContent = `${attrs.exchange || '—'} · ${attrs.sectorDisplay || '—'} · ${attrs.industryDisplay || '—'}`;
+      const emp = comp.numberOfEmployees != null ? `${comp.numberOfEmployees.toLocaleString('en-US')} employees` : '';
+      $('hqMeta').textContent = comp.city ? `${comp.city}, ${comp.state || ''} ${comp.country || ''} · Founded ${comp.yearfounded || '—'} · ${emp}` : '';
+      const desc = comp.businessDescription || '';
+      $('companyDesc').textContent = desc.length > 340 ? `${desc.slice(0, 340)}…` : desc;
+
+      const mInc = indexIncluded(state.metrics);
+      const mMap = {};
+      const targetSlug = (attrs.slug || '').toLowerCase();
+      for (const row of state.metrics?.data ?? []) {
+        const tId = row.relationships?.ticker?.data?.id;
+        const tSlug = mInc.get(`ticker:${tId}`)?.attributes?.slug?.toLowerCase();
+        if (targetSlug && tSlug && tSlug !== targetSlug) continue;
+        const mId = row.relationships?.metric_type?.data?.id;
+        const field = mInc.get(`metric_type:${mId}`)?.attributes?.field;
+        if (field) mMap[field] = row.attributes?.value;
+      }
+
+      const q = state.quote;
+      const kpis = [
+        ['Last Price', q?.last != null ? `$${q.last.toFixed(2)}` : '—'],
+        ['Market Cap', fmtMoney(mMap.marketcap)],
+        ['Enterprise Value', fmtMoney(mMap.tev)],
+        ['Total Cash', fmtMoney(mMap.total_cash)],
+        ['Total Debt', fmtMoney(mMap.total_debt)],
+        ['P/E Non-GAAP', mMap.pe_nongaap != null ? mMap.pe_nongaap.toFixed(2) : '—'],
+        ['P/E GAAP', mMap.pe_ratio != null ? mMap.pe_ratio.toFixed(2) : '—'],
+      ];
+      $('kpiGrid').innerHTML = kpis
+        .map(([lbl, val]) => `<div class="kpi"><div class="kpi-label">${lbl}</div><div class="kpi-val">${val}</div></div>`)
+        .join('');
+    }
+
+    function renderRatingsAndGrades() {
+      const periods = state.ratings?.data ?? [];
+      const unlocked = periods.find((p) => !p.meta?.is_locked) || periods[0];
+      const latest = periods[0];
+      const rLatest = latest?.attributes?.ratings ?? {};
+      const rFull = unlocked?.attributes?.ratings ?? {};
+
+      const parts = [];
+      if (rLatest.sellSideRating != null) {
+        parts.push(`Wall St (${latest.attributes.asDate}): ${rLatest.sellSideRating.toFixed(2)} (${ratingLabel(rLatest.sellSideRating)})`);
+      }
+      if (rFull.quantRating != null) {
+        parts.push(`Quant (${unlocked.attributes.asDate}): ${rFull.quantRating.toFixed(2)} (${ratingLabel(rFull.quantRating)})`);
+      }
+      if (rFull.authorsRating != null) {
+        parts.push(`Authors (${unlocked.attributes.asDate}): ${rFull.authorsRating.toFixed(2)} (${ratingLabel(rFull.authorsRating)})`);
+      }
+      $('ratingSummary').textContent = parts.join(' · ') || 'No ratings available.';
+
+      const chips = [];
+      const factorKeys = [
+        ['valueGrade', 'Value'],
+        ['growthGrade', 'Growth'],
+        ['profitabilityGrade', 'Profitability'],
+        ['momentumGrade', 'Momentum'],
+        ['epsRevisionsGrade', 'EPS Revisions'],
+      ];
+      for (const [k, label] of factorKeys) {
+        const g = rFull[k];
+        if (g != null) {
+          chips.push(
+            `<div class="grade-chip"><span>${label}</span><span class="grade-pill ${gradeClass(g)}">${GRADE_LETTERS[g] || g}</span></div>`,
+          );
+        }
+      }
+
+      const gInc = indexIncluded(state.grades);
+      const targetSlug = (state.symbol?.data?.attributes?.slug || '').toLowerCase();
+      for (const row of state.grades?.data ?? []) {
+        const tId = row.relationships?.ticker?.data?.id;
+        const tSlug = gInc.get(`ticker:${tId}`)?.attributes?.slug?.toLowerCase();
+        if (targetSlug && tSlug && tSlug !== targetSlug) continue;
+        const mId = row.relationships?.metric_type?.data?.id;
+        const field = gInc.get(`metric_type:${mId}`)?.attributes?.field;
+        const g = row.attributes?.grade;
+        if (field && g != null) {
+          chips.push(
+            `<div class="grade-chip"><span>${field}</span><span class="grade-pill ${gradeClass(g)}">${GRADE_LETTERS[g] || g}</span></div>`,
+          );
+        }
+      }
+      $('gradeList').innerHTML = chips.join('');
+    }
+
+    function renderRevenueAndEstimates() {
+      const sections = state.statement ?? [];
+      const allRows = sections.flatMap((s) => s.rows ?? []);
+      const revRow = allRows.find((r) => r.name === 'total_revenue');
+      const niRow = allRows.find((r) => r.name === 'net_income');
+      const revCells = (revRow?.cells ?? []).filter((c) => c.class !== 'archive-lock' && c.value !== false && c.name !== 'TTM');
+      const niMap = new Map((niRow?.cells ?? []).map((c) => [c.name, c.raw_value ?? 0]));
+
+      const svg = $('revChart');
+      if (!revCells.length) {
+        svg.innerHTML = '<text x="20" y="90" fill="currentColor" font-size="13">No revenue/net-income series available for this statement.</text>';
+      } else {
+        const maxVal = Math.max(1, ...revCells.map((c) => c.raw_value ?? 0));
+        const W = 480;
+        const H = 185;
+        const padT = 20;
+        const padB = 28;
+        const plotH = H - padT - padB;
+        const groupW = (W - 40) / revCells.length;
+        const barW = Math.min(28, groupW * 0.34);
+
+        const barsSvg = revCells.map((c, idx) => {
+          const x0 = 24 + idx * groupW + groupW * 0.14;
+          const rev = c.raw_value ?? 0;
+          const ni = Math.max(0, niMap.get(c.name) ?? 0);
+          const rH = (rev / maxVal) * plotH;
+          const nH = (ni / maxVal) * plotH;
+          const rY = padT + plotH - rH;
+          const nY = padT + plotH - nH;
+          return `
+            <rect x="${x0.toFixed(1)}" y="${rY.toFixed(1)}" width="${barW.toFixed(1)}" height="${rH.toFixed(1)}" rx="4" fill="var(--color-rev)" opacity="0.88">
+              <title>${c.name} Revenue: $${(rev / 1e9).toFixed(1)}B</title>
+            </rect>
+            <rect x="${(x0 + barW + 4).toFixed(1)}" y="${nY.toFixed(1)}" width="${barW.toFixed(1)}" height="${nH.toFixed(1)}" rx="4" fill="var(--color-ni)" opacity="0.9">
+              <title>${c.name} Net Income: $${(ni / 1e9).toFixed(1)}B</title>
+            </rect>
+            <text x="${(x0 + barW).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--md-sys-color-on-surface-variant)">${c.name}</text>
+            <text x="${(x0 + barW / 2).toFixed(1)}" y="${Math.max(12, rY - 4).toFixed(1)}" text-anchor="middle" font-size="10" fill="var(--md-sys-color-on-surface-variant)">${(rev / 1e9).toFixed(0)}B</text>
+          `;
+        }).join('');
+        svg.innerHTML = barsSvg;
+      }
+
+      const estMap = state.estimates?.estimates ?? {};
+      const firstId = Object.keys(estMap)[0];
+      const meanMap = firstId ? estMap[firstId]?.eps_normalized_consensus_mean ?? {} : {};
+      const lines = Object.keys(meanMap)
+        .sort((a, b) => Number(a) - Number(b))
+        .map((rel) => {
+          const item = meanMap[rel][0];
+          const fy = item?.period?.fiscalyear ?? rel;
+          return `FY${fy} Est EPS: $${Number(item.dataitemvalue).toFixed(2)}`;
+        });
+      $('estList').textContent = lines.length
+        ? `Consensus EPS (ticker_id ${firstId}): ${lines.join('  |  ')}`
+        : 'Consensus EPS: —';
+    }
+
+    function renderStatementTable() {
+      const sections = state.statement ?? [];
+      const viewMode = $('cellViewSelect').value;
+      const periodType = $('periodTypeSelect').value;
+      const stmtName = $('stmtSelect').options[$('stmtSelect').selectedIndex].text;
+      $('stmtTitle').textContent = `${periodType === 'annual' ? 'Annual' : 'Quarterly'} ${stmtName}`;
+
+      const sampleRow = sections.flatMap((s) => s.rows ?? []).find((r) => r.cells?.length);
+      if (!sampleRow) {
+        $('stmtTable').innerHTML = '<tbody><tr><td>No statement rows returned (204).</td></tr></tbody>';
+        return;
+      }
+
+      const unlockedCols = (sampleRow.cells ?? [])
+        .filter((c) => c.class !== 'archive-lock' && c.value !== false)
+        .map((c) => c.name);
+
+      const head = `<thead><tr><th>Line Item</th>${unlockedCols.map((c) => `<th>${c}</th>`).join('')}</tr></thead>`;
+      const bodyRows = [];
+
+      for (const sec of sections) {
+        bodyRows.push(`<tr class="section-row"><td colspan="${unlockedCols.length + 1}">${sec.title}</td></tr>`);
+        for (const row of sec.rows ?? []) {
+          const byCol = new Map((row.cells ?? []).map((c) => [c.name, c]));
+          const cellsHtml = unlockedCols
+            .map((col) => {
+              const cell = byCol.get(col);
+              if (!cell || cell.value === false || cell.class === 'archive-lock') return '<td>—</td>';
+              const val = cell[viewMode];
+              return `<td>${val != null && val !== '' ? val : '—'}</td>`;
+            })
+            .join('');
+          bodyRows.push(`<tr class="${row.bold ? 'bold-row' : ''}"><td>${row.term || row.name}</td>${cellsHtml}</tr>`);
+        }
+      }
+      $('stmtTable').innerHTML = `${head}<tbody>${bodyRows.join('')}</tbody>`;
+    }
+
+    function renderAll() {
+      renderProfileAndMetrics();
+      renderRatingsAndGrades();
+      renderRevenueAndEstimates();
+      renderStatementTable();
+    }
+
+    async function loadLive() {
+      const hostInput = $('hostInput').value.trim() || 'skalpha1.p.rapidapi.com';
+      const baseUrl = buildBaseUrl(hostInput);
+      const hostHeader = baseUrl.replace(/^https?:\/\//, '');
+      const key = $('keyInput').value.trim();
+      const slug = ($('slugInput').value.trim() || 'aapl').toLowerCase();
+      const stmt = $('stmtSelect').value;
+      const periodType = $('periodTypeSelect').value;
+
+      $('statusLine').textContent = `Loading ${slug.toUpperCase()} fundamentals & ratings…`;
+      try {
+        const sym = await apiGet(baseUrl, `/api/skalpha/symbols/${encodeURIComponent(slug)}`, hostHeader, key);
+        if (!sym?.data?.id) throw new Error(`Symbol '${slug}' returned no profile.`);
+        const tickerId = sym.data.id;
+
+        const [quoteRes, metrics, grades, ratings, statement, estimates] = await Promise.all([
+          apiGet(baseUrl, `/api/skalpha/quotes/realtime?sa_slugs=${encodeURIComponent(slug)}`, hostHeader, key),
+          apiGet(baseUrl, `/api/skalpha/metrics?filter_slugs=${encodeURIComponent(slug)}&filter_fields=marketcap,tev,total_cash,total_debt,pe_nongaap,pe_ratio&minified=false`, hostHeader, key),
+          apiGet(baseUrl, `/api/skalpha/ticker-metric-grades?filter_slugs=${encodeURIComponent(slug)}&filter_fields=pe_nongaap,pe_ratio&filter_algos=main_quant&minified=false`, hostHeader, key),
+          apiGet(baseUrl, `/api/skalpha/symbols/${encodeURIComponent(slug)}/rating/periods?filter_periods=0,3,6`, hostHeader, key),
+          apiGet(baseUrl, `/api/skalpha/symbols/${encodeURIComponent(slug)}/fundamentals_metrics?period_type=${periodType}&statement_type=${stmt}&target_currency=USD`, hostHeader, key),
+          apiGet(baseUrl, `/api/skalpha/symbol-data/estimates?ticker_ids=${tickerId}&period_type=annual&estimates_data_items=eps_primary&relative_periods=0,1&group_by_month=false`, hostHeader, key),
+        ]);
+
+        state.symbol = sym;
+        state.quote = quoteRes?.real_time_quotes?.[0] ?? null;
+        state.metrics = metrics;
+        state.grades = grades;
+        state.ratings = ratings;
+        state.statement = statement ?? [];
+        state.estimates = estimates;
+        renderAll();
+        $('statusLine').textContent = `Loaded live ${sym.data.attributes.name} (${stmt}, ${periodType}) from ${hostHeader}.`;
+      } catch (err) {
+        state.symbol = SAMPLE_BUNDLE.symbol;
+        state.quote = SAMPLE_BUNDLE.quote;
+        state.metrics = SAMPLE_BUNDLE.metrics;
+        state.grades = SAMPLE_BUNDLE.grades;
+        state.ratings = SAMPLE_BUNDLE.ratings;
+        state.estimates = SAMPLE_BUNDLE.estimates;
+        state.statement = SAMPLE_BUNDLE.statement;
+        renderAll();
+        $('statusLine').textContent = `Live fetch failed (${err.message}) — reverted to bundled AAPL sample.`;
+      }
+    }
+
+    $('loadBtn').addEventListener('click', loadLive);
+    $('sampleBtn').addEventListener('click', () => {
+      state.symbol = SAMPLE_BUNDLE.symbol;
+      state.quote = SAMPLE_BUNDLE.quote;
+      state.metrics = SAMPLE_BUNDLE.metrics;
+      state.grades = SAMPLE_BUNDLE.grades;
+      state.ratings = SAMPLE_BUNDLE.ratings;
+      state.estimates = SAMPLE_BUNDLE.estimates;
+      state.statement = SAMPLE_BUNDLE.statement;
+      $('slugInput').value = 'aapl';
+      $('stmtSelect').value = 'income-statement';
+      $('periodTypeSelect').value = 'annual';
+      renderAll();
+      $('statusLine').textContent = 'Showing bundled AAPL profile & income statement (plus TGT consensus EPS sample).';
+    });
+    $('cellViewSelect').addEventListener('change', renderStatementTable);
+
+    renderAll();
+  </script>
+</body>
+</html>
