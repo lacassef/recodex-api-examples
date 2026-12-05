@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Basketball Lineups</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --md-sys-color-background: #f8f9ff;
+      --md-sys-color-on-background: #191c20;
+      --md-sys-color-surface: #f8f9ff;
+      --md-sys-color-surface-container-lowest: #ffffff;
+      --md-sys-color-surface-container-low: #f2f3fa;
+      --md-sys-color-surface-container: #ecedf4;
+      --md-sys-color-surface-container-high: #e6e8ee;
+      --md-sys-color-surface-container-highest: #e1e2e8;
+      --md-sys-color-on-surface: #191c20;
+      --md-sys-color-on-surface-variant: #43474e;
+      --md-sys-color-outline: #73777f;
+      --md-sys-color-outline-variant: #c3c6cf;
+      --md-sys-color-primary: #0b57d0;
+      --md-sys-color-on-primary: #ffffff;
+      --md-sys-color-primary-container: #d3e3fd;
+      --md-sys-color-on-primary-container: #041e49;
+      --md-sys-color-secondary-container: #dce2f9;
+      --md-sys-color-on-secondary-container: #141b2c;
+      --color-positive: #15803d;
+      --color-negative: #b91c1c;
+      --target-size: 40px;
+      accent-color: var(--md-sys-color-primary);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --md-sys-color-background: #111318;
+        --md-sys-color-on-background: #e2e2e9;
+        --md-sys-color-surface: #111318;
+        --md-sys-color-surface-container-lowest: #0c0e13;
+        --md-sys-color-surface-container-low: #191c20;
+        --md-sys-color-surface-container: #1d2024;
+        --md-sys-color-surface-container-high: #282a2f;
+        --md-sys-color-surface-container-highest: #33353a;
+        --md-sys-color-on-surface: #e2e2e9;
+        --md-sys-color-on-surface-variant: #c3c6cf;
+        --md-sys-color-outline: #8d9199;
+        --md-sys-color-outline-variant: #43474e;
+        --md-sys-color-primary: #a8c7fa;
+        --md-sys-color-on-primary: #062e6f;
+        --md-sys-color-primary-container: #0842a0;
+        --md-sys-color-on-primary-container: #d3e3fd;
+        --md-sys-color-secondary-container: #3e4759;
+        --md-sys-color-on-secondary-container: #dae2f9;
+        --color-positive: #4ade80;
+        --color-negative: #f87171;
+      }
+    }
+    @media (pointer: coarse) {
+      :root { --target-size: 44px; }
+    }
+    :where(*, *::before, *::after) { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--md-sys-color-background);
+      color: var(--md-sys-color-on-background);
+      line-height: 1.5;
+      overflow-wrap: break-word;
+    }
+    header, main, footer {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 20px;
+    }
+    header {
+      padding-top: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.5rem;
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--md-sys-color-on-surface);
+      text-wrap: balance;
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface);
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 0.875rem;
+    }
+    .panel {
+      background: var(--md-sys-color-surface-container-low);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    input, select, button {
+      font: inherit;
+      font-size: 0.875rem;
+      min-block-size: var(--target-size);
+      min-inline-size: var(--target-size);
+    }
+    input, select {
+      border-radius: 8px;
+      border: 1px solid var(--md-sys-color-outline);
+      padding: 8px 12px;
+      background: var(--md-sys-color-surface-container-lowest);
+      color: var(--md-sys-color-on-surface);
+    }
+    input:hover, select:hover { border-color: var(--md-sys-color-on-surface); }
+    button {
+      cursor: pointer;
+      border-radius: 9999px;
+      border: none;
+      padding: 0 22px;
+      background: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      transition: filter 120ms ease, background-color 120ms ease;
+    }
+    button:hover:not(:disabled) { filter: brightness(0.94); }
+    button.btn-toggle {
+      background: transparent;
+      border: 1px solid var(--md-sys-color-outline);
+      color: var(--md-sys-color-on-surface-variant);
+      padding: 0 16px;
+    }
+    button.btn-toggle:hover:not(:disabled) {
+      background: var(--md-sys-color-surface-container-high);
+      filter: none;
+    }
+    button.btn-toggle[aria-pressed="true"] {
+      background: var(--md-sys-color-secondary-container);
+      border-color: transparent;
+      color: var(--md-sys-color-on-secondary-container);
+      font-weight: 600;
+    }
+    :where(button, input, select, [tabindex="0"]):focus-visible {
+      outline: 2px solid var(--md-sys-color-primary);
+      outline-offset: 2px;
+    }
+    .security-note {
+      margin: 12px 0 0;
+      font-size: 0.8rem;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    .status-line {
+      margin: 8px 0 0;
+      font-size: 0.86rem;
+      min-height: 1.3em;
+      color: var(--md-sys-color-on-surface);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--md-sys-color-surface-container);
+      border-radius: 12px;
+      padding: 12px 16px;
+    }
+    .kpi-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    .kpi-value {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--md-sys-color-on-surface);
+      margin-top: 2px;
+    }
+    figure {
+      margin: 0;
+      background: var(--md-sys-color-surface-container);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .court-header {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--md-sys-color-on-surface-variant);
+      margin-bottom: 8px;
+    }
+    svg.court {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+    }
+    figcaption {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    .detail-box {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--md-sys-color-surface-container);
+      color: var(--md-sys-color-on-surface);
+      font-size: 0.875rem;
+      min-height: 2.75rem;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: end;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .toolbar-right { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--md-sys-color-surface-container-lowest);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 12px;
+      padding: 6px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--md-sys-color-outline-variant);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      color: var(--md-sys-color-on-surface-variant);
+      font-weight: 500;
+    }
+    tfoot td {
+      font-weight: 600;
+      background: var(--md-sys-color-surface-container-high);
+      border-top: 2px solid var(--md-sys-color-outline-variant);
+    }
+    .player-link-btn {
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      padding: 2px 6px;
+      min-block-size: auto;
+      min-inline-size: auto;
+      color: var(--md-sys-color-primary);
+      font-weight: 500;
+      text-align: left;
+    }
+    .player-link-btn:hover:not(:disabled) {
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+      filter: none;
+    }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .plus-pos { color: var(--color-positive); font-weight: 600; }
+    .plus-neg { color: var(--color-negative); font-weight: 600; }
+    code {
+      font-size: 0.84em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--md-sys-color-surface-container-high);
+    }
+    footer {
+      border-top: 1px solid var(--md-sys-color-outline-variant);
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 0.8rem;
+    }
+    a {
+      color: var(--md-sys-color-primary);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Basketball Lineups</h1>
+  <p class="subtitle">Starting five and box score from <code>/api/basketball/match/{id}/lineups</code>.</p>
+</header>
+
+<main>
+  <section class="panel" aria-label="Basketball lineups API loader">
+    <form id="loaderForm" class="form-grid">
+      <div class="field">
+        <label for="hostInput">API Host or Proxy URL</label>
+        <input id="hostInput" type="text" value="basketapi1.p.rapidapi.com" list="hostPresets" autocomplete="off">
+        <datalist id="hostPresets">
+          <option value="basketapi1.p.rapidapi.com">
+          <option value="allsportsapi2.p.rapidapi.com">
+          <option value="http://localhost:3000">
+        </datalist>
+      </div>
+      <div class="field">
+        <label for="apiKeyInput">RapidAPI Key (blank if using proxy)</label>
+        <input id="apiKeyInput" type="password" placeholder="Optional with local proxy" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="matchIdInput">Match ID</label>
+        <input id="matchIdInput" type="text" value="16310427" inputmode="numeric">
+      </div>
+      <div class="field">
+        <button id="loadBtn" type="submit">Load Lineups</button>
+      </div>
+    </form>
+    <p class="security-note">
+      Keep <code>X-RapidAPI-Key</code> on your server in production — use a proxy such as <code>http://localhost:3000</code> (see <a href="../Examples/server_proxy_express.js">Express proxy</a>). Player/team photos are not for commercial use; box-score facts are covered under <a href="../../README.md#commercial-use-of-the-data">Commercial use of the data</a>.
+    </p>
+    <p id="statusLine" class="status-line" role="status" aria-live="polite">Loaded bundled sample: Cairns Taipans 103–112 SE Melbourne Phoenix (Match 16310427).</p>
+  </section>
+
+  <section class="panel" aria-label="Starting five court matchup">
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Matchup &amp; Lineup Flag</div>
+        <div id="statMatchup" class="kpi-value">—</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Home Starters / Bench PTS</div>
+        <div id="statHomeSplit" class="kpi-value">—</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Away Starters / Bench PTS</div>
+        <div id="statAwaySplit" class="kpi-value">—</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Top Performer</div>
+        <div id="statMvp" class="kpi-value">—</div>
+      </div>
+    </div>
+
+    <figure>
+      <div class="court-header">
+        <span id="courtHomeLabel">Home Starting Five: Cairns Taipans</span>
+        <span>Starters (<code>substitute: false</code>) placed by <code>G</code> / <code>F</code> / <code>C</code> roles</span>
+        <span id="courtAwayLabel">Away Starting Five: SE Melbourne Phoenix</span>
+      </div>
+      <svg id="courtSvg" class="court" viewBox="0 0 940 500" role="img" aria-labelledby="courtTitle courtDesc">
+        <title id="courtTitle">Basketball full-court starting five matchup</title>
+        <desc id="courtDesc">Full basketball court displaying both starting fives with kit colors, jersey numbers, positions, points scored, and ratings.</desc>
+        <rect x="0" y="0" width="940" height="500" fill="#2c1d11"></rect>
+        <rect x="20" y="20" width="900" height="460" fill="#7c4a21" stroke="rgba(255,255,255,0.65)" stroke-width="2.5"></rect>
+        <!-- Half-court line & center circle -->
+        <line x1="470" y1="20" x2="470" y2="480" stroke="rgba(255,255,255,0.65)" stroke-width="2.5"></line>
+        <circle cx="470" cy="250" r="60" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2.5"></circle>
+        <!-- Left key, FT circle, 3pt arc & hoop -->
+        <rect x="20" y="170" width="190" height="160" fill="rgba(15,23,42,0.28)" stroke="rgba(255,255,255,0.65)" stroke-width="2"></rect>
+        <circle cx="210" cy="250" r="60" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2"></circle>
+        <line x1="20" y1="50" x2="140" y2="50" stroke="rgba(255,255,255,0.65)" stroke-width="2"></line>
+        <line x1="20" y1="450" x2="140" y2="450" stroke="rgba(255,255,255,0.65)" stroke-width="2"></line>
+        <path d="M 140 50 A 237 237 0 0 1 140 450" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2"></path>
+        <line x1="56" y1="220" x2="56" y2="280" stroke="#f8fafc" stroke-width="3"></line>
+        <circle cx="67" cy="250" r="7.5" fill="none" stroke="#f59e0b" stroke-width="2.5"></circle>
+        <!-- Right key, FT circle, 3pt arc & hoop -->
+        <rect x="730" y="170" width="190" height="160" fill="rgba(15,23,42,0.28)" stroke="rgba(255,255,255,0.65)" stroke-width="2"></rect>
+        <circle cx="730" cy="250" r="60" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2"></circle>
+        <line x1="920" y1="50" x2="800" y2="50" stroke="rgba(255,255,255,0.65)" stroke-width="2"></line>
+        <line x1="920" y1="450" x2="800" y2="450" stroke="rgba(255,255,255,0.65)" stroke-width="2"></line>
+        <path d="M 800 50 A 237 237 0 0 0 800 450" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2"></path>
+        <line x1="884" y1="220" x2="884" y2="280" stroke="#f8fafc" stroke-width="3"></line>
+        <circle cx="873" cy="250" r="7.5" fill="none" stroke="#f59e0b" stroke-width="2.5"></circle>
+        <g id="courtTokensLayer"></g>
+      </svg>
+      <figcaption>Select or focus any starter on the court or any row in the box score below to inspect full shooting splits and plus/minus.</figcaption>
+    </figure>
+
+    <div id="playerDetailBox" class="detail-box" aria-live="polite">
+      Select any player on the court or in the box score to view full statistics.
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="boxScoreHeading">
+    <div class="toolbar">
+      <div>
+        <h2 id="boxScoreHeading">Box score</h2>
+        <div class="btn-group" role="group" aria-label="Team filter">
+          <button id="teamBothBtn" type="button" class="btn-toggle" aria-pressed="true">Both Teams</button>
+          <button id="teamHomeBtn" type="button" class="btn-toggle" aria-pressed="false">Home</button>
+          <button id="teamAwayBtn" type="button" class="btn-toggle" aria-pressed="false">Away</button>
+        </div>
+      </div>
+      <div class="toolbar-right">
+        <div class="field">
+          <label for="sortStatSelect">Sort players by</label>
+          <select id="sortStatSelect">
+            <option value="lineup">Lineup Order (Starters first)</option>
+            <option value="points">Points (PTS)</option>
+            <option value="secondsPlayed">Minutes Played (MIN)</option>
+            <option value="rebounds">Rebounds (REB)</option>
+            <option value="assists">Assists (AST)</option>
+            <option value="plusMinus">Plus / Minus (+/-)</option>
+            <option value="rating">Rating</option>
+          </select>
+        </div>
+        <button id="resetBtn" type="button" class="btn-toggle">Reset Sample</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Team</th>
+            <th>Role</th>
+            <th class="num">#</th>
+            <th>Player</th>
+            <th>Pos</th>
+            <th class="num">MIN</th>
+            <th class="num">PTS</th>
+            <th class="num">REB</th>
+            <th class="num">OREB</th>
+            <th class="num">DREB</th>
+            <th class="num">AST</th>
+            <th class="num">STL</th>
+            <th class="num">BLK</th>
+            <th class="num">TO</th>
+            <th class="num">PF</th>
+            <th class="num">FG</th>
+            <th class="num">3PT</th>
+            <th class="num">FT</th>
+            <th class="num">+/-</th>
+            <th class="num">RTG</th>
+          </tr>
+        </thead>
+        <tbody id="boxScoreBody"></tbody>
+        <tfoot id="boxScoreTotalsBody"></tfoot>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  See <a href="README.md">Basketapi README</a> and <a href="../Models/Lineups.md">Lineups model</a> for basketball <code>secondsPlayed</code> and box-score fields.
+</footer>
+
+<script>
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+const SAMPLE_BUNDLE = {
+  match: {
+    id: 16310427,
+    tournament: 'NBL',
+    homeTeam: { id: 3604, name: 'Cairns Taipans', shortName: 'Cairns' },
+    awayTeam: { id: 325629, name: 'SE Melbourne Phoenix', shortName: 'SEM Phoenix' },
+    homeScore: 103,
+    awayScore: 112,
+    status: 'Ended',
+  },
+  lineups: {
+    confirmed: false,
+    home: {
+      playerColor: { primary: '000000', number: '222226', outline: '808080', fancyNumber: '222226' },
+      goalkeeperColor: { primary: 'fafb00', number: '000000', outline: 'fafb00', fancyNumber: '222226' },
+      players: [
+        { player: { id: 1145873, name: 'Jaylon Brown', shortName: 'J. Brown', position: 'G', country: { alpha2: 'US', name: 'USA' }, height: 183 }, teamId: 3604, shirtNumber: 3, jerseyNumber: '3', position: 'G', substitute: false, statistics: { secondsPlayed: 1710, points: 18, rebounds: 3, offensiveRebounds: 0, defensiveRebounds: 3, assists: 1, steals: 1, blocks: 0, turnovers: 1, personalFouls: 4, fieldGoalsMade: 6, fieldGoalAttempts: 11, fieldGoalPct: 55, twoPointsMade: 5, twoPointAttempts: 6, threePointsMade: 1, threePointAttempts: 5, freeThrowsMade: 5, freeThrowAttempts: 5, plusMinus: -26, rating: 7 } },
+        { player: { id: 1196318, name: 'Malique Lewis', shortName: 'M. Lewis', position: 'F', country: { alpha2: 'TT', name: 'Trinidad and Tobago' }, height: 202 }, teamId: 3604, shirtNumber: 33, jerseyNumber: '33', position: 'F', substitute: false, statistics: { secondsPlayed: 1353, points: 7, rebounds: 2, offensiveRebounds: 1, defensiveRebounds: 1, assists: 1, steals: 0, blocks: 0, turnovers: 2, personalFouls: 4, fieldGoalsMade: 3, fieldGoalAttempts: 3, fieldGoalPct: 100, twoPointsMade: 3, twoPointAttempts: 3, threePointsMade: 0, threePointAttempts: 0, freeThrowsMade: 1, freeThrowAttempts: 1, plusMinus: -5, rating: 6.5 } },
+        { player: { id: 1183425, name: 'Jack McVeigh', shortName: 'J. McVeigh', position: 'F', country: { alpha2: 'AU', name: 'Australia' }, height: 203 }, teamId: 3604, shirtNumber: 9, jerseyNumber: '9', position: 'F', substitute: false, statistics: { secondsPlayed: 2062, points: 36, rebounds: 3, offensiveRebounds: 1, defensiveRebounds: 2, assists: 2, steals: 1, blocks: 1, turnovers: 6, personalFouls: 6, fieldGoalsMade: 11, fieldGoalAttempts: 17, fieldGoalPct: 65, twoPointsMade: 9, twoPointAttempts: 12, threePointsMade: 2, threePointAttempts: 5, freeThrowsMade: 12, freeThrowAttempts: 14, plusMinus: -17, rating: 8.1 } },
+        { player: { id: 2409721, name: 'Luke Paul', shortName: 'L. Paul', position: 'G', country: { alpha2: 'AU', name: 'Australia' }, height: 190 }, teamId: 3604, shirtNumber: 10, jerseyNumber: '10', position: 'G', substitute: false, statistics: { secondsPlayed: 1044, points: 4, rebounds: 3, offensiveRebounds: 1, defensiveRebounds: 2, assists: 5, steals: 0, blocks: 0, turnovers: 3, personalFouls: 4, fieldGoalsMade: 2, fieldGoalAttempts: 5, fieldGoalPct: 40, twoPointsMade: 2, twoPointAttempts: 5, threePointsMade: 0, threePointAttempts: 0, freeThrowsMade: 0, freeThrowAttempts: 0, plusMinus: -13, rating: 6.3 } },
+        { player: { id: 1183855, name: 'Keanu Pinder', shortName: 'K. Pinder', position: 'F', country: { alpha2: 'AU', name: 'Australia' }, height: 210 }, teamId: 124568, shirtNumber: 25, jerseyNumber: '25', position: 'F', substitute: false, statistics: { secondsPlayed: 873, points: 6, rebounds: 3, offensiveRebounds: 0, defensiveRebounds: 3, assists: 1, steals: 0, blocks: 1, turnovers: 4, personalFouls: 5, fieldGoalsMade: 3, fieldGoalAttempts: 5, fieldGoalPct: 60, twoPointsMade: 3, twoPointAttempts: 5, threePointsMade: 0, threePointAttempts: 0, freeThrowsMade: 0, freeThrowAttempts: 0, plusMinus: -10, rating: 5.2 } },
+        { player: { id: 885232, name: 'Jonah Bolden', shortName: 'J. Bolden', position: 'F', country: { alpha2: 'AU', name: 'Australia' }, height: 203 }, teamId: 3604, shirtNumber: 43, jerseyNumber: '43', position: 'F', substitute: true, statistics: { secondsPlayed: 1461, points: 6, rebounds: 8, offensiveRebounds: 1, defensiveRebounds: 7, assists: 1, steals: 1, blocks: 4, turnovers: 0, personalFouls: 2, fieldGoalsMade: 3, fieldGoalAttempts: 5, fieldGoalPct: 60, twoPointsMade: 3, twoPointAttempts: 3, threePointsMade: 0, threePointAttempts: 2, freeThrowsMade: 0, freeThrowAttempts: 3, plusMinus: 7, rating: 7.3 } },
+        { player: { id: 1180787, name: 'Shaun Bruce', shortName: 'S. Bruce', position: 'G', country: { alpha2: 'AU', name: 'Australia' }, height: 192 }, teamId: 3604, shirtNumber: 7, jerseyNumber: '7', position: 'G', substitute: true, statistics: { secondsPlayed: 1258, points: 11, rebounds: 3, offensiveRebounds: 0, defensiveRebounds: 3, assists: 6, steals: 1, blocks: 0, turnovers: 2, personalFouls: 2, fieldGoalsMade: 4, fieldGoalAttempts: 7, fieldGoalPct: 57, twoPointsMade: 1, twoPointAttempts: 2, threePointsMade: 3, threePointAttempts: 5, freeThrowsMade: 0, freeThrowAttempts: 0, plusMinus: 2, rating: 7.8 } },
+        { player: { id: 1182130, name: 'Sunday Dech', shortName: 'S. Dech', position: 'G', country: { alpha2: 'SS', name: 'South Sudan' }, height: 195 }, teamId: 3604, shirtNumber: 44, jerseyNumber: '44', position: 'G', substitute: true, statistics: { secondsPlayed: 118, points: 0, rebounds: 0, offensiveRebounds: 0, defensiveRebounds: 0, assists: 0, steals: 0, blocks: 0, turnovers: 0, personalFouls: 0, fieldGoalsMade: 0, fieldGoalAttempts: 0, twoPointsMade: 0, twoPointAttempts: 0, threePointsMade: 0, threePointAttempts: 0, freeThrowsMade: 0, freeThrowAttempts: 0, plusMinus: -1 } },
+        { player: { id: 1183867, name: 'Kyrin Galloway', shortName: 'K. Galloway', position: 'F', country: { alpha2: 'AU', name: 'Australia' }, height: 203 }, teamId: 3604, shirtNumber: 14, jerseyNumber: '14', position: 'F', substitute: true, statistics: { secondsPlayed: 1329, points: 8, rebounds: 2, offensiveRebounds: 1, defensiveRebounds: 1, assists: 0, steals: 0, blocks: 2, turnovers: 2, personalFouls: 3, fieldGoalsMade: 3, fieldGoalAttempts: 4, fieldGoalPct: 75, twoPointsMade: 1, twoPointAttempts: 2, threePointsMade: 2, threePointAttempts: 2, freeThrowsMade: 0, freeThrowAttempts: 0, plusMinus: 6, rating: 6.9 } },
+        { player: { id: 1604412, name: 'Lloyd McVeigh', shortName: 'L. McVeigh', position: 'G', country: { alpha2: 'AU', name: 'Australia' }, height: 196 }, teamId: 3604, shirtNumber: 1, jerseyNumber: '1', position: 'G', substitute: true, statistics: { secondsPlayed: 792, points: 7, rebounds: 3, offensiveRebounds: 0, defensiveRebounds: 3, assists: 1, steals: 1, blocks: 0, turnovers: 1, personalFouls: 1, fieldGoalsMade: 3, fieldGoalAttempts: 5, fieldGoalPct: 60, twoPointsMade: 3, twoPointAttempts: 5, threePointsMade: 0, threePointAttempts: 0, freeThrowsMade: 1, freeThrowAttempts: 1, plusMinus: 12, rating: 7 } },
+        { player: { id: 1191001, name: 'Brody Nunn', shortName: 'B. Nunn', position: 'G', country: { alpha2: 'AU', name: 'Australia' }, height: 185 }, teamId: 3604, shirtNumber: 5, jerseyNumber: '5', position: 'G', substitute: true, statistics: { points: 0, rebounds: 0, offensiveRebounds: 0, defensiveRebounds: 0, assists: 0, steals: 0, blocks: 0, turnovers: 0, personalFouls: 0, fieldGoalsMade: 0, fieldGoalAttempts: 0, twoPointsMade: 0, twoPointAttempts: 0, threePointsMade: 0, threePointAttempts: 0, freeThrowsMade: 0, freeThrowAttempts: 0, plusMinus: 0 } },
+        { player: { id: 1540643, name: 'Luca Yates', shortName: 'L. Yates', position: 'F', country: { alpha2: 'AU', name: 'Australia' }, height: 208 }, teamId: 3604, shirtNumber: 19, jerseyNumber: '19', position: 'F', substitute: true, statistics: { points: 0, rebounds: 0, offensiveRebounds: 0, defensiveRebounds: 0, assists: 0, steals: 0, blocks: 0, turnovers: 0, personalFouls: 0, fieldGoalsMade: 0, fieldGoalAttempts: 0, twoPointsMade: 0, twoPointAttempts: 0, threePointsMade: 0, threePointAttempts: 0, freeThrowsMade: 0, freeThrowAttempts: 0, plusMinus: 0 } },
+      ],
+    },
+    away: {
+      playerColor: { primary: '000000', number: '222226', outline: '808080', fancyNumber: '222226' },
+      goalkeeperColor: { primary: '00ff00', number: '000000', outline: 'fafb00', fancyNumber: '222226' },
+      players: [
+        { player: { id: 1860016, name: 'Dash Daniels', shortName: 'D. Daniels', position: 'G', country: { alpha2: 'AU', name: 'Australia' }, height: 196 }, teamId: 325629, shirtNumber: 4, jerseyNumber: '4', position: 'G', substitute: false, statistics: { secondsPlayed: 1602, points: 9, rebounds: 6, offensiveRebounds: 2, defensiveRebounds: 4, assists: 1, steals: 2, blocks: 2, turnovers: 4, personalFouls: 4, fieldGoalsMade: 2, fieldGoalAttempts: 9, fieldGoalPct: 22, twoPointsMade: 1, twoPointAttempts: 4, threePointsMade: 1, threePointAttempts: 5, freeThrowsMade: 4, freeThrowAttempts: 4, plusMinus: 11, rating: 6.6 } },
+        { player: { id: 1182117, name: 'Tanner Krebs', shortName: 'T. Krebs', position: 'F', country: { alpha2: 'AU', name: 'Australia' }, height: 198 }, teamId: 325629, shirtNumber: 13, jerseyNumber: '13', position: 'F', substitute: false, statistics: { secondsPlayed: 1763, points: 17, rebounds: 6, offensiveRebounds: 4, defensiveRebounds: 2, assists: 2, steals: 0, blocks: 0, turnovers: 0, personalFouls: 2, fieldGoalsMade: 5, fieldGoalAttempts: 10, fieldGoalPct: 50, twoPointsMade: 2, twoPointAttempts: 4, threePointsMade: 3, threePointAttempts: 6, freeThrowsMade: 4, freeThrowAttempts: 5, plusMinus: 12, rating: 7.7 } },
+        { player: { id: 1196595, name: 'Yannis Morin', shortName: 'Y. Morin', position: 'F', country: { alpha2: 'FR', name: 'France' }, height: 208 }, teamId: 325629, shirtNumber: 12, jerseyNumber: '12', position: 'F', substitute: false, statistics: { secondsPlayed: 1397, points: 11, rebounds: 3, offensiveRebounds: 2, defensiveRebounds: 1, assists: 1, steals: 2, blocks: 0, turnovers: 1, personalFouls: 1, fieldGoalsMade: 5, fieldGoalAttempts: 7, fieldGoalPct: 71, twoPointsMade: 5, twoPointAttempts: 7, threePointsMade: 0, threePointAttempts: 0, freeThrowsMade: 1, freeThrowAttempts: 3, plusMinus: 11, rating: 7.2 } },
+        { player: { id: 1179697, name: "D'Shawn Schwartz", shortName: 'D. Schwartz', position: 'F', country: { alpha2: 'US', name: 'USA' }, height: 199 }, teamId: 325629, shirtNumber: 99, jerseyNumber: '99', position: 'F', substitute: false, statistics: { secondsPlayed: 1840, points: 26, rebounds: 3, offensiveRebounds: 1, defensiveRebounds: 2, assists: 3, steals: 0, blocks: 0, turnovers: 1, personalFouls: 3, fieldGoalsMade: 9, fieldGoalAttempts: 17, fieldGoalPct: 53, twoPointsMade: 5, twoPointAttempts: 9, threePointsMade: 4, threePointAttempts: 8, freeThrowsMade: 4, freeThrowAttempts: 4, plusMinus: 19, rating: 8.2 } },
+        { player: { id: 1186623, name: 'Nathan Sobey', shortName: 'N. Sobey', position: 'G', country: { alpha2: 'AU', name: 'Australia' }, height: 190 }, teamId: 325629, shirtNumber: 20, jerseyNumber: '20', position: 'G', substitute: false, statistics: { secondsPlayed: 2149, points: 30, rebounds: 3, offensiveRebounds: 1, defensiveRebounds: 2, assists: 8, steals: 6, blocks: 0, turnovers: 2, personalFouls: 2, fieldGoalsMade: 10, fieldGoalAttempts: 16, fieldGoalPct: 63, twoPointsMade: 9, twoPointAttempts: 14, threePointsMade: 1, threePointAttempts: 2, freeThrowsMade: 9, freeThrowAttempts: 11, plusMinus: 9, rating: 9.4 } },
+        { player: { id: 1540642, name: 'Akech Aliir', shortName: 'A. Aliir', position: 'F', country: { alpha2: 'AU', name: 'Australia' }, height: 204 }, teamId: 325629, shirtNumber: 7, jerseyNumber: '7', position: 'F', substitute: true, statistics: { secondsPlayed: 560, points: 2, rebounds: 1, offensiveRebounds: 1, defensiveRebounds: 0, assists: 0, steals: 0, blocks: 0, turnovers: 1, personalFouls: 1, fieldGoalsMade: 1, fieldGoalAttempts: 4, fieldGoalPct: 25, twoPointsMade: 1, twoPointAttempts: 3, threePointsMade: 0, threePointAttempts: 1, freeThrowsMade: 0, freeThrowAttempts: 0, plusMinus: -9, rating: 5.5 } },
+        { player: { id: 1670427, name: 'Sam Davidson', shortName: 'S. Davidson', position: 'G', country: { alpha2: 'AU', name: 'Australia' }, height: 191 }, teamId: 325629, shirtNumber: 3, jerseyNumber: '3', position: 'G', substitute: true, statistics: { secondsPlayed: 670, points: 7, rebounds: 1, offensiveRebounds: 0, defensiveRebounds: 1, assists: 0, steals: 0, blocks: 0, turnovers: 0, personalFouls: 2, fieldGoalsMade: 2, fieldGoalAttempts: 5, fieldGoalPct: 40, twoPointsMade: 1, twoPointAttempts: 2, threePointsMade: 1, threePointAttempts: 3, freeThrowsMade: 2, freeThrowAttempts: 2, plusMinus: 5, rating: 6.6 } },
+        { player: { id: 1178021, name: 'Daniel Foster', shortName: 'D. Foster', position: 'G', country: { alpha2: 'AU', name: 'Australia' }, height: 198 }, teamId: 325629, shirtNumber: 11, jerseyNumber: '11', position: 'G', substitute: true, statistics: { secondsPlayed: 166, points: 0, rebounds: 2, offensiveRebounds: 0, defensiveRebounds: 2, assists: 0, steals: 0, blocks: 0, turnovers: 1, personalFouls: 1, fieldGoalsMade: 0, fieldGoalAttempts: 1, fieldGoalPct: 0, twoPointsMade: 0, twoPointAttempts: 0, threePointsMade: 0, threePointAttempts: 1, freeThrowsMade: 0, freeThrowAttempts: 0, plusMinus: -4 } },
+        { player: { id: 1181559, name: 'Hunter Goodrick', shortName: 'H. Goodrick', position: 'F', country: { alpha2: 'AU', name: 'Australia' }, height: 201 }, teamId: 325629, shirtNumber: 10, jerseyNumber: '10', position: 'F', substitute: true, statistics: { secondsPlayed: 1003, points: 4, rebounds: 5, offensiveRebounds: 2, defensiveRebounds: 3, assists: 0, steals: 1, blocks: 0, turnovers: 0, personalFouls: 1, fieldGoalsMade: 1, fieldGoalAttempts: 3, fieldGoalPct: 33, twoPointsMade: 1, twoPointAttempts: 3, threePointsMade: 0, threePointAttempts: 0, freeThrowsMade: 2, freeThrowAttempts: 2, plusMinus: -2, rating: 6.5 } },
+        { player: { id: 1206058, name: 'Jordan Hunter', shortName: 'J. Hunter', position: 'C', country: { alpha2: 'AU', name: 'Australia' }, height: 209 }, teamId: 325629, shirtNumber: 1, jerseyNumber: '1', position: 'C', substitute: true, statistics: { points: 0, rebounds: 0, offensiveRebounds: 0, defensiveRebounds: 0, assists: 0, steals: 0, blocks: 0, turnovers: 0, personalFouls: 0, fieldGoalsMade: 0, fieldGoalAttempts: 0, twoPointsMade: 0, twoPointAttempts: 0, threePointsMade: 0, threePointAttempts: 0, freeThrowsMade: 0, freeThrowAttempts: 0, plusMinus: 0 } },
+        { player: { id: 2230167, name: 'Patrick Ryan', shortName: 'P. Ryan', position: 'G', country: { alpha2: 'AU', name: 'Australia' }, height: 196 }, teamId: 325629, shirtNumber: 2, jerseyNumber: '2', position: 'G', substitute: true, statistics: { points: 0, rebounds: 0, offensiveRebounds: 0, defensiveRebounds: 0, assists: 0, steals: 0, blocks: 0, turnovers: 0, personalFouls: 0, fieldGoalsMade: 0, fieldGoalAttempts: 0, twoPointsMade: 0, twoPointAttempts: 0, threePointsMade: 0, threePointAttempts: 0, freeThrowsMade: 0, freeThrowAttempts: 0, plusMinus: 0 } },
+        { player: { id: 902223, name: 'Will Cherry', shortName: 'W. Cherry', position: 'G', country: { alpha2: 'US', name: 'USA' }, height: 185 }, teamId: 325629, shirtNumber: 29, jerseyNumber: '29', position: 'G', substitute: true, statistics: { secondsPlayed: 850, points: 6, rebounds: 1, offensiveRebounds: 0, defensiveRebounds: 1, assists: 0, steals: 2, blocks: 0, turnovers: 1, personalFouls: 4, fieldGoalsMade: 1, fieldGoalAttempts: 5, fieldGoalPct: 20, twoPointsMade: 0, twoPointAttempts: 2, threePointsMade: 1, threePointAttempts: 3, freeThrowsMade: 3, freeThrowAttempts: 3, plusMinus: -7, rating: 6.1 } },
+      ],
+    },
+  },
+};
+
+let currentLineups = SAMPLE_BUNDLE.lineups;
+let currentMeta = SAMPLE_BUNDLE.match;
+let teamFilter = 'both';
+let sortKey = 'lineup';
+
+function svgEl(tag, attrs = {}, text = null) {
+  const el = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    el.setAttribute(k, String(v));
+  }
+  if (text !== null) el.textContent = text;
+  return el;
+}
+
+function normalizeHex(hex) {
+  const clean = String(hex || '').trim().replace(/^#/, '');
+  return /^[0-9a-fA-F]{6}$/.test(clean) ? clean.toLowerCase() : null;
+}
+
+function hexLuminance(hex6) {
+  const r = parseInt(hex6.slice(0, 2), 16) / 255;
+  const g = parseInt(hex6.slice(2, 4), 16) / 255;
+  const b = parseInt(hex6.slice(4, 6), 16) / 255;
+  const lin = (c) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+function contrastRatio(hexA, hexB) {
+  const la = hexLuminance(hexA);
+  const lb = hexLuminance(hexB);
+  const lighter = Math.max(la, lb);
+  const darker = Math.min(la, lb);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+function pickReadableTextColor(bgHex, preferredHex) {
+  const bg = normalizeHex(bgHex) || '1e293b';
+  const pref = normalizeHex(preferredHex);
+  if (pref && contrastRatio(bg, pref) >= 4.5) {
+    return `#${pref}`;
+  }
+  const dark = '0f172a';
+  const light = 'ffffff';
+  return contrastRatio(bg, dark) >= contrastRatio(bg, light) ? `#${dark}` : `#${light}`;
+}
+
+function formatMinutes(seconds) {
+  const sec = Number(seconds);
+  if (!Number.isFinite(sec) || sec <= 0) return 'DNP';
+  const mins = Math.floor(sec / 60);
+  const rem = Math.floor(sec % 60);
+  return `${mins}:${String(rem).padStart(2, '0')}`;
+}
+
+function formatSplit(made, att) {
+  return `${made ?? 0}-${att ?? 0}`;
+}
+
+function formatPlusMinus(pm) {
+  if (!Number.isFinite(pm)) return '—';
+  return pm > 0 ? `+${pm}` : String(pm);
+}
+
+/**
+ * Places up to 5 basketball starters on the half-court (left for home, right for away),
+ * sorting guards -> forwards -> centers so perimeter and frontcourt slots never overlap.
+ */
+function layoutCourtStarters(players, isAway = false) {
+  const roleWeight = { G: 0, PG: 0, SG: 0, F: 1, SF: 1, PF: 1, C: 2 };
+  const starters = (players || [])
+    .filter((p) => !p.substitute)
+    .slice(0, 5)
+    .map((entry, idx) => ({ entry, idx }))
+    .sort((a, b) => {
+      const wa = roleWeight[a.entry.position || a.entry.player?.position] ?? 1;
+      const wb = roleWeight[b.entry.position || b.entry.player?.position] ?? 1;
+      return wa !== wb ? wa - wb : a.idx - b.idx;
+    });
+
+  const homeSlots = [
+    { x: 325, y: 145 },
+    { x: 325, y: 355 },
+    { x: 195, y: 92 },
+    { x: 195, y: 408 },
+    { x: 118, y: 250 },
+  ];
+
+  return starters.map(({ entry }, i) => {
+    const slot = homeSlots[i] || { x: 250, y: 100 + i * 75 };
+    return {
+      entry,
+      x: isAway ? 940 - slot.x : slot.x,
+      y: isAway ? 500 - slot.y : slot.y,
+    };
+  });
+}
+
+function computeTeamTotals(players) {
+  const sum = {
+    secondsPlayed: 0,
+    points: 0,
+    rebounds: 0,
+    offensiveRebounds: 0,
+    defensiveRebounds: 0,
+    assists: 0,
+    steals: 0,
+    blocks: 0,
+    turnovers: 0,
+    personalFouls: 0,
+    fieldGoalsMade: 0,
+    fieldGoalAttempts: 0,
+    threePointsMade: 0,
+    threePointAttempts: 0,
+    freeThrowsMade: 0,
+    freeThrowAttempts: 0,
+  };
+  for (const p of players || []) {
+    const st = p.statistics || {};
+    for (const k of Object.keys(sum)) {
+      if (Number.isFinite(st[k])) sum[k] += st[k];
+    }
+  }
+  sum.fieldGoalPct = sum.fieldGoalAttempts > 0
+    ? Math.round((sum.fieldGoalsMade / sum.fieldGoalAttempts) * 100)
+    : 0;
+  return sum;
+}
+
+function showPlayerDetail(entry, teamName) {
+  const box = document.getElementById('playerDetailBox');
+  const pl = entry.player || {};
+  const st = entry.statistics || {};
+  const num = entry.shirtNumber ?? entry.jerseyNumber ?? '—';
+  const role = entry.substitute ? 'Bench' : 'Starter';
+  const fgPct = st.fieldGoalAttempts ? ` (${Math.round(((st.fieldGoalsMade || 0) / st.fieldGoalAttempts) * 100)}%)` : '';
+  const tpPct = st.threePointAttempts ? ` (${Math.round(((st.threePointsMade || 0) / st.threePointAttempts) * 100)}%)` : '';
+  const ftPct = st.freeThrowAttempts ? ` (${Math.round(((st.freeThrowsMade || 0) / st.freeThrowAttempts) * 100)}%)` : '';
+  const heightStr = pl.height ? ` · ${pl.height}cm` : '';
+
+  box.replaceChildren();
+  const title = document.createElement('strong');
+  title.textContent = `#${num} ${pl.name || 'Unknown'} (${teamName} · ${role} · ${entry.position || pl.position || '—'}${heightStr})`;
+  const line = document.createElement('span');
+  line.textContent = ` — MIN: ${formatMinutes(st.secondsPlayed)} | PTS: ${st.points ?? 0} | REB: ${st.rebounds ?? 0} (${st.offensiveRebounds ?? 0}O/${st.defensiveRebounds ?? 0}D) | AST: ${st.assists ?? 0} | STL: ${st.steals ?? 0} | BLK: ${st.blocks ?? 0} | TO: ${st.turnovers ?? 0} | PF: ${st.personalFouls ?? 0} | FG: ${formatSplit(st.fieldGoalsMade, st.fieldGoalAttempts)}${fgPct} | 3PT: ${formatSplit(st.threePointsMade, st.threePointAttempts)}${tpPct} | FT: ${formatSplit(st.freeThrowsMade, st.freeThrowAttempts)}${ftPct} | +/-: ${formatPlusMinus(st.plusMinus)} | Rating: ${Number.isFinite(st.rating) ? st.rating.toFixed(1) : '—'}`;
+  box.append(title, line);
+}
+
+function renderCourt(lineups, homeName, awayName) {
+  const layer = document.getElementById('courtTokensLayer');
+  layer.replaceChildren();
+
+  const sides = [
+    { side: lineups.home, teamName: homeName, isAway: false, fallbackBg: '1d4ed8', accentStroke: '#38bdf8' },
+    { side: lineups.away, teamName: awayName, isAway: true, fallbackBg: '0f766e', accentStroke: '#34d399' },
+  ];
+
+  for (const { side, teamName, isAway, fallbackBg, accentStroke } of sides) {
+    if (!side) continue;
+    const kit = side.playerColor || {};
+    const bg = normalizeHex(kit.primary) || fallbackBg;
+    const rawOutline = normalizeHex(kit.outline);
+    const stroke = rawOutline && rawOutline !== bg ? `#${rawOutline}` : accentStroke;
+    const numColor = pickReadableTextColor(bg, kit.number);
+    const placed = layoutCourtStarters(side.players, isAway);
+
+    for (const { entry, x, y } of placed) {
+      const pl = entry.player || {};
+      const st = entry.statistics || {};
+      const num = entry.shirtNumber ?? entry.jerseyNumber ?? '?';
+      const pos = entry.position || pl.position || '—';
+      const label = pl.shortName || pl.name || 'Starter';
+      const pts = st.points ?? 0;
+
+      const g = svgEl('g', {
+        transform: `translate(${x.toFixed(1)}, ${y.toFixed(1)})`,
+        tabindex: '0',
+        role: 'button',
+        'aria-label': `#${num} ${pl.name || label} (${pos}), ${teamName}, ${pts} points, rating ${st.rating ?? 'N/A'}`,
+        style: 'cursor:pointer',
+      });
+
+      g.appendChild(svgEl('circle', {
+        r: 22,
+        fill: `#${bg}`,
+        stroke,
+        'stroke-width': 2.8,
+      }));
+      g.appendChild(svgEl('text', {
+        x: 0,
+        y: 5,
+        'text-anchor': 'middle',
+        fill: numColor,
+        'font-size': 13.5,
+        'font-weight': 800,
+      }, String(num)));
+
+      // Position badge (top-left)
+      g.appendChild(svgEl('circle', {
+        cx: -19,
+        cy: -17,
+        r: 9,
+        fill: '#0f172a',
+        stroke: '#94a3b8',
+        'stroke-width': 1,
+      }));
+      g.appendChild(svgEl('text', {
+        x: -19,
+        y: -14,
+        'text-anchor': 'middle',
+        fill: '#f8fafc',
+        'font-size': 9,
+        'font-weight': 700,
+      }, pos));
+
+      // Points badge (top-right)
+      g.appendChild(svgEl('rect', {
+        x: 11,
+        y: -26,
+        width: 34,
+        height: 16,
+        rx: 4,
+        fill: '#1e293b',
+        stroke,
+        'stroke-width': 1,
+      }));
+      g.appendChild(svgEl('text', {
+        x: 28,
+        y: -15,
+        'text-anchor': 'middle',
+        fill: '#f8fafc',
+        'font-size': 9.5,
+        'font-weight': 700,
+      }, `${pts}p`));
+
+      // Player short name + rating below token
+      const caption = Number.isFinite(st.rating) ? `${label} (${st.rating.toFixed(1)})` : label;
+      const pillW = Math.min(136, Math.max(66, caption.length * 6.2 + 12));
+      g.appendChild(svgEl('rect', {
+        x: -pillW / 2,
+        y: 25,
+        width: pillW,
+        height: 17,
+        rx: 4,
+        fill: 'rgba(15, 23, 42, 0.9)',
+        stroke: 'rgba(148, 163, 184, 0.35)',
+        'stroke-width': 0.8,
+      }));
+      g.appendChild(svgEl('text', {
+        x: 0,
+        y: 37,
+        'text-anchor': 'middle',
+        fill: '#f8fafc',
+        'font-size': 10,
+        'font-weight': 600,
+      }, caption));
+
+      const inspect = () => showPlayerDetail(entry, teamName);
+      g.addEventListener('click', inspect);
+      g.addEventListener('focus', inspect);
+      g.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          inspect();
+        }
+      });
+
+      layer.appendChild(g);
+    }
+  }
+}
+
+function sortRows(rows) {
+  if (sortKey === 'lineup') return rows;
+  return [...rows].sort((a, b) => {
+    const sa = a.entry.statistics || {};
+    const sb = b.entry.statistics || {};
+    const va = Number.isFinite(sa[sortKey]) ? sa[sortKey] : -Infinity;
+    const vb = Number.isFinite(sb[sortKey]) ? sb[sortKey] : -Infinity;
+    return vb - va;
+  });
+}
+
+function renderBoxScore(lineups, homeName, awayName) {
+  const tbody = document.getElementById('boxScoreBody');
+  const tfoot = document.getElementById('boxScoreTotalsBody');
+  tbody.replaceChildren();
+  tfoot.replaceChildren();
+
+  const teamConfigs = [];
+  if (teamFilter === 'both' || teamFilter === 'home') {
+    teamConfigs.push({ teamName: homeName, players: lineups.home?.players || [] });
+  }
+  if (teamFilter === 'both' || teamFilter === 'away') {
+    teamConfigs.push({ teamName: awayName, players: lineups.away?.players || [] });
+  }
+
+  const flatRows = [];
+  for (const cfg of teamConfigs) {
+    for (const entry of cfg.players) {
+      flatRows.push({ teamName: cfg.teamName, entry });
+    }
+  }
+
+  for (const { teamName, entry } of sortRows(flatRows)) {
+    const pl = entry.player || {};
+    const st = entry.statistics || {};
+    const tr = document.createElement('tr');
+
+    const addCell = (txt, cls = '') => {
+      const td = document.createElement('td');
+      if (cls) td.className = cls;
+      td.textContent = txt;
+      tr.appendChild(td);
+      return td;
+    };
+
+    addCell(teamName);
+    addCell(entry.substitute ? 'Bench' : 'Starter');
+    addCell(String(entry.shirtNumber ?? entry.jerseyNumber ?? '—'), 'num');
+
+    const nameTd = document.createElement('td');
+    const nameBtn = document.createElement('button');
+    nameBtn.type = 'button';
+    nameBtn.className = 'player-link-btn';
+    nameBtn.textContent = pl.name || '—';
+    nameBtn.addEventListener('click', () => showPlayerDetail(entry, teamName));
+    nameTd.appendChild(nameBtn);
+    tr.appendChild(nameTd);
+
+    addCell(entry.position || pl.position || '—');
+    addCell(formatMinutes(st.secondsPlayed), 'num');
+    addCell(String(st.points ?? 0), 'num');
+    addCell(String(st.rebounds ?? 0), 'num');
+    addCell(String(st.offensiveRebounds ?? 0), 'num');
+    addCell(String(st.defensiveRebounds ?? 0), 'num');
+    addCell(String(st.assists ?? 0), 'num');
+    addCell(String(st.steals ?? 0), 'num');
+    addCell(String(st.blocks ?? 0), 'num');
+    addCell(String(st.turnovers ?? 0), 'num');
+    addCell(String(st.personalFouls ?? 0), 'num');
+    addCell(formatSplit(st.fieldGoalsMade, st.fieldGoalAttempts), 'num');
+    addCell(formatSplit(st.threePointsMade, st.threePointAttempts), 'num');
+    addCell(formatSplit(st.freeThrowsMade, st.freeThrowAttempts), 'num');
+
+    const pmClass = Number.isFinite(st.plusMinus) && st.plusMinus !== 0
+      ? (st.plusMinus > 0 ? 'num plus-pos' : 'num plus-neg')
+      : 'num';
+    addCell(formatPlusMinus(st.plusMinus), pmClass);
+    addCell(Number.isFinite(st.rating) ? st.rating.toFixed(1) : '—', 'num');
+
+    tbody.appendChild(tr);
+  }
+
+  for (const cfg of teamConfigs) {
+    const totals = computeTeamTotals(cfg.players);
+    const tr = document.createElement('tr');
+    const cells = [
+      [cfg.teamName, ''],
+      ['Totals', ''],
+      ['—', 'num'],
+      ['Team Totals', ''],
+      ['—', ''],
+      [formatMinutes(totals.secondsPlayed), 'num'],
+      [String(totals.points), 'num'],
+      [String(totals.rebounds), 'num'],
+      [String(totals.offensiveRebounds), 'num'],
+      [String(totals.defensiveRebounds), 'num'],
+      [String(totals.assists), 'num'],
+      [String(totals.steals), 'num'],
+      [String(totals.blocks), 'num'],
+      [String(totals.turnovers), 'num'],
+      [String(totals.personalFouls), 'num'],
+      [formatSplit(totals.fieldGoalsMade, totals.fieldGoalAttempts), 'num'],
+      [formatSplit(totals.threePointsMade, totals.threePointAttempts), 'num'],
+      [formatSplit(totals.freeThrowsMade, totals.freeThrowAttempts), 'num'],
+      [`${totals.fieldGoalPct}% FG`, 'num'],
+      ['—', 'num'],
+    ];
+    for (const [text, cls] of cells) {
+      const td = document.createElement('td');
+      if (cls) td.className = cls;
+      td.textContent = text;
+      tr.appendChild(td);
+    }
+    tfoot.appendChild(tr);
+  }
+}
+
+function starterBenchSplitText(players) {
+  let startersPts = 0;
+  let benchPts = 0;
+  for (const p of players || []) {
+    const pts = Number(p.statistics?.points) || 0;
+    if (p.substitute) benchPts += pts;
+    else startersPts += pts;
+  }
+  const totals = computeTeamTotals(players);
+  return `${startersPts} / ${benchPts} pts (${totals.fieldGoalPct}% FG)`;
+}
+
+function findTopPerformer(lineups, homeName, awayName) {
+  let best = null;
+  const checkSide = (players, teamName) => {
+    for (const p of players || []) {
+      const st = p.statistics || {};
+      const rtg = Number(st.rating) || 0;
+      const pts = Number(st.points) || 0;
+      const score = rtg * 100 + pts;
+      if (!best || score > best.score) {
+        best = { score, name: p.player?.shortName || p.player?.name || '—', teamName, pts, rtg };
+      }
+    }
+  };
+  checkSide(lineups.home?.players, homeName);
+  checkSide(lineups.away?.players, awayName);
+  if (!best) return '—';
+  const rtgPart = best.rtg > 0 ? ` (${best.rtg.toFixed(1)})` : '';
+  return `${best.name} · ${best.pts} pts${rtgPart}`;
+}
+
+function setBasketballLineups(lineups, meta = null) {
+  currentLineups = lineups || { home: { players: [] }, away: { players: [] } };
+  currentMeta = meta || {};
+
+  const homeName = currentMeta.homeTeam?.shortName || currentMeta.homeTeam?.name || 'Home';
+  const awayName = currentMeta.awayTeam?.shortName || currentMeta.awayTeam?.name || 'Away';
+  const homePts = computeTeamTotals(currentLineups.home?.players).points;
+  const awayPts = computeTeamTotals(currentLineups.away?.players).points;
+  const flag = currentLineups.confirmed ? 'Confirmed' : 'Unconfirmed flag';
+
+  document.getElementById('statMatchup').textContent = `${homeName} ${homePts}–${awayPts} ${awayName} (${flag})`;
+  document.getElementById('statHomeSplit').textContent = starterBenchSplitText(currentLineups.home?.players);
+  document.getElementById('statAwaySplit').textContent = starterBenchSplitText(currentLineups.away?.players);
+  document.getElementById('statMvp').textContent = findTopPerformer(currentLineups, homeName, awayName);
+
+  document.getElementById('courtHomeLabel').textContent = `Home Starting Five: ${currentMeta.homeTeam?.name || homeName}`;
+  document.getElementById('courtAwayLabel').textContent = `Away Starting Five: ${currentMeta.awayTeam?.name || awayName}`;
+
+  renderCourt(currentLineups, homeName, awayName);
+  renderBoxScore(currentLineups, homeName, awayName);
+}
+
+function setTeamFilter(nextFilter) {
+  teamFilter = nextFilter;
+  document.getElementById('teamBothBtn').setAttribute('aria-pressed', String(nextFilter === 'both'));
+  document.getElementById('teamHomeBtn').setAttribute('aria-pressed', String(nextFilter === 'home'));
+  document.getElementById('teamAwayBtn').setAttribute('aria-pressed', String(nextFilter === 'away'));
+  const homeName = currentMeta.homeTeam?.shortName || currentMeta.homeTeam?.name || 'Home';
+  const awayName = currentMeta.awayTeam?.shortName || currentMeta.awayTeam?.name || 'Away';
+  renderBoxScore(currentLineups, homeName, awayName);
+}
+
+function buildRequestUrl(hostOrProxy, path) {
+  const clean = String(hostOrProxy || '').trim().replace(/\/+$/, '');
+  if (!clean) throw new Error('Enter an API host or local proxy URL.');
+  return /^https?:\/\//i.test(clean) ? `${clean}${path}` : `https://${clean}${path}`;
+}
+
+async function fetchJsonOptional(url, headers) {
+  try {
+    const res = await fetch(url, { headers });
+    if (res.status === 200) return await res.json();
+  } catch (_) {
+    // Match metadata is optional; box score still renders cleanly without it.
+  }
+  return null;
+}
+
+async function loadFromApi() {
+  const statusEl = document.getElementById('statusLine');
+  const host = document.getElementById('hostInput').value.trim();
+  const apiKey = document.getElementById('apiKeyInput').value.trim();
+  const matchId = document.getElementById('matchIdInput').value.trim();
+  if (!/^\d+$/.test(matchId)) {
+    statusEl.textContent = 'Match ID must be numeric.';
+    return;
+  }
+
+  const headers = {};
+  if (apiKey) {
+    headers['X-RapidAPI-Key'] = apiKey;
+    if (!/^https?:\/\//i.test(host)) headers['X-RapidAPI-Host'] = host;
+  }
+
+  statusEl.textContent = `Loading basketball lineups for match ${matchId}…`;
+  try {
+    const lineupsUrl = buildRequestUrl(host, `/api/basketball/match/${matchId}/lineups`);
+    const [luRes, matchBody] = await Promise.all([
+      fetch(lineupsUrl, { headers }),
+      fetchJsonOptional(buildRequestUrl(host, `/api/basketball/match/${matchId}`), headers),
+    ]);
+
+    if (luRes.status === 204) {
+      statusEl.textContent = `HTTP 204: lineups not published yet for match ${matchId}.`;
+      return;
+    }
+    if (!luRes.ok) throw new Error(`HTTP ${luRes.status}`);
+
+    const data = await luRes.json();
+    const ev = matchBody?.event;
+    const meta = ev ? { homeTeam: ev.homeTeam, awayTeam: ev.awayTeam } : { homeTeam: { name: 'Home' }, awayTeam: { name: 'Away' } };
+    setBasketballLineups(data, meta);
+    const label = ev ? `${ev.homeTeam?.name || 'Home'} vs ${ev.awayTeam?.name || 'Away'}` : `Match ${matchId}`;
+    statusEl.textContent = `Loaded live basketball lineups for ${label}.`;
+  } catch (err) {
+    setBasketballLineups(SAMPLE_BUNDLE.lineups, SAMPLE_BUNDLE.match);
+    statusEl.textContent = `Error (${err.message}). Reverted to bundled sample (Match 16310427).`;
+  }
+}
+
+document.getElementById('loaderForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  loadFromApi();
+});
+document.getElementById('teamBothBtn').addEventListener('click', () => setTeamFilter('both'));
+document.getElementById('teamHomeBtn').addEventListener('click', () => setTeamFilter('home'));
+document.getElementById('teamAwayBtn').addEventListener('click', () => setTeamFilter('away'));
+document.getElementById('sortStatSelect').addEventListener('change', (e) => {
+  sortKey = e.target.value;
+  const homeName = currentMeta.homeTeam?.shortName || currentMeta.homeTeam?.name || 'Home';
+  const awayName = currentMeta.awayTeam?.shortName || currentMeta.awayTeam?.name || 'Away';
+  renderBoxScore(currentLineups, homeName, awayName);
+});
+document.getElementById('resetBtn').addEventListener('click', () => {
+  teamFilter = 'both';
+  sortKey = 'lineup';
+  document.getElementById('sortStatSelect').value = 'lineup';
+  document.getElementById('teamBothBtn').setAttribute('aria-pressed', 'true');
+  document.getElementById('teamHomeBtn').setAttribute('aria-pressed', 'false');
+  document.getElementById('teamAwayBtn').setAttribute('aria-pressed', 'false');
+  setBasketballLineups(SAMPLE_BUNDLE.lineups, SAMPLE_BUNDLE.match);
+  document.getElementById('statusLine').textContent = 'Reset to bundled sample: Cairns Taipans 103–112 SE Melbourne Phoenix (Match 16310427).';
+});
+
+setBasketballLineups(SAMPLE_BUNDLE.lineups, SAMPLE_BUNDLE.match);
+</script>
+</body>
+</html>

@@ -1,362 +1,757 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <style>
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-
-        .toggle {
-            margin-bottom: 12px;
-            text-align: center;
-        }
-
-        .toggle button {
-            padding: 8px 16px;
-            margin: 0 4px;
-            cursor: pointer;
-            border: 1px solid #cbd5e1;
-            background: #f8fafc;
-            border-radius: 4px;
-        }
-
-        .toggle button.active {
-            background: #3b82f6;
-            color: white;
-            border-color: #3b82f6;
-        }
-
-        .legend {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 14px;
-            margin-bottom: 12px;
-            font-family: sans-serif;
-            font-size: 12px;
-            color: #334155;
-        }
-
-        .legend-item {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .legend-dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            border: 1.5px solid #000;
-            display: inline-block;
-        }
-
-        .field-container {
-            position: relative;
-            width: 100%;
-            background: #2d8a4e;
-            overflow: hidden;
-        }
-
-        .soccer-field {
-            width: 100%;
-            height: auto;
-            display: block;
-            aspect-ratio: 100 / 35;
-        }
-
-        #shots {
-            position: absolute;
-            inset: 0;
-        }
-
-        .shot {
-            position: absolute;
-            border-radius: 50%;
-            transform: translate(-50%, -50%);
-            cursor: pointer;
-            transition: opacity 0.2s;
-            z-index: 2;
-            box-sizing: border-box;
-        }
-
-        .shot-line {
-            position: absolute;
-            pointer-events: none;
-            z-index: 1;
-        }
-
-        .tooltip {
-            position: absolute;
-            background: rgba(0, 0, 0, 0.85);
-            color: white;
-            padding: 8px 10px;
-            border-radius: 4px;
-            font-family: sans-serif;
-            font-size: 12px;
-            line-height: 1.4;
-            pointer-events: none;
-            display: none;
-            z-index: 100;
-            white-space: nowrap;
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Football Shotmap</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --md-sys-color-background: #f8f9ff;
+      --md-sys-color-on-background: #191c20;
+      --md-sys-color-surface: #f8f9ff;
+      --md-sys-color-surface-container-lowest: #ffffff;
+      --md-sys-color-surface-container-low: #f2f3fa;
+      --md-sys-color-surface-container: #ecedf4;
+      --md-sys-color-surface-container-high: #e6e8ee;
+      --md-sys-color-surface-container-highest: #e1e2e8;
+      --md-sys-color-on-surface: #191c20;
+      --md-sys-color-on-surface-variant: #43474e;
+      --md-sys-color-outline: #73777f;
+      --md-sys-color-outline-variant: #c3c6cf;
+      --md-sys-color-primary: #0b57d0;
+      --md-sys-color-on-primary: #ffffff;
+      --md-sys-color-primary-container: #d3e3fd;
+      --md-sys-color-on-primary-container: #041e49;
+      --md-sys-color-secondary-container: #dce2f9;
+      --md-sys-color-on-secondary-container: #141b2c;
+      --target-size: 40px;
+      accent-color: var(--md-sys-color-primary);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --md-sys-color-background: #111318;
+        --md-sys-color-on-background: #e2e2e9;
+        --md-sys-color-surface: #111318;
+        --md-sys-color-surface-container-lowest: #0c0e13;
+        --md-sys-color-surface-container-low: #191c20;
+        --md-sys-color-surface-container: #1d2024;
+        --md-sys-color-surface-container-high: #282a2f;
+        --md-sys-color-surface-container-highest: #33353a;
+        --md-sys-color-on-surface: #e2e2e9;
+        --md-sys-color-on-surface-variant: #c3c6cf;
+        --md-sys-color-outline: #8d9199;
+        --md-sys-color-outline-variant: #43474e;
+        --md-sys-color-primary: #a8c7fa;
+        --md-sys-color-on-primary: #062e6f;
+        --md-sys-color-primary-container: #0842a0;
+        --md-sys-color-on-primary-container: #d3e3fd;
+        --md-sys-color-secondary-container: #3e4759;
+        --md-sys-color-on-secondary-container: #dae2f9;
+      }
+    }
+    @media (pointer: coarse) {
+      :root { --target-size: 44px; }
+    }
+    :where(*, *::before, *::after) { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--md-sys-color-background);
+      color: var(--md-sys-color-on-background);
+      line-height: 1.5;
+      overflow-wrap: break-word;
+    }
+    header, main, footer {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 16px 20px;
+    }
+    header {
+      padding-top: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.5rem;
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--md-sys-color-on-surface);
+      text-wrap: balance;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 0.875rem;
+    }
+    .panel {
+      background: var(--md-sys-color-surface-container-low);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    input, select, button {
+      font: inherit;
+      font-size: 0.875rem;
+      min-block-size: var(--target-size);
+      min-inline-size: var(--target-size);
+    }
+    input, select {
+      border-radius: 8px;
+      border: 1px solid var(--md-sys-color-outline);
+      padding: 8px 12px;
+      background: var(--md-sys-color-surface-container-lowest);
+      color: var(--md-sys-color-on-surface);
+    }
+    input:hover, select:hover { border-color: var(--md-sys-color-on-surface); }
+    button {
+      cursor: pointer;
+      border-radius: 9999px;
+      border: none;
+      padding: 0 22px;
+      background: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      transition: filter 120ms ease, background-color 120ms ease;
+    }
+    button:hover:not(:disabled) { filter: brightness(0.94); }
+    button.btn-toggle {
+      background: transparent;
+      border: 1px solid var(--md-sys-color-outline);
+      color: var(--md-sys-color-on-surface-variant);
+      padding: 0 16px;
+    }
+    button.btn-toggle:hover:not(:disabled) {
+      background: var(--md-sys-color-surface-container-high);
+      filter: none;
+    }
+    button.btn-toggle[aria-pressed="true"] {
+      background: var(--md-sys-color-secondary-container);
+      border-color: transparent;
+      color: var(--md-sys-color-on-secondary-container);
+      font-weight: 600;
+    }
+    :where(button, input, select, summary, a, [tabindex="0"]):focus-visible {
+      outline: 2px solid var(--md-sys-color-primary);
+      outline-offset: 2px;
+    }
+    .security-note {
+      margin: 12px 0 0;
+      font-size: 0.8rem;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    .status-line {
+      margin: 8px 0 0;
+      font-size: 0.86rem;
+      min-height: 1.3em;
+      color: var(--md-sys-color-on-surface);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: var(--md-sys-color-surface-container);
+      border-radius: 12px;
+      padding: 12px 16px;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    .stat-val {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--md-sys-color-on-surface);
+      margin-top: 2px;
+    }
+    .visuals-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 780px) {
+      .visuals-grid {
+        grid-template-columns: 3fr 2fr;
+        align-items: start;
+      }
+    }
+    figure {
+      margin: 0;
+      background: var(--md-sys-color-surface-container);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 16px;
+      padding: 14px;
+      position: relative;
+    }
+    figcaption {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    svg.chart {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+    }
+    .shot-node {
+      cursor: pointer;
+    }
+    .shot-node:focus-visible {
+      outline: none;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin: 12px 0 0;
+      font-size: 0.82rem;
+      color: var(--md-sys-color-on-surface);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 1.5px solid var(--md-sys-color-outline);
+    }
+    .detail-box {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--md-sys-color-surface-container);
+      color: var(--md-sys-color-on-surface);
+      font-size: 0.875rem;
+      min-height: 2.75rem;
+    }
+    details {
+      margin-top: 14px;
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 12px;
+      background: var(--md-sys-color-surface-container);
+      padding: 8px 16px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 500;
+      padding: 4px 0;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--md-sys-color-outline-variant);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      color: var(--md-sys-color-on-surface-variant);
+      font-weight: 500;
+    }
+    code {
+      font-size: 0.84em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--md-sys-color-surface-container-high);
+    }
+    footer {
+      border-top: 1px solid var(--md-sys-color-outline-variant);
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 0.8rem;
+    }
+    a {
+      color: var(--md-sys-color-primary);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 2px;
+    }
+  </style>
 </head>
 <body>
-<div class="container">
-    <div class="toggle">
-        <button data-team="home" onclick="toggleTeam('home')" class="active">Home Team</button>
-        <button data-team="away" onclick="toggleTeam('away')">Away Team</button>
-        <button data-team="all" onclick="toggleTeam('all')">All Shots</button>
+<header>
+  <h1>Football Shotmap</h1>
+  <p class="subtitle">Attacking-third shots and goal-mouth map from <code>/api/match/{id}/shotmap</code>.</p>
+</header>
+
+<main>
+  <section class="panel" aria-label="API loader">
+    <form id="loaderForm" class="form-grid">
+      <div class="field">
+        <label for="hostInput">API Host or Proxy URL</label>
+        <input id="hostInput" type="text" value="footapi7.p.rapidapi.com" list="hostPresets" autocomplete="off">
+        <datalist id="hostPresets">
+          <option value="footapi7.p.rapidapi.com">
+          <option value="allsportsapi2.p.rapidapi.com">
+          <option value="http://localhost:3000">
+        </datalist>
+      </div>
+      <div class="field">
+        <label for="apiKeyInput">RapidAPI Key (blank if using proxy)</label>
+        <input id="apiKeyInput" type="password" placeholder="Optional with local proxy" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="matchIdInput">Match ID</label>
+        <input id="matchIdInput" type="text" value="16363679" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label for="playerIdInput">Player ID (optional)</label>
+        <input id="playerIdInput" type="text" placeholder="All players" inputmode="numeric">
+      </div>
+      <div class="field">
+        <button id="loadBtn" type="button">Load Shots</button>
+      </div>
+    </form>
+    <p class="security-note">
+      Security: never ship your RapidAPI key in production browser code. Point Host/Proxy to your own server (<code>http://localhost:3000</code> via <code>Examples/server_proxy_express.js</code> or <code>server_proxy_flask.py</code>).
+    </p>
+    <p id="statusLine" class="status-line" role="status" aria-live="polite">Showing bundled sample: Brentford 1–1 Arsenal (match 16363679, 30 shots).</p>
+  </section>
+
+  <section class="panel" aria-label="Shotmap filters and summary">
+    <div class="toolbar">
+      <div class="btn-group" role="group" aria-label="Filter by team">
+        <button type="button" class="btn-toggle" data-team="all" aria-pressed="true">All (30)</button>
+        <button type="button" class="btn-toggle" data-team="home" aria-pressed="false">Home (13)</button>
+        <button type="button" class="btn-toggle" data-team="away" aria-pressed="false">Away (17)</button>
+      </div>
+      <div class="field">
+        <label for="outcomeSelect">Outcome filter</label>
+        <select id="outcomeSelect">
+          <option value="all">All outcomes</option>
+          <option value="goal">Goals only</option>
+          <option value="ontarget">On target (goal + save)</option>
+          <option value="off">Off target / blocked</option>
+        </select>
+      </div>
     </div>
-    <div style="margin-bottom:12px; text-align:center;">
-        <input id="apiKey" type="password" placeholder="RapidAPI Key" style="width:220px; padding:6px;" />
-        <input id="matchId" type="text" placeholder="Match ID (e.g., 14015387)" style="width:170px; padding:6px;" />
-        <input id="playerId" type="text" placeholder="Player ID (optional)" style="width:150px; padding:6px;" />
-        <button id="loadShotsBtn" style="padding:6px 12px; cursor:pointer;">Load Shots</button>
-        <span id="status" style="margin-left:8px; font-family:sans-serif; font-size:12px; color:#555;"></span>
+
+    <div class="summary-grid" aria-live="polite">
+      <div class="stat-card"><div class="stat-label">Shots shown</div><div id="statShots" class="stat-val">0</div></div>
+      <div class="stat-card"><div class="stat-label">Goals</div><div id="statGoals" class="stat-val">0</div></div>
+      <div class="stat-card"><div class="stat-label">Total xG</div><div id="statXg" class="stat-val">0.00</div></div>
+      <div class="stat-card"><div class="stat-label">Total xGOT</div><div id="statXgot" class="stat-val">0.00</div></div>
     </div>
-    <div class="legend">
-        <span class="legend-item"><span class="legend-dot" style="background:#22c55e;"></span>Goal</span>
-        <span class="legend-item"><span class="legend-dot" style="background:#f59e0b;"></span>Save</span>
-        <span class="legend-item"><span class="legend-dot" style="background:#ef4444;"></span>Post</span>
-        <span class="legend-item"><span class="legend-dot" style="background:#94a3b8;"></span>Block</span>
-        <span class="legend-item"><span class="legend-dot" style="background:#ffffff;"></span>Miss</span>
-    </div>
-    <div class="field-container">
-        <svg class="soccer-field" viewBox="0 0 100 35" preserveAspectRatio="none">
-            <rect width="100" height="35" fill="#2d8a4e"/>
-            <rect x="20.35" y="0" width="59.3" height="16.5" fill="none" stroke="#fff" stroke-width="0.35"/>
-            <rect x="36.53" y="0" width="26.94" height="5.5" fill="none" stroke="#fff" stroke-width="0.35"/>
-            <path d="M 42.68 16.5 A 9.15 9.15 0 0 0 57.32 16.5" fill="none" stroke="#fff" stroke-width="0.35"/>
-            <circle cx="50" cy="11" r="0.35" fill="#fff"/>
-            <line x1="44.62" y1="0.2" x2="55.38" y2="0.2" stroke="#fff" stroke-width="0.7"/>
+
+    <div class="visuals-grid">
+      <figure>
+        <svg id="pitchSvg" class="chart" viewBox="0 -1.8 68 38.55" role="img" aria-label="Attacking-third football pitch shotmap">
+          <title>Attacking-third football shotmap</title>
+          <rect x="0" y="-1.8" width="68" height="38.55" fill="#175936"/>
+          <rect x="0" y="0" width="68" height="36.75" fill="#1e6f43"/>
+          <rect x="0" y="6.125" width="68" height="6.125" fill="#237a4b" opacity="0.55"/>
+          <rect x="0" y="18.375" width="68" height="6.125" fill="#237a4b" opacity="0.55"/>
+          <rect x="0" y="30.625" width="68" height="6.125" fill="#237a4b" opacity="0.55"/>
+          <!-- Goal net & frame (7.32m wide) -->
+          <rect x="30.34" y="-1.4" width="7.32" height="1.4" fill="rgba(255,255,255,0.12)" stroke="#e2e8f0" stroke-width="0.25"/>
+          <!-- Pitch lines (68m x 36.75m) -->
+          <rect x="0" y="0" width="68" height="36.75" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="0.24"/>
+          <rect x="13.84" y="0" width="40.32" height="16.5" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="0.24"/>
+          <rect x="24.84" y="0" width="18.32" height="5.5" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="0.24"/>
+          <path d="M 26.69 16.5 A 9.15 9.15 0 0 0 41.31 16.5" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="0.24"/>
+          <circle cx="34" cy="11" r="0.28" fill="#fff"/>
+          <path d="M 0 1 A 1 1 0 0 0 1 0" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="0.22"/>
+          <path d="M 67 0 A 1 1 0 0 0 68 1" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="0.22"/>
+          <g id="pitchLinesLayer"></g>
+          <g id="pitchMarkersLayer"></g>
         </svg>
-        <div id="shots"></div>
-        <div id="tooltip" class="tooltip"></div>
+        <figcaption>Attacking third (68m × 36.75m). Marker radius scales with xG; home shots have a dark outline, away shots have a blue dashed ring.</figcaption>
+      </figure>
+
+      <figure>
+        <svg id="goalSvg" class="chart" viewBox="33 0 34 16" role="img" aria-label="Goal-mouth shot placement elevation">
+          <title>Goal-mouth shot placement</title>
+          <rect x="33" y="0" width="34" height="16" fill="#0f172a"/>
+          <rect x="33" y="14" width="34" height="2" fill="#1e6f43" opacity="0.65"/>
+          <!-- Net background inside posts x=44.62..55.38, y=10.01..14 -->
+          <rect x="44.62" y="10.01" width="10.76" height="3.99" fill="rgba(255,255,255,0.08)" stroke="#ffffff" stroke-width="0.32"/>
+          <line x1="33" y1="14" x2="67" y2="14" stroke="#94a3b8" stroke-width="0.2"/>
+          <text x="50" y="2.1" text-anchor="middle" fill="#94a3b8" font-size="1.25">Goal Mouth (draw.goal)</text>
+          <g id="goalMarkersLayer"></g>
+        </svg>
+        <figcaption>Goal-mouth view from behind the shooter. Posts sit at x=44.62..55.38; shots outside the frame went wide or high.</figcaption>
+      </figure>
     </div>
-</div>
+
+    <div class="legend" aria-label="Legend">
+      <span class="legend-item"><span class="swatch" style="background:#22c55e;"></span>Goal (solid green)</span>
+      <span class="legend-item"><span class="swatch" style="background:#f59e0b;"></span>Save (amber)</span>
+      <span class="legend-item"><span class="swatch" style="background:#ef4444;"></span>Post (red)</span>
+      <span class="legend-item"><span class="swatch" style="background:#94a3b8;"></span>Block (slate)</span>
+      <span class="legend-item"><span class="swatch" style="background:#ffffff;"></span>Miss (white)</span>
+    </div>
+
+    <div id="shotDetail" class="detail-box" role="status" aria-live="polite">
+      Hover, tap, or focus any shot marker to inspect shooter, minute, situation, xG, and goal-mouth placement.
+    </div>
+
+    <details>
+      <summary>Shot list</summary>
+      <div class="table-wrap" role="region" aria-label="Shot data table" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Min</th>
+              <th scope="col">Side</th>
+              <th scope="col">Player</th>
+              <th scope="col">Outcome</th>
+              <th scope="col">Situation</th>
+              <th scope="col">Body part</th>
+              <th scope="col">xG</th>
+              <th scope="col">xGOT</th>
+            </tr>
+          </thead>
+          <tbody id="shotTableBody"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+</main>
+
+<footer>
+  See <a href="README.md">Footapi/README.md</a> for coordinate formulas (<code>draw.start</code>, <code>draw.block</code>, <code>draw.end</code>, <code>draw.goal</code>).
+</footer>
 
 <script>
-    const shotData = {"shotmap":[{"player":{"name":"Marco Brescianini","firstName":"","lastName":"","slug":"marco-brescianini","shortName":"M. Brescianini","position":"M","jerseyNumber":"44","userCount":1093,"id":928800,"fieldTranslations":{"nameTranslation":{"ar":"\u0645\u0627\u0631\u0643\u0648 \u0628\u0631\u064a\u0634\u064a\u0627\u0646\u064a","hi":"\u092e\u093e\u0930\u094d\u0915\u094b \u092c\u094d\u0930\u0947\u0936\u093f\u092f\u093e\u0928\u093f\u0928\u0940","bn":"\u09ae\u09be\u09b0\u09cd\u0995\u09cb \u09ac\u09cd\u09b0\u09c7\u09b8\u09bf\u09af\u09bc\u09be\u09a8\u09bf\u09a8\u09bf"},"shortNameTranslation":{"ar":"\u0645. \u0628\u0631\u064a\u0634\u064a\u0627\u0646\u064a","hi":"\u090f\u092e. \u092c\u094d\u0930\u0947\u0936\u093f\u092f\u093e\u0928\u093f\u0928\u0940","bn":"\u098f\u09ae. \u09ac\u09cd\u09b0\u09c7\u09b8\u09bf\u09af\u09bc\u09be\u09a8\u09bf\u09a8\u09bf"}}},"isHome":true,"shotType":"goal","goalType":"regular","situation":"regular","playerCoordinates":{"x":7.5,"y":50.4,"z":0},"bodyPart":"left-foot","goalMouthLocation":"low-right","goalMouthCoordinates":{"x":0,"y":45.6,"z":0.6},"xg":0.69529563188553,"xgot":0.96151810884476,"id":4310383,"time":90,"addedTime":4,"timeSeconds":5637,"draw":{"start":{"x":50.4,"y":7.5},"end":{"x":54.4,"y":0},"goal":{"x":54.4,"y":99.4}},"reversedPeriodTime":1,"reversedPeriodTimeSeconds":663,"incidentType":"shot"},{"player":{"name":"Marco Brescianini","firstName":"","lastName":"","slug":"marco-brescianini","shortName":"M. Brescianini","position":"M","jerseyNumber":"44","userCount":1093,"id":928800,"fieldTranslations":{"nameTranslation":{"ar":"\u0645\u0627\u0631\u0643\u0648 \u0628\u0631\u064a\u0634\u064a\u0627\u0646\u064a","hi":"\u092e\u093e\u0930\u094d\u0915\u094b \u092c\u094d\u0930\u0947\u0936\u093f\u092f\u093e\u0928\u093f\u0928\u0940","bn":"\u09ae\u09be\u09b0\u09cd\u0995\u09cb \u09ac\u09cd\u09b0\u09c7\u09b8\u09bf\u09af\u09bc\u09be\u09a8\u09bf\u09a8\u09bf"},"shortNameTranslation":{"ar":"\u0645. \u0628\u0631\u064a\u0634\u064a\u0627\u0646\u064a","hi":"\u090f\u092e. \u092c\u094d\u0930\u0947\u0936\u093f\u092f\u093e\u0928\u093f\u0928\u0940","bn":"\u098f\u09ae. \u09ac\u09cd\u09b0\u09c7\u09b8\u09bf\u09af\u09bc\u09be\u09a8\u09bf\u09a8\u09bf"}}},"isHome":true,"shotType":"save","situation":"set-piece","playerCoordinates":{"x":10.1,"y":64.4,"z":0},"bodyPart":"right-foot","goalMouthLocation":"low-centre","goalMouthCoordinates":{"x":0,"y":49,"z":3.2},"blockCoordinates":{"x":2,"y":53.2,"z":0},"xg":0.12415977567434,"xgot":0.10089782625437,"id":4310381,"time":90,"addedTime":2,"timeSeconds":5493,"draw":{"start":{"x":64.4,"y":10.1},"block":{"x":53.2,"y":2},"end":{"x":51,"y":0},"goal":{"x":51,"y":96.8}},"reversedPeriodTime":1,"reversedPeriodTimeSeconds":807,"incidentType":"shot"},{"player":{"name":"Ademola Lookman","slug":"ademola-lookman","shortName":"A. Lookman","position":"F","jerseyNumber":"11","userCount":37839,"id":824200,"fieldTranslations":{"nameTranslation":{"ar":"\u0623\u062f\u064a\u0645\u0648\u0644\u0627 \u0644\u0648\u0643\u0645\u0627\u0646","hi":"\u090f\u0921\u0947\u092e\u094b\u0932\u093e \u0932\u0941\u0915\u092e\u0948\u0928","bn":"\u0985\u09cd\u09af\u09be\u09a1\u09c7\u09ae\u09cb\u09b2\u09be \u09b2\u09c1\u0995\u09ae\u09cd\u09af\u09be\u09a8"},"shortNameTranslation":{"ar":"\u0623. \u0644\u0648\u0643\u0645\u0627\u0646","hi":"\u090f. \u0932\u0941\u0915\u092e\u0948\u0928","bn":"\u098f. \u09b2\u09c1\u0995\u09ae\u09cd\u09af\u09be\u09a8"}}},"isHome":true,"shotType":"goal","goalType":"regular","situation":"assisted","playerCoordinates":{"x":1.7,"y":48.4,"z":0},"bodyPart":"head","goalMouthLocation":"high-centre","goalMouthCoordinates":{"x":0,"y":50.9,"z":21.5},"xg":0.96551936864853,"xgot":0.99333947896957,"id":4310377,"time":90,"timeSeconds":5363,"draw":{"start":{"x":48.4,"y":1.7},"end":{"x":49.1,"y":0},"goal":{"x":49.1,"y":78.5}},"reversedPeriodTime":1,"reversedPeriodTimeSeconds":37,"incidentType":"shot"},{"player":{"name":"Ademola Lookman","slug":"ademola-lookman","shortName":"A. Lookman","position":"F","jerseyNumber":"11","userCount":37839,"id":824200,"fieldTranslations":{"nameTranslation":{"ar":"\u0623\u062f\u064a\u0645\u0648\u0644\u0627 \u0644\u0648\u0643\u0645\u0627\u0646","hi":"\u090f\u0921\u0947\u092e\u094b\u0932\u093e \u0932\u0941\u0915\u092e\u0948\u0928","bn":"\u0985\u09cd\u09af\u09be\u09a1\u09c7\u09ae\u09cb\u09b2\u09be \u09b2\u09c1\u0995\u09ae\u09cd\u09af\u09be\u09a8"},"shortNameTranslation":{"ar":"\u0623. \u0644\u0648\u0643\u0645\u0627\u0646","hi":"\u090f. \u0932\u0941\u0915\u092e\u0948\u0928","bn":"\u098f. \u09b2\u09c1\u0995\u09ae\u09cd\u09af\u09be\u09a8"}}},"isHome":true,"shotType":"block","situation":"corner","playerCoordinates":{"x":4.6,"y":32.4,"z":0},"bodyPart":"right-foot","goalMouthLocation":"low-centre","goalMouthCoordinates":{"x":0,"y":50.7,"z":19},"blockCoordinates":{"x":3.8,"y":35.2,"z":0},"xg":0.018286697566509,"xgot":0,"id":4310379,"time":90,"timeSeconds":5342,"draw":{"start":{"x":32.4,"y":4.6},"block":{"x":35.2,"y":3.8},"end":{"x":49.3,"y":0},"goal":{"x":49.3,"y":81}},"reversedPeriodTime":1,"reversedPeriodTimeSeconds":58,"incidentType":"shot"},{"player":{"name":"Otar Kiteishvili","slug":"otar-kiteishvili","shortName":"O. Kiteishvili","position":"M","jerseyNumber":"10","userCount":1478,"id":797994,"fieldTranslations":{"nameTranslation":{"ar":"\u0623\u0648\u062a\u0627\u0631 \u0643\u064a\u062a\u064a\u0634\u0641\u064a\u0644\u064a","hi":"\u0913\u0924\u093e\u0930 \u0915\u093f\u0924\u0947\u0907\u0936\u094d\u0935\u093f\u0932\u0940","bn":"\u0993\u099f\u09be\u09b0 \u0995\u09be\u0987\u099f\u09bf\u09b6\u09ad\u09bf\u09b2\u09bf"},"shortNameTranslation":{"ar":"\u0623. \u0643\u064a\u062a\u064a\u0634\u0641\u064a\u0644\u064a","hi":"\u0913. \u0915\u093f\u0924\u0947\u0907\u0936\u094d\u0935\u093f\u0932\u0940","bn":"\u0993. \u0995\u09be\u0987\u099f\u09bf\u09b6\u09ad\u09bf\u09b2\u09bf"}}},"isHome":false,"shotType":"miss","situation":"regular","playerCoordinates":{"x":29.1,"y":44,"z":0},"bodyPart":"right-foot","goalMouthLocation":"high","goalMouthCoordinates":{"x":0,"y":52.8,"z":73.6},"xg":0.015377942472696,"xgot":0,"id":4310375,"time":88,"timeSeconds":5227,"draw":{"start":{"x":44,"y":29.1},"end":{"x":47.2,"y":0},"goal":{"x":47.2,"y":26.4}},"reversedPeriodTime":3,"reversedPeriodTimeSeconds":173,"incidentType":"shot"},{"player":{"name":"Lovro Zvonarek","slug":"lovro-zvonarek","shortName":"L. Zvonarek","position":"M","jerseyNumber":"14","userCount":2236,"id":1120914,"fieldTranslations":{"nameTranslation":{"ar":"\u0644\u0648\u0641\u0631\u0648 \u0632\u0641\u0648\u0646\u0627\u0631\u064a\u0643","hi":"\u0932\u094b\u0935\u0930\u094b \u091c\u093c\u094d\u0935\u094b\u0928\u093e\u0930\u0947\u0915","bn":"\u09b2\u09cb\u09ad\u09b0\u09cb \u099c\u09cb\u09ad\u09cb\u09a8\u09be\u09b0\u09c7\u0995"},"shortNameTranslation":{"ar":"\u0644. \u0632\u0641\u0648\u0646\u0627\u0631\u064a\u0643","hi":"\u090f\u0932. \u091c\u093c\u094d\u0935\u094b\u0928\u093e\u0930\u0947\u0915","bn":"\u098f\u09b2. \u099c\u09cb\u09ad\u09cb\u09a8\u09be\u09b0\u09c7\u0995"}}},"isHome":false,"shotType":"miss","situation":"assisted","playerCoordinates":{"x":23.1,"y":40,"z":0},"bodyPart":"right-foot","goalMouthLocation":"left","goalMouthCoordinates":{"x":0,"y":59.8,"z":8.3},"xg":0.034706026315689,"xgot":0,"id":4310348,"time":86,"timeSeconds":5102,"draw":{"start":{"x":40,"y":23.1},"end":{"x":40.2,"y":0},"goal":{"x":40.2,"y":91.7}},"reversedPeriodTime":5,"reversedPeriodTimeSeconds":298,"incidentType":"shot"},{"player":{"name":"Lovro Zvonarek","slug":"lovro-zvonarek","shortName":"L. Zvonarek","position":"M","jerseyNumber":"14","userCount":2236,"id":1120914,"fieldTranslations":{"nameTranslation":{"ar":"\u0644\u0648\u0641\u0631\u0648 \u0632\u0641\u0648\u0646\u0627\u0631\u064a\u0643","hi":"\u0932\u094b\u0935\u0930\u094b \u091c\u093c\u094d\u0935\u094b\u0928\u093e\u0930\u0947\u0915","bn":"\u09b2\u09cb\u09ad\u09b0\u09cb \u099c\u09cb\u09ad\u09cb\u09a8\u09be\u09b0\u09c7\u0995"},"shortNameTranslation":{"ar":"\u0644. \u0632\u0641\u0648\u0646\u0627\u0631\u064a\u0643","hi":"\u090f\u0932. \u091c\u093c\u094d\u0935\u094b\u0928\u093e\u0930\u0947\u0915","bn":"\u098f\u09b2. \u099c\u09cb\u09ad\u09cb\u09a8\u09be\u09b0\u09c7\u0995"}}},"isHome":false,"shotType":"save","situation":"assisted","playerCoordinates":{"x":7.7,"y":37,"z":0},"bodyPart":"left-foot","goalMouthLocation":"low-left","goalMouthCoordinates":{"x":0,"y":51.9,"z":5.1},"blockCoordinates":{"x":3.7,"y":43.1,"z":0},"xg":0.19386415183544,"xgot":0.22145693004131,"id":4310347,"time":84,"timeSeconds":5026,"draw":{"start":{"x":37,"y":7.7},"block":{"x":43.1,"y":3.7},"end":{"x":48.1,"y":0},"goal":{"x":48.1,"y":94.9}},"reversedPeriodTime":7,"reversedPeriodTimeSeconds":374,"incidentType":"shot"},{"player":{"name":"Marco Brescianini","firstName":"","lastName":"","slug":"marco-brescianini","shortName":"M. Brescianini","position":"M","jerseyNumber":"44","userCount":1093,"id":928800,"fieldTranslations":{"nameTranslation":{"ar":"\u0645\u0627\u0631\u0643\u0648 \u0628\u0631\u064a\u0634\u064a\u0627\u0646\u064a","hi":"\u092e\u093e\u0930\u094d\u0915\u094b \u092c\u094d\u0930\u0947\u0936\u093f\u092f\u093e\u0928\u093f\u0928\u0940","bn":"\u09ae\u09be\u09b0\u09cd\u0995\u09cb \u09ac\u09cd\u09b0\u09c7\u09b8\u09bf\u09af\u09bc\u09be\u09a8\u09bf\u09a8\u09bf"},"shortNameTranslation":{"ar":"\u0645. \u0628\u0631\u064a\u0634\u064a\u0627\u0646\u064a","hi":"\u090f\u092e. \u092c\u094d\u0930\u0947\u0936\u093f\u092f\u093e\u0928\u093f\u0928\u0940","bn":"\u098f\u09ae. \u09ac\u09cd\u09b0\u09c7\u09b8\u09bf\u09af\u09bc\u09be\u09a8\u09bf\u09a8\u09bf"}}},"isHome":true,"shotType":"miss","situation":"regular","playerCoordinates":{"x":8.8,"y":53.9,"z":0},"bodyPart":"left-foot","goalMouthLocation":"right","goalMouthCoordinates":{"x":0,"y":38.3,"z":13.9},"xg":0.12211160361767,"xgot":0,"id":4310341,"time":74,"timeSeconds":4423,"draw":{"start":{"x":53.9,"y":8.8},"end":{"x":61.7,"y":0},"goal":{"x":61.7,"y":86.1}},"reversedPeriodTime":17,"reversedPeriodTimeSeconds":977,"incidentType":"shot"},{"player":{"name":"Ademola Lookman","slug":"ademola-lookman","shortName":"A. Lookman","position":"F","jerseyNumber":"11","userCount":37839,"id":824200,"fieldTranslations":{"nameTranslation":{"ar":"\u0623\u062f\u064a\u0645\u0648\u0644\u0627 \u0644\u0648\u0643\u0645\u0627\u0646","hi":"\u090f\u0921\u0947\u092e\u094b\u0932\u093e \u0932\u0941\u0915\u092e\u0948\u0928","bn":"\u0985\u09cd\u09af\u09be\u09a1\u09c7\u09ae\u09cb\u09b2\u09be \u09b2\u09c1\u0995\u09ae\u09cd\u09af\u09be\u09a8"},"shortNameTranslation":{"ar":"\u0623. \u0644\u0648\u0643\u0645\u0627\u0646","hi":"\u090f. \u0932\u0941\u0915\u092e\u0948\u0928","bn":"\u098f. \u09b2\u09c1\u0995\u09ae\u09cd\u09af\u09be\u09a8"}}},"isHome":true,"shotType":"miss","situation":"assisted","playerCoordinates":{"x":9.1,"y":43.4,"z":0},"bodyPart":"left-foot","goalMouthLocation":"high","goalMouthCoordinates":{"x":0,"y":50.3,"z":81.9},"xg":0.11204621940851,"xgot":0,"id":4310339,"time":72,"timeSeconds":4313,"draw":{"start":{"x":43.4,"y":9.1},"end":{"x":49.7,"y":0},"goal":{"x":49.7,"y":18.1}},"reversedPeriodTime":19,"reversedPeriodTimeSeconds":1087,"incidentType":"shot"},{"player":{"name":"\u00c9derson","firstName":"","lastName":"","slug":"ederson","shortName":"\u00c9derson","position":"M","jerseyNumber":"13","userCount":5488,"id":946888,"fieldTranslations":{"nameTranslation":{"ar":"\u0625\u064a\u062f\u0631\u0633\u0648\u0646","hi":"\u090f\u0921\u0930\u0938\u0928","bn":"\u098f\u09a1\u09be\u09b0\u09b8\u09a8"},"shortNameTranslation":{"ar":"\u0625\u064a\u062f\u0631\u0633\u0648\u0646","hi":"\u090f\u0921\u0930\u0938\u0928","bn":"\u098f\u09a1\u09be\u09b0\u09b8\u09a8"}}},"isHome":true,"shotType":"save","situation":"assisted","playerCoordinates":{"x":18.9,"y":37.2,"z":0},"bodyPart":"right-foot","goalMouthLocation":"low-right","goalMouthCoordinates":{"x":0,"y":46.2,"z":7},"blockCoordinates":{"x":1.9,"y":48.7,"z":0},"xg":0.025427663698792,"xgot":0.30770632624626,"id":4310336,"time":68,"timeSeconds":4053,"draw":{"start":{"x":37.2,"y":18.9},"block":{"x":48.7,"y":1.9},"end":{"x":53.8,"y":0},"goal":{"x":53.8,"y":93}},"reversedPeriodTime":23,"reversedPeriodTimeSeconds":1347,"incidentType":"shot"},{"player":{"name":"Sead Kola\u0161inac","slug":"sead-kolasinac","shortName":"S. Kola\u0161inac","position":"D","jerseyNumber":"23","userCount":2784,"id":142148,"fieldTranslations":{"nameTranslation":{"ar":"\u0633\u064a\u0627\u062f \u0643\u0648\u0644\u0627\u0633\u064a\u0646\u0627\u0643","hi":"\u0938\u0940\u0921 \u0915\u094b\u0932\u093e\u0938\u093f\u0928\u093e\u0915","bn":"\u09b8\u09c0\u09a1 \u0995\u09cb\u09b2\u09be\u09b8\u09bf\u09a8\u09be\u0995"},"shortNameTranslation":{"ar":"\u0633. \u0643\u0648\u0644\u0627\u0633\u064a\u0646\u0627\u0643","hi":"\u090f\u0938. \u0915\u094b\u0932\u093e\u0938\u093f\u0928\u093e\u0915","bn":"\u098f\u09b8. \u0995\u09cb\u09b2\u09be\u09b8\u09bf\u09a8\u09be\u0995"}}},"isHome":true,"shotType":"miss","situation":"corner","playerCoordinates":{"x":7.3,"y":55,"z":0},"bodyPart":"head","goalMouthLocation":"high-left","goalMouthCoordinates":{"x":0,"y":60.5,"z":83.3},"xg":0.08122543990612,"xgot":0,"id":4310333,"time":66,"timeSeconds":3922,"draw":{"start":{"x":55,"y":7.3},"end":{"x":39.5,"y":0},"goal":{"x":39.5,"y":16.7}},"reversedPeriodTime":25,"reversedPeriodTimeSeconds":1478,"incidentType":"shot"},{"player":{"name":"Charles De Ketelaere","firstName":"","lastName":"","slug":"charles-de-ketelaere","shortName":"C. De Ketelaere","position":"F","jerseyNumber":"17","userCount":14031,"id":960441,"fieldTranslations":{"nameTranslation":{"ar":"\u062a\u0634\u0627\u0631\u0644\u0632 \u062f\u064a \u0643\u0627\u062a\u064a\u0644\u0627\u064a\u064a\u0631","hi":"\u091a\u093e\u0930\u094d\u0932\u094d\u0938 \u0921\u0940 \u0915\u0947\u091f\u0947\u0932\u0947\u0930\u0947","bn":"\u099a\u09be\u09b0\u09cd\u09b2\u09b8 \u09a1\u09bf \u0995\u09c7\u099f\u09c7\u09b2\u09be\u09b0\u09c7"},"shortNameTranslation":{"ar":"\u062a. \u062f\u064a \u0643\u0627\u062a\u064a\u0644\u0627\u064a\u064a\u0631","hi":"\u0938\u0940. \u0921\u0940 \u0915\u0947\u091f\u0947\u0932\u0947\u0930\u0947","bn":"\u09b8\u09bf. \u09a1\u09bf. \u0995\u09c7\u099f\u09c7\u09b2\u09be\u09b0\u09c7"}}},"isHome":true,"shotType":"goal","goalType":"regular","situation":"corner","playerCoordinates":{"x":6.9,"y":51,"z":0},"bodyPart":"left-foot","goalMouthLocation":"low-right","goalMouthCoordinates":{"x":0,"y":47.2,"z":1.3},"xg":0.14888823032379,"xgot":0.50429350137711,"id":4310331,"time":63,"timeSeconds":3749,"draw":{"start":{"x":51,"y":6.9},"end":{"x":52.8,"y":0},"goal":{"x":52.8,"y":98.7}},"reversedPeriodTime":28,"reversedPeriodTimeSeconds":1651,"incidentType":"shot"},{"player":{"name":"Mario Pa\u0161ali\u0107","slug":"mario-pasalic","shortName":"M. Pa\u0161ali\u0107","position":"M","jerseyNumber":"8","userCount":7094,"id":190437,"fieldTranslations":{"nameTranslation":{"ar":"\u0645\u0627\u0631\u064a\u0648 \u0628\u0627\u0634\u0627\u0644\u064a\u062a\u0634","hi":"\u092e\u093e\u0930\u093f\u092f\u094b \u092a\u093e\u0938\u093e\u0932\u093f\u0915","bn":"\u09ae\u09be\u09b0\u09bf\u0993 \u09aa\u09be\u09b6\u09be\u09b2\u09bf\u099a"},"shortNameTranslation":{"ar":"\u0645. \u0628\u0627\u0634\u0627\u0644\u064a\u062a\u0634","hi":"\u090f\u092e. \u092a\u093e\u0938\u093e\u0932\u093f\u0915","bn":"\u098f\u09ae. \u09aa\u09be\u09b6\u09be\u09b2\u09bf\u099a"}}},"isHome":true,"shotType":"goal","goalType":"regular","situation":"assisted","playerCoordinates":{"x":1.9,"y":51.4,"z":0},"bodyPart":"left-foot","goalMouthLocation":"high-right","goalMouthCoordinates":{"x":0,"y":47.7,"z":31},"xg":0.96745699644089,"xgot":0.9903627038002,"id":4310329,"time":58,"timeSeconds":3472,"draw":{"start":{"x":51.4,"y":1.9},"end":{"x":52.3,"y":0},"goal":{"x":52.3,"y":69}},"reversedPeriodTime":33,"reversedPeriodTimeSeconds":1928,"incidentType":"shot"},{"player":{"name":"Ademola Lookman","slug":"ademola-lookman","shortName":"A. Lookman","position":"F","jerseyNumber":"11","userCount":37839,"id":824200,"fieldTranslations":{"nameTranslation":{"ar":"\u0623\u062f\u064a\u0645\u0648\u0644\u0627 \u0644\u0648\u0643\u0645\u0627\u0646","hi":"\u090f\u0921\u0947\u092e\u094b\u0932\u093e \u0932\u0941\u0915\u092e\u0948\u0928","bn":"\u0985\u09cd\u09af\u09be\u09a1\u09c7\u09ae\u09cb\u09b2\u09be \u09b2\u09c1\u0995\u09ae\u09cd\u09af\u09be\u09a8"},"shortNameTranslation":{"ar":"\u0623. \u0644\u0648\u0643\u0645\u0627\u0646","hi":"\u090f. \u0932\u0941\u0915\u092e\u0948\u0928","bn":"\u098f. \u09b2\u09c1\u0995\u09ae\u09cd\u09af\u09be\u09a8"}}},"isHome":true,"shotType":"save","situation":"corner","playerCoordinates":{"x":11.5,"y":30.4,"z":0},"bodyPart":"right-foot","goalMouthLocation":"low-left","goalMouthCoordinates":{"x":0,"y":52.6,"z":15.2},"blockCoordinates":{"x":1.6,"y":46.4,"z":0},"xg":0.014119771309197,"xgot":0.051493275910616,"id":4310330,"time":58,"timeSeconds":3447,"draw":{"start":{"x":30.4,"y":11.5},"block":{"x":46.4,"y":1.6},"end":{"x":47.4,"y":0},"goal":{"x":47.4,"y":84.8}},"reversedPeriodTime":33,"reversedPeriodTimeSeconds":1953,"incidentType":"shot"},{"player":{"name":"Ademola Lookman","slug":"ademola-lookman","shortName":"A. Lookman","position":"F","jerseyNumber":"11","userCount":37839,"id":824200,"fieldTranslations":{"nameTranslation":{"ar":"\u0623\u062f\u064a\u0645\u0648\u0644\u0627 \u0644\u0648\u0643\u0645\u0627\u0646","hi":"\u090f\u0921\u0947\u092e\u094b\u0932\u093e \u0932\u0941\u0915\u092e\u0948\u0928","bn":"\u0985\u09cd\u09af\u09be\u09a1\u09c7\u09ae\u09cb\u09b2\u09be \u09b2\u09c1\u0995\u09ae\u09cd\u09af\u09be\u09a8"},"shortNameTranslation":{"ar":"\u0623. \u0644\u0648\u0643\u0645\u0627\u0646","hi":"\u090f. \u0932\u0941\u0915\u092e\u0948\u0928","bn":"\u098f. \u09b2\u09c1\u0995\u09ae\u09cd\u09af\u09be\u09a8"}}},"isHome":true,"shotType":"save","situation":"assisted","playerCoordinates":{"x":5.1,"y":45.2,"z":0},"bodyPart":"right-foot","goalMouthLocation":"low-centre","goalMouthCoordinates":{"x":0,"y":51.1,"z":3.8},"blockCoordinates":{"x":1.4,"y":47.7,"z":0},"xg":0.43564710021019,"xgot":0.33443287014961,"id":4310328,"time":57,"timeSeconds":3401,"draw":{"start":{"x":45.2,"y":5.1},"block":{"x":47.7,"y":1.4},"end":{"x":48.9,"y":0},"goal":{"x":48.9,"y":96.2}},"reversedPeriodTime":34,"reversedPeriodTimeSeconds":1999,"incidentType":"shot"},{"player":{"name":"William B\u00f8ving","firstName":"","lastName":"","slug":"william-boving","shortName":"W. B\u00f8ving","position":"M","jerseyNumber":"15","userCount":565,"id":1021075,"fieldTranslations":{"nameTranslation":{"ar":"\u0648\u064a\u0644\u064a\u0627\u0645 \u0628\u0648\u0641\u064a\u0646\u063a","hi":"\u0935\u093f\u0932\u093f\u092f\u092e \u092c\u094b\u0935\u093f\u0902\u0917","bn":"\u0989\u0987\u09b2\u09bf\u09af\u09bc\u09be\u09ae \u09ac\u09cb\u09ad\u09bf\u0982"},"shortNameTranslation":{"ar":"\u0648. \u0628\u0648\u0641\u064a\u0646\u063a","hi":"\u0921\u092c\u094d\u0932\u0942. \u092c\u094b\u0935\u093f\u0902\u0917","bn":"\u09a1\u09ac\u09cd\u09b2\u09bf\u0989. \u09ac\u09cb\u09ad\u09bf\u0982"}}},"isHome":false,"shotType":"block","situation":"regular","playerCoordinates":{"x":13.3,"y":48.3,"z":0},"bodyPart":"right-foot","goalMouthLocation":"low-left","goalMouthCoordinates":{"x":0,"y":53.3,"z":19},"blockCoordinates":{"x":10.9,"y":48,"z":0},"xg":0.076202921569347,"xgot":0,"id":4310299,"time":55,"timeSeconds":3288,"draw":{"start":{"x":48.3,"y":13.3},"block":{"x":48,"y":10.9},"end":{"x":46.7,"y":0},"goal":{"x":46.7,"y":81}},"reversedPeriodTime":36,"reversedPeriodTimeSeconds":2112,"incidentType":"shot"},{"player":{"name":"Lazar Samard\u017ei\u0107","firstName":"","lastName":"","slug":"lazar-samardzic","shortName":"L. Samard\u017ei\u0107","position":"M","jerseyNumber":"24","userCount":4890,"id":980624,"fieldTranslations":{"nameTranslation":{"ar":"\u0644\u0627\u0632\u0627\u0631 \u0633\u0627\u0645\u0627\u0631\u062f\u062c\u064a\u062a\u0634","hi":"\u0932\u093e\u091c\u093c\u0930 \u0938\u092e\u093e\u0930\u094d\u0926\u091c\u093c\u093f\u0915","bn":"\u09b2\u09be\u099c\u09be\u09b0 \u09b8\u09be\u09ae\u09be\u09b0\u09cd\u09a1\u099c\u09bf\u0995"},"shortNameTranslation":{"ar":"\u0644. \u0633\u0627\u0645\u0627\u0631\u062f\u062c\u064a\u062a\u0634","hi":"\u090f\u0932. \u0938\u092e\u093e\u0930\u094d\u0926\u091c\u093c\u093f\u0915","bn":"\u098f\u09b2. \u09b8\u09be\u09ae\u09be\u09b0\u09cd\u09a1\u099c\u09bf\u0995"}}},"isHome":true,"shotType":"miss","situation":"regular","playerCoordinates":{"x":21.4,"y":63.6,"z":0},"bodyPart":"left-foot","goalMouthLocation":"high-left","goalMouthCoordinates":{"x":0,"y":59.5,"z":72.2},"xg":0.051907312124968,"xgot":0,"id":4310297,"time":54,"timeSeconds":3235,"draw":{"start":{"x":63.6,"y":21.4},"end":{"x":40.5,"y":0},"goal":{"x":40.5,"y":27.8}},"reversedPeriodTime":37,"reversedPeriodTimeSeconds":2165,"incidentType":"shot"},{"player":{"name":"Charles De Ketelaere","firstName":"","lastName":"","slug":"charles-de-ketelaere","shortName":"C. De Ketelaere","position":"F","jerseyNumber":"17","userCount":14031,"id":960441,"fieldTranslations":{"nameTranslation":{"ar":"\u062a\u0634\u0627\u0631\u0644\u0632 \u062f\u064a \u0643\u0627\u062a\u064a\u0644\u0627\u064a\u064a\u0631","hi":"\u091a\u093e\u0930\u094d\u0932\u094d\u0938 \u0921\u0940 \u0915\u0947\u091f\u0947\u0932\u0947\u0930\u0947","bn":"\u099a\u09be\u09b0\u09cd\u09b2\u09b8 \u09a1\u09bf \u0995\u09c7\u099f\u09c7\u09b2\u09be\u09b0\u09c7"},"shortNameTranslation":{"ar":"\u062a. \u062f\u064a \u0643\u0627\u062a\u064a\u0644\u0627\u064a\u064a\u0631","hi":"\u0938\u0940. \u0921\u0940 \u0915\u0947\u091f\u0947\u0932\u0947\u0930\u0947","bn":"\u09b8\u09bf. \u09a1\u09bf. \u0995\u09c7\u099f\u09c7\u09b2\u09be\u09b0\u09c7"}}},"isHome":true,"shotType":"block","situation":"assisted","playerCoordinates":{"x":12.1,"y":47.3,"z":0},"bodyPart":"left-foot","goalMouthLocation":"low-left","goalMouthCoordinates":{"x":0,"y":51.9,"z":19},"blockCoordinates":{"x":9.4,"y":47.5,"z":0},"xg":0.097642458975315,"xgot":0,"id":4310295,"time":52,"timeSeconds":3105,"draw":{"start":{"x":47.3,"y":12.1},"block":{"x":47.5,"y":9.4},"end":{"x":48.1,"y":0},"goal":{"x":48.1,"y":81}},"reversedPeriodTime":39,"reversedPeriodTimeSeconds":2295,"incidentType":"shot"},{"player":{"name":"Ademola Lookman","slug":"ademola-lookman","shortName":"A. Lookman","position":"F","jerseyNumber":"11","userCount":37839,"id":824200,"fieldTranslations":{"nameTranslation":{"ar":"\u0623\u062f\u064a\u0645\u0648\u0644\u0627 \u0644\u0648\u0643\u0645\u0627\u0646","hi":"\u090f\u0921\u0947\u092e\u094b\u0932\u093e \u0932\u0941\u0915\u092e\u0948\u0928","bn":"\u0985\u09cd\u09af\u09be\u09a1\u09c7\u09ae\u09cb\u09b2\u09be \u09b2\u09c1\u0995\u09ae\u09cd\u09af\u09be\u09a8"},"shortNameTranslation":{"ar":"\u0623. \u0644\u0648\u0643\u0645\u0627\u0646","hi":"\u090f. \u0932\u0941\u0915\u092e\u0948\u0928","bn":"\u098f. \u09b2\u09c1\u0995\u09ae\u09cd\u09af\u09be\u09a8"}}},"isHome":true,"shotType":"block","situation":"regular","playerCoordinates":{"x":12.2,"y":36.3,"z":0},"bodyPart":"right-foot","goalMouthLocation":"low-centre","goalMouthCoordinates":{"x":0,"y":49.6,"z":19},"blockCoordinates":{"x":8.8,"y":40.2,"z":0},"xg":0.044285822659731,"xgot":0,"id":4310290,"time":48,"timeSeconds":2822,"draw":{"start":{"x":36.3,"y":12.2},"block":{"x":40.2,"y":8.8},"end":{"x":50.4,"y":0},"goal":{"x":50.4,"y":81}},"reversedPeriodTime":43,"reversedPeriodTimeSeconds":2578,"incidentType":"shot"},{"player":{"name":"Mateo Retegui","slug":"mateo-retegui","shortName":"M. Retegui","position":"F","jerseyNumber":"32","userCount":8917,"id":914501,"fieldTranslations":{"nameTranslation":{"ar":"\u0645\u0627\u062a\u064a\u0648 \u0631\u064a\u062a\u064a\u062c\u064a","hi":"\u092e\u093e\u091f\u0947\u0913 \u0930\u0947\u091f\u0947\u0917\u0941\u0908","bn":"\u09ae\u09cd\u09af\u09be\u09a5\u09bf\u0989 \u09b0\u09c7\u099f\u09c7\u0997\u09c1\u0987"},"shortNameTranslation":{"ar":"\u0645. \u0631\u064a\u062a\u064a\u062c\u064a","hi":"\u090f\u092e. \u0930\u0947\u091f\u0947\u0917\u0941\u0908","bn":"\u098f\u09ae. \u09b0\u09c7\u099f\u09c7\u0997\u09c1\u0987"}}},"isHome":true,"shotType":"miss","situation":"corner","playerCoordinates":{"x":3,"y":40.7,"z":0},"bodyPart":"head","goalMouthLocation":"high","goalMouthCoordinates":{"x":0,"y":51.1,"z":69.4},"xg":0.108030423522,"xgot":0,"id":4310258,"time":44,"timeSeconds":2631,"draw":{"start":{"x":40.7,"y":3},"end":{"x":48.9,"y":0},"goal":{"x":48.9,"y":30.6}},"reversedPeriodTime":2,"reversedPeriodTimeSeconds":69,"incidentType":"shot"},{"player":{"name":"Mario Pa\u0161ali\u0107","slug":"mario-pasalic","shortName":"M. Pa\u0161ali\u0107","position":"M","jerseyNumber":"8","userCount":7094,"id":190437,"fieldTranslations":{"nameTranslation":{"ar":"\u0645\u0627\u0631\u064a\u0648 \u0628\u0627\u0634\u0627\u0644\u064a\u062a\u0634","hi":"\u092e\u093e\u0930\u093f\u092f\u094b \u092a\u093e\u0938\u093e\u0932\u093f\u0915","bn":"\u09ae\u09be\u09b0\u09bf\u0993 \u09aa\u09be\u09b6\u09be\u09b2\u09bf\u099a"},"shortNameTranslation":{"ar":"\u0645. \u0628\u0627\u0634\u0627\u0644\u064a\u062a\u0634","hi":"\u090f\u092e. \u092a\u093e\u0938\u093e\u0932\u093f\u0915","bn":"\u098f\u09ae. \u09aa\u09be\u09b6\u09be\u09b2\u09bf\u099a"}}},"isHome":true,"shotType":"miss","situation":"corner","playerCoordinates":{"x":7.3,"y":58.7,"z":0},"bodyPart":"head","goalMouthLocation":"left","goalMouthCoordinates":{"x":0,"y":75,"z":29.2},"blockCoordinates":{"x":2,"y":43.9,"z":0},"xg":0.035964965820312,"xgot":0,"id":4310256,"time":44,"timeSeconds":2630,"draw":{"start":{"x":58.7,"y":7.3},"block":{"x":43.9,"y":2},"end":{"x":25,"y":0},"goal":{"x":25,"y":70.8}},"reversedPeriodTime":2,"reversedPeriodTimeSeconds":70,"incidentType":"shot"},{"player":{"name":"Charles De Ketelaere","firstName":"","lastName":"","slug":"charles-de-ketelaere","shortName":"C. De Ketelaere","position":"F","jerseyNumber":"17","userCount":14031,"id":960441,"fieldTranslations":{"nameTranslation":{"ar":"\u062a\u0634\u0627\u0631\u0644\u0632 \u062f\u064a \u0643\u0627\u062a\u064a\u0644\u0627\u064a\u064a\u0631","hi":"\u091a\u093e\u0930\u094d\u0932\u094d\u0938 \u0921\u0940 \u0915\u0947\u091f\u0947\u0932\u0947\u0930\u0947","bn":"\u099a\u09be\u09b0\u09cd\u09b2\u09b8 \u09a1\u09bf \u0995\u09c7\u099f\u09c7\u09b2\u09be\u09b0\u09c7"},"shortNameTranslation":{"ar":"\u062a. \u062f\u064a \u0643\u0627\u062a\u064a\u0644\u0627\u064a\u064a\u0631","hi":"\u0938\u0940. \u0921\u0940 \u0915\u0947\u091f\u0947\u0932\u0947\u0930\u0947","bn":"\u09b8\u09bf. \u09a1\u09bf. \u0995\u09c7\u099f\u09c7\u09b2\u09be\u09b0\u09c7"}}},"isHome":true,"shotType":"miss","situation":"corner","playerCoordinates":{"x":7,"y":52.8,"z":0},"bodyPart":"head","goalMouthLocation":"high-left","goalMouthCoordinates":{"x":0,"y":64.2,"z":83.3},"xg":0.10479341447353,"xgot":0,"id":4310254,"time":43,"timeSeconds":2555,"draw":{"start":{"x":52.8,"y":7},"end":{"x":35.8,"y":0},"goal":{"x":35.8,"y":16.7}},"reversedPeriodTime":3,"reversedPeriodTimeSeconds":145,"incidentType":"shot"},{"player":{"name":"Mateo Retegui","slug":"mateo-retegui","shortName":"M. Retegui","position":"F","jerseyNumber":"32","userCount":8917,"id":914501,"fieldTranslations":{"nameTranslation":{"ar":"\u0645\u0627\u062a\u064a\u0648 \u0631\u064a\u062a\u064a\u062c\u064a","hi":"\u092e\u093e\u091f\u0947\u0913 \u0930\u0947\u091f\u0947\u0917\u0941\u0908","bn":"\u09ae\u09cd\u09af\u09be\u09a5\u09bf\u0989 \u09b0\u09c7\u099f\u09c7\u0997\u09c1\u0987"},"shortNameTranslation":{"ar":"\u0645. \u0631\u064a\u062a\u064a\u062c\u064a","hi":"\u090f\u092e. \u0930\u0947\u091f\u0947\u0917\u0941\u0908","bn":"\u098f\u09ae. \u09b0\u09c7\u099f\u09c7\u0997\u09c1\u0987"}}},"isHome":true,"shotType":"block","situation":"fast-break","playerCoordinates":{"x":9.3,"y":37.1,"z":0},"bodyPart":"left-foot","goalMouthLocation":"low-centre","goalMouthCoordinates":{"x":0,"y":50.8,"z":4.2},"blockCoordinates":{"x":7.1,"y":39.9,"z":0},"xg":0.13653270900249,"xgot":0,"id":4310253,"time":42,"timeSeconds":2519,"draw":{"start":{"x":37.1,"y":9.3},"block":{"x":39.9,"y":7.1},"end":{"x":49.2,"y":0},"goal":{"x":49.2,"y":95.8}},"reversedPeriodTime":4,"reversedPeriodTimeSeconds":181,"incidentType":"shot"},{"player":{"name":"Davide Zappacosta","slug":"davide-zappacosta","shortName":"D. Zappacosta","position":"M","jerseyNumber":"77","userCount":1702,"id":132318,"fieldTranslations":{"nameTranslation":{"ar":"\u062f\u0627\u0641\u064a\u062f\u064a \u0632\u0627\u0628\u0627\u0643\u0648\u0633\u062a\u0627","hi":"\u0921\u0947\u0935\u093f\u0921 \u091c\u093c\u092a\u094d\u092a\u093e\u0915\u094b\u0938\u094d\u091f\u093e","bn":"\u09a1\u09c7\u09ad\u09bf\u09a1 \u099c\u09be\u09aa\u09cd\u09aa\u09be\u0995\u09cb\u09b8\u09cd\u099f\u09be"},"shortNameTranslation":{"ar":"\u062f. \u0632\u0627\u0628\u0627\u0643\u0648\u0633\u062a\u0627","hi":"\u0921\u0940. \u091c\u093c\u092a\u094d\u092a\u093e\u0915\u094b\u0938\u094d\u091f\u093e","bn":"\u09a1\u09bf. \u099c\u09be\u09aa\u09cd\u09aa\u09be\u0995\u09cb\u09b8\u09cd\u099f\u09be"}}},"isHome":true,"shotType":"miss","situation":"assisted","playerCoordinates":{"x":14.1,"y":35.2,"z":0},"bodyPart":"right-foot","goalMouthLocation":"close-high-right","goalMouthCoordinates":{"x":0,"y":42.7,"z":51.4},"xg":0.069800265133381,"xgot":0,"id":4310217,"time":28,"timeSeconds":1662,"draw":{"start":{"x":35.2,"y":14.1},"end":{"x":57.3,"y":0},"goal":{"x":57.3,"y":48.6}},"reversedPeriodTime":18,"reversedPeriodTimeSeconds":1038,"incidentType":"shot"},{"player":{"name":"Davide Zappacosta","slug":"davide-zappacosta","shortName":"D. Zappacosta","position":"M","jerseyNumber":"77","userCount":1702,"id":132318,"fieldTranslations":{"nameTranslation":{"ar":"\u062f\u0627\u0641\u064a\u062f\u064a \u0632\u0627\u0628\u0627\u0643\u0648\u0633\u062a\u0627","hi":"\u0921\u0947\u0935\u093f\u0921 \u091c\u093c\u092a\u094d\u092a\u093e\u0915\u094b\u0938\u094d\u091f\u093e","bn":"\u09a1\u09c7\u09ad\u09bf\u09a1 \u099c\u09be\u09aa\u09cd\u09aa\u09be\u0995\u09cb\u09b8\u09cd\u099f\u09be"},"shortNameTranslation":{"ar":"\u062f. \u0632\u0627\u0628\u0627\u0643\u0648\u0633\u062a\u0627","hi":"\u0921\u0940. \u091c\u093c\u092a\u094d\u092a\u093e\u0915\u094b\u0938\u094d\u091f\u093e","bn":"\u09a1\u09bf. \u099c\u09be\u09aa\u09cd\u09aa\u09be\u0995\u09cb\u09b8\u09cd\u099f\u09be"}}},"isHome":true,"shotType":"miss","situation":"assisted","playerCoordinates":{"x":19.1,"y":45.6,"z":0},"bodyPart":"right-foot","goalMouthLocation":"left","goalMouthCoordinates":{"x":0,"y":60.5,"z":1.4},"xg":0.037522427737713,"xgot":0,"id":4310212,"time":23,"timeSeconds":1325,"draw":{"start":{"x":45.6,"y":19.1},"end":{"x":39.5,"y":0},"goal":{"x":39.5,"y":98.6}},"reversedPeriodTime":23,"reversedPeriodTimeSeconds":1375,"incidentType":"shot"},{"player":{"name":"Charles De Ketelaere","firstName":"","lastName":"","slug":"charles-de-ketelaere","shortName":"C. De Ketelaere","position":"F","jerseyNumber":"17","userCount":14031,"id":960441,"fieldTranslations":{"nameTranslation":{"ar":"\u062a\u0634\u0627\u0631\u0644\u0632 \u062f\u064a \u0643\u0627\u062a\u064a\u0644\u0627\u064a\u064a\u0631","hi":"\u091a\u093e\u0930\u094d\u0932\u094d\u0938 \u0921\u0940 \u0915\u0947\u091f\u0947\u0932\u0947\u0930\u0947","bn":"\u099a\u09be\u09b0\u09cd\u09b2\u09b8 \u09a1\u09bf \u0995\u09c7\u099f\u09c7\u09b2\u09be\u09b0\u09c7"},"shortNameTranslation":{"ar":"\u062a. \u062f\u064a \u0643\u0627\u062a\u064a\u0644\u0627\u064a\u064a\u0631","hi":"\u0938\u0940. \u0921\u0940 \u0915\u0947\u091f\u0947\u0932\u0947\u0930\u0947","bn":"\u09b8\u09bf. \u09a1\u09bf. \u0995\u09c7\u099f\u09c7\u09b2\u09be\u09b0\u09c7"}}},"isHome":true,"shotType":"miss","situation":"regular","playerCoordinates":{"x":9.1,"y":34.8,"z":0},"bodyPart":"left-foot","goalMouthLocation":"high","goalMouthCoordinates":{"x":0,"y":51.1,"z":90.3},"xg":0.11512732505798,"xgot":0,"id":4310189,"time":17,"timeSeconds":974,"draw":{"start":{"x":34.8,"y":9.1},"end":{"x":48.9,"y":0},"goal":{"x":48.9,"y":9.7}},"reversedPeriodTime":29,"reversedPeriodTimeSeconds":1726,"incidentType":"shot"},{"player":{"name":"Davide Zappacosta","slug":"davide-zappacosta","shortName":"D. Zappacosta","position":"M","jerseyNumber":"77","userCount":1702,"id":132318,"fieldTranslations":{"nameTranslation":{"ar":"\u062f\u0627\u0641\u064a\u062f\u064a \u0632\u0627\u0628\u0627\u0643\u0648\u0633\u062a\u0627","hi":"\u0921\u0947\u0935\u093f\u0921 \u091c\u093c\u092a\u094d\u092a\u093e\u0915\u094b\u0938\u094d\u091f\u093e","bn":"\u09a1\u09c7\u09ad\u09bf\u09a1 \u099c\u09be\u09aa\u09cd\u09aa\u09be\u0995\u09cb\u09b8\u09cd\u099f\u09be"},"shortNameTranslation":{"ar":"\u062f. \u0632\u0627\u0628\u0627\u0643\u0648\u0633\u062a\u0627","hi":"\u0921\u0940. \u091c\u093c\u092a\u094d\u092a\u093e\u0915\u094b\u0938\u094d\u091f\u093e","bn":"\u09a1\u09bf. \u099c\u09be\u09aa\u09cd\u09aa\u09be\u0995\u09cb\u09b8\u09cd\u099f\u09be"}}},"isHome":true,"shotType":"block","situation":"assisted","playerCoordinates":{"x":19.4,"y":35.8,"z":0},"bodyPart":"right-foot","goalMouthLocation":"low-centre","goalMouthCoordinates":{"x":0,"y":50.4,"z":19},"blockCoordinates":{"x":12.1,"y":41,"z":0},"xg":0.024408079683781,"xgot":0,"id":4310187,"time":17,"timeSeconds":973,"draw":{"start":{"x":35.8,"y":19.4},"block":{"x":41,"y":12.1},"end":{"x":49.6,"y":0},"goal":{"x":49.6,"y":81}},"reversedPeriodTime":29,"reversedPeriodTimeSeconds":1727,"incidentType":"shot"},{"player":{"name":"Mateo Retegui","slug":"mateo-retegui","shortName":"M. Retegui","position":"F","jerseyNumber":"32","userCount":8917,"id":914501,"fieldTranslations":{"nameTranslation":{"ar":"\u0645\u0627\u062a\u064a\u0648 \u0631\u064a\u062a\u064a\u062c\u064a","hi":"\u092e\u093e\u091f\u0947\u0913 \u0930\u0947\u091f\u0947\u0917\u0941\u0908","bn":"\u09ae\u09cd\u09af\u09be\u09a5\u09bf\u0989 \u09b0\u09c7\u099f\u09c7\u0997\u09c1\u0987"},"shortNameTranslation":{"ar":"\u0645. \u0631\u064a\u062a\u064a\u062c\u064a","hi":"\u090f\u092e. \u0930\u0947\u091f\u0947\u0917\u0941\u0908","bn":"\u098f\u09ae. \u09b0\u09c7\u099f\u09c7\u0997\u09c1\u0987"}}},"isHome":true,"shotType":"goal","goalType":"regular","situation":"assisted","playerCoordinates":{"x":4.3,"y":50.2,"z":0},"bodyPart":"right-foot","goalMouthLocation":"low-centre","goalMouthCoordinates":{"x":0,"y":50,"z":17.7},"xg":0.57819801568985,"xgot":0.97955793142319,"id":4310185,"time":12,"timeSeconds":671,"draw":{"start":{"x":50.2,"y":4.3},"end":{"x":50,"y":0},"goal":{"x":50,"y":82.3}},"reversedPeriodTime":34,"reversedPeriodTimeSeconds":2029,"incidentType":"shot"},{"player":{"name":"Amady Camara","firstName":"Amady Camara","slug":"camara-amady","shortName":"A. Camara","position":"F","jerseyNumber":"36","userCount":430,"id":1516047},"isHome":false,"shotType":"miss","situation":"assisted","playerCoordinates":{"x":11.6,"y":41.7,"z":0},"bodyPart":"right-foot","goalMouthLocation":"close-left","goalMouthCoordinates":{"x":0,"y":57.8,"z":18.1},"xg":0.47227025032043,"xgot":0,"id":4310181,"time":11,"timeSeconds":625,"draw":{"start":{"x":41.7,"y":11.6},"end":{"x":42.2,"y":0},"goal":{"x":42.2,"y":81.9}},"reversedPeriodTime":35,"reversedPeriodTimeSeconds":2075,"incidentType":"shot"},{"player":{"name":"Isak Hien","slug":"hien-isak","shortName":"I. Hien","position":"D","jerseyNumber":"4","userCount":1728,"id":1157713,"fieldTranslations":{"nameTranslation":{"ar":"\u0647\u064a\u0646\u060c \u0625\u0633\u062d\u0627\u0642","hi":"\u0939\u093f\u090f\u0928, \u0907\u0938\u093e\u0915","bn":"\u09b9\u09bf\u09af\u09bc\u09c7\u09a8, \u0986\u0987\u099c\u09cd\u09af\u09be\u0995"},"shortNameTranslation":{"ar":"\u0625. \u0647\u064a\u0646","hi":"\u0906\u0908. \u0939\u093f\u090f\u0928","bn":"\u0986\u0987. \u09b9\u09bf\u09af\u09bc\u09c7\u09a8"}}},"isHome":true,"shotType":"miss","situation":"corner","playerCoordinates":{"x":2,"y":55.2,"z":0},"bodyPart":"head","goalMouthLocation":"high-right","goalMouthCoordinates":{"x":0,"y":36.5,"z":56.9},"xg":0.22365298867226,"xgot":0,"id":4310175,"time":4,"timeSeconds":219,"draw":{"start":{"x":55.2,"y":2},"end":{"x":63.5,"y":0},"goal":{"x":63.5,"y":43.1}},"reversedPeriodTime":42,"reversedPeriodTimeSeconds":2481,"incidentType":"shot"}]};
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const SAMPLE_DATA = {"shotmap":[{"id":9877274,"isHome":true,"shotType":"goal","goalType":"regular","situation":"assisted","bodyPart":"left-foot","playerCoordinates":{"x":10.7,"y":33.8,"z":0},"goalMouthCoordinates":{"x":0,"y":46.8,"z":3.8},"goalMouthLocation":"low-right","draw":{"start":{"x":33.8,"y":10.7},"end":{"x":53.2,"y":0},"goal":{"x":53.2,"y":96.2}},"xg":0.072065398097038,"xgot":0.2866285443306,"time":88,"player":{"id":1106451,"name":"Dango Ouattara","shortName":"D. Ouattara","position":"M"}},{"id":9877148,"isHome":false,"shotType":"block","situation":"corner","bodyPart":"left-foot","playerCoordinates":{"x":2.4,"y":46.8,"z":0},"goalMouthCoordinates":{"x":0,"y":52.7,"z":19},"goalMouthLocation":"low-left","blockCoordinates":{"x":1.7,"y":46.9,"z":0},"draw":{"start":{"x":46.8,"y":2.4},"block":{"x":46.9,"y":1.7},"end":{"x":47.3,"y":0},"goal":{"x":47.3,"y":81}},"xg":0.3137446641922,"xgot":0,"time":78,"player":{"id":869792,"name":"Gabriel Magalh\u00e3es","shortName":"G. Magalh\u00e3es","position":"D"}},{"id":9877144,"isHome":false,"shotType":"block","situation":"corner","bodyPart":"right-foot","playerCoordinates":{"x":3.2,"y":44.8,"z":0},"goalMouthCoordinates":{"x":0,"y":52.7,"z":19},"goalMouthLocation":"low-left","blockCoordinates":{"x":1.2,"y":46.3,"z":0},"draw":{"start":{"x":44.8,"y":3.2},"block":{"x":46.3,"y":1.2},"end":{"x":47.3,"y":0},"goal":{"x":47.3,"y":81}},"xg":0.18864856660366,"xgot":0,"time":78,"player":{"id":804508,"name":"Viktor Gy\u00f6keres","shortName":"V. Gy\u00f6keres","position":"F"}},{"id":9877139,"isHome":false,"shotType":"block","situation":"corner","bodyPart":"left-foot","playerCoordinates":{"x":3.2,"y":47,"z":0},"goalMouthCoordinates":{"x":0,"y":51.3,"z":19},"goalMouthLocation":"low-centre","blockCoordinates":{"x":2,"y":47.6,"z":0},"draw":{"start":{"x":47,"y":3.2},"block":{"x":47.6,"y":2},"end":{"x":48.7,"y":0},"goal":{"x":48.7,"y":81}},"xg":0.25693640112877,"xgot":0,"time":78,"player":{"id":941168,"name":"William Saliba","shortName":"W. Saliba","position":"D"}},{"id":9876934,"isHome":false,"shotType":"save","situation":"assisted","bodyPart":"right-foot","playerCoordinates":{"x":11.7,"y":33.1,"z":0},"goalMouthCoordinates":{"x":0,"y":49.2,"z":2.5},"goalMouthLocation":"low-centre","blockCoordinates":{"x":2.5,"y":45.1,"z":0},"draw":{"start":{"x":33.1,"y":11.7},"block":{"x":45.1,"y":2.5},"end":{"x":50.8,"y":0},"goal":{"x":50.8,"y":97.5}},"xg":0.087927132844925,"xgot":0.12586207687855,"time":74,"player":{"id":804508,"name":"Viktor Gy\u00f6keres","shortName":"V. Gy\u00f6keres","position":"F"}},{"id":9876936,"isHome":true,"shotType":"miss","situation":"assisted","bodyPart":"head","playerCoordinates":{"x":12.2,"y":44.8,"z":0},"goalMouthCoordinates":{"x":0,"y":36.8,"z":20.8},"goalMouthLocation":"right","draw":{"start":{"x":44.8,"y":12.2},"end":{"x":63.2,"y":0},"goal":{"x":63.2,"y":79.2}},"xg":0.027631148695946,"xgot":0,"time":73,"player":{"id":1006387,"name":"Kevin Schade","shortName":"K. Schade","position":"M"}},{"id":9876790,"isHome":true,"shotType":"miss","situation":"corner","bodyPart":"right-foot","playerCoordinates":{"x":13.5,"y":39.1,"z":0},"goalMouthCoordinates":{"x":0,"y":40.7,"z":23.6},"goalMouthLocation":"right","draw":{"start":{"x":39.1,"y":13.5},"end":{"x":59.3,"y":0},"goal":{"x":59.3,"y":76.4}},"xg":0.061230435967445,"xgot":0,"time":65,"player":{"id":814873,"name":"Vitaly Janelt","shortName":"V. Janelt","position":"M"}},{"id":9876792,"isHome":true,"shotType":"block","situation":"assisted","bodyPart":"right-foot","playerCoordinates":{"x":20.1,"y":45,"z":0},"goalMouthCoordinates":{"x":0,"y":49.9,"z":19},"goalMouthLocation":"low-centre","blockCoordinates":{"x":16.9,"y":45.8,"z":0},"draw":{"start":{"x":45,"y":20.1},"block":{"x":45.8,"y":16.9},"end":{"x":50.1,"y":0},"goal":{"x":50.1,"y":81}},"xg":0.059404570609331,"xgot":0,"time":64,"player":{"id":1020680,"name":"Jaidon Anthony","shortName":"J. Anthony","position":"M"}},{"id":9876773,"isHome":false,"shotType":"save","situation":"assisted","bodyPart":"left-foot","playerCoordinates":{"x":4.2,"y":53.2,"z":0},"goalMouthCoordinates":{"x":0,"y":49.1,"z":13.9},"goalMouthLocation":"low-centre","blockCoordinates":{"x":1.4,"y":53.2,"z":0},"draw":{"start":{"x":53.2,"y":4.2},"block":{"x":53.2,"y":1.4},"end":{"x":50.9,"y":0},"goal":{"x":50.9,"y":86.1}},"xg":0.6374933719635,"xgot":0.72121280431747,"time":62,"player":{"id":592010,"name":"Mikel Merino","shortName":"M. Merino","position":"M"}},{"id":9876584,"isHome":true,"shotType":"block","situation":"fast-break","bodyPart":"left-foot","playerCoordinates":{"x":14.7,"y":69.5,"z":0},"goalMouthCoordinates":{"x":0,"y":48.9,"z":19},"goalMouthLocation":"low-centre","blockCoordinates":{"x":12,"y":66.1,"z":0},"draw":{"start":{"x":69.5,"y":14.7},"block":{"x":66.1,"y":12},"end":{"x":51.1,"y":0},"goal":{"x":51.1,"y":81}},"xg":0.045279912650585,"xgot":0,"time":54,"player":{"id":1106451,"name":"Dango Ouattara","shortName":"D. Ouattara","position":"M"}},{"id":9876567,"isHome":true,"shotType":"save","situation":"assisted","bodyPart":"right-foot","playerCoordinates":{"x":5.8,"y":68.3,"z":0},"goalMouthCoordinates":{"x":0,"y":52.2,"z":1.3},"goalMouthLocation":"low-left","blockCoordinates":{"x":4.2,"y":63.8,"z":0},"draw":{"start":{"x":68.3,"y":5.8},"block":{"x":63.8,"y":4.2},"end":{"x":47.8,"y":0},"goal":{"x":47.8,"y":98.7}},"xg":0.14559872448444,"xgot":0.25773483514786,"time":51,"player":{"id":1006387,"name":"Kevin Schade","shortName":"K. Schade","position":"M"}},{"id":9876565,"isHome":false,"shotType":"save","situation":"fast-break","bodyPart":"right-foot","playerCoordinates":{"x":11.6,"y":63.4,"z":0},"goalMouthCoordinates":{"x":0,"y":48.7,"z":8.2},"goalMouthLocation":"low-centre","blockCoordinates":{"x":1.9,"y":52.7,"z":0},"draw":{"start":{"x":63.4,"y":11.6},"block":{"x":52.7,"y":1.9},"end":{"x":51.3,"y":0},"goal":{"x":51.3,"y":91.8}},"xg":0.076603576540947,"xgot":0.082396298646927,"time":51,"player":{"id":966547,"name":"Noni Madueke","shortName":"N. Madueke","position":"F"}},{"id":9876571,"isHome":true,"shotType":"save","situation":"assisted","bodyPart":"right-foot","playerCoordinates":{"x":11.3,"y":30.5,"z":0},"goalMouthCoordinates":{"x":0,"y":53.9,"z":17.7},"goalMouthLocation":"low-left","blockCoordinates":{"x":1.8,"y":46.7,"z":0},"draw":{"start":{"x":30.5,"y":11.3},"block":{"x":46.7,"y":1.8},"end":{"x":46.1,"y":0},"goal":{"x":46.1,"y":82.3}},"xg":0.043879192322493,"xgot":0.2804092168808,"time":50,"player":{"id":972421,"name":"Keane Lewis-Potter","shortName":"K. Lewis-Potter","position":"D"}},{"id":9876557,"isHome":false,"shotType":"miss","situation":"assisted","bodyPart":"left-foot","playerCoordinates":{"x":18.7,"y":47.9,"z":0},"goalMouthCoordinates":{"x":0,"y":52.1,"z":79.2},"goalMouthLocation":"high","draw":{"start":{"x":47.9,"y":18.7},"end":{"x":47.9,"y":0},"goal":{"x":47.9,"y":20.8}},"xg":0.059681743383408,"xgot":0,"time":49,"player":{"id":547410,"name":"Martin \u00d8degaard","shortName":"M. \u00d8degaard","position":"M"}},{"id":9876545,"isHome":true,"shotType":"miss","situation":"assisted","bodyPart":"left-foot","playerCoordinates":{"x":23.1,"y":44.2,"z":0},"goalMouthCoordinates":{"x":0,"y":56.1,"z":91.7},"goalMouthLocation":"high-left","draw":{"start":{"x":44.2,"y":23.1},"end":{"x":43.9,"y":0},"goal":{"x":43.9,"y":8.3}},"xg":0.028287729248405,"xgot":0,"time":48,"player":{"id":1064697,"name":"Mamadou Sangare","shortName":"M. Sangare","position":"M"}},{"id":9875967,"isHome":true,"shotType":"miss","situation":"assisted","bodyPart":"right-foot","playerCoordinates":{"x":14.2,"y":56,"z":0},"goalMouthCoordinates":{"x":0,"y":59.5,"z":13.9},"goalMouthLocation":"left","blockCoordinates":{"x":9.3,"y":50.2,"z":0},"draw":{"start":{"x":56,"y":14.2},"block":{"x":50.2,"y":9.3},"end":{"x":40.5,"y":0},"goal":{"x":40.5,"y":86.1}},"xg":0.14068183302879,"xgot":0,"time":45,"player":{"id":907072,"name":"Mikkel Damsgaard","shortName":"M. Damsgaard","position":"M"}},{"id":9875891,"isHome":true,"shotType":"blocked-off-line","situation":"assisted","bodyPart":"left-foot","playerCoordinates":{"x":10.5,"y":46.2,"z":0},"goalMouthCoordinates":{"x":0,"y":49.2,"z":19},"goalMouthLocation":"low-centre","blockCoordinates":{"x":1.4,"y":50.2,"z":0},"draw":{"start":{"x":46.2,"y":10.5},"block":{"x":50.2,"y":1.4},"end":{"x":50.8,"y":0},"goal":{"x":50.8,"y":81}},"xg":0.16105116903782,"xgot":0,"time":42,"player":{"id":1006387,"name":"Kevin Schade","shortName":"K. Schade","position":"M"}},{"id":9875889,"isHome":true,"shotType":"miss","situation":"assisted","bodyPart":"right-foot","playerCoordinates":{"x":8.3,"y":36,"z":0},"goalMouthCoordinates":{"x":0,"y":37.3,"z":8.3},"goalMouthLocation":"right","blockCoordinates":{"x":4.2,"y":45.3,"z":0},"draw":{"start":{"x":36,"y":8.3},"block":{"x":45.3,"y":4.2},"end":{"x":62.7,"y":0},"goal":{"x":62.7,"y":91.7}},"xg":0.12811596691608,"xgot":0,"time":42,"player":{"id":972421,"name":"Keane Lewis-Potter","shortName":"K. Lewis-Potter","position":"D"}},{"id":9875877,"isHome":false,"shotType":"miss","situation":"fast-break","bodyPart":"left-foot","playerCoordinates":{"x":13.6,"y":42.1,"z":0},"goalMouthCoordinates":{"x":0,"y":60,"z":68.1},"goalMouthLocation":"high-left","draw":{"start":{"x":42.1,"y":13.6},"end":{"x":40,"y":0},"goal":{"x":40,"y":31.9}},"xg":0.27036410570145,"xgot":0,"time":40,"player":{"id":864921,"name":"Eberechi Eze","shortName":"E. Eze","position":"M"}},{"id":9875890,"isHome":false,"shotType":"miss","situation":"assisted","bodyPart":"left-foot","playerCoordinates":{"x":2.7,"y":41.5,"z":0},"goalMouthCoordinates":{"x":0,"y":59.3,"z":2.8},"goalMouthLocation":"left","draw":{"start":{"x":41.5,"y":2.7},"end":{"x":40.7,"y":0},"goal":{"x":40.7,"y":97.2}},"xg":0.12171373516321,"xgot":0,"time":37,"player":{"id":864921,"name":"Eberechi Eze","shortName":"E. Eze","position":"M"}},{"id":9875752,"isHome":false,"shotType":"goal","goalType":"regular","situation":"regular","bodyPart":"left-foot","playerCoordinates":{"x":14.4,"y":45.2,"z":0},"goalMouthCoordinates":{"x":0,"y":51.9,"z":32.3},"goalMouthLocation":"high-left","draw":{"start":{"x":45.2,"y":14.4},"end":{"x":48.1,"y":0},"goal":{"x":48.1,"y":67.7}},"xg":0.1025622934103,"xgot":0.54057621955872,"time":29,"player":{"id":864921,"name":"Eberechi Eze","shortName":"E. Eze","position":"M"}},{"id":9875751,"isHome":false,"shotType":"blocked-off-line","situation":"assisted","bodyPart":"right-foot","playerCoordinates":{"x":11.9,"y":43.6,"z":0},"goalMouthCoordinates":{"x":0,"y":52,"z":19},"goalMouthLocation":"low-left","blockCoordinates":{"x":2.9,"y":46.9,"z":0},"draw":{"start":{"x":43.6,"y":11.9},"block":{"x":46.9,"y":2.9},"end":{"x":48,"y":0},"goal":{"x":48,"y":81}},"xg":0.13227865099907,"xgot":0,"time":29,"player":{"id":864921,"name":"Eberechi Eze","shortName":"E. Eze","position":"M"}},{"id":9875761,"isHome":false,"shotType":"block","situation":"corner","bodyPart":"head","playerCoordinates":{"x":2.6,"y":54.4,"z":0},"goalMouthCoordinates":{"x":0,"y":47.9,"z":19},"goalMouthLocation":"low-right","blockCoordinates":{"x":1.4,"y":53.3,"z":0},"draw":{"start":{"x":54.4,"y":2.6},"block":{"x":53.3,"y":1.4},"end":{"x":52.1,"y":0},"goal":{"x":52.1,"y":81}},"xg":0.22162459790707,"xgot":0,"time":27,"player":{"id":869792,"name":"Gabriel Magalh\u00e3es","shortName":"G. Magalh\u00e3es","position":"D"}},{"id":9875730,"isHome":false,"shotType":"block","situation":"regular","bodyPart":"left-foot","playerCoordinates":{"x":18.4,"y":39.5,"z":0},"goalMouthCoordinates":{"x":0,"y":50.7,"z":19},"goalMouthLocation":"low-centre","blockCoordinates":{"x":15.4,"y":41.1,"z":0},"draw":{"start":{"x":39.5,"y":18.4},"block":{"x":41.1,"y":15.4},"end":{"x":49.3,"y":0},"goal":{"x":49.3,"y":81}},"xg":0.055735617876053,"xgot":0,"time":26,"player":{"id":547410,"name":"Martin \u00d8degaard","shortName":"M. \u00d8degaard","position":"M"}},{"id":9875672,"isHome":false,"shotType":"miss","situation":"assisted","bodyPart":"right-foot","playerCoordinates":{"x":7.9,"y":49.5,"z":0},"goalMouthCoordinates":{"x":0,"y":49.2,"z":72.2},"goalMouthLocation":"high","draw":{"start":{"x":49.5,"y":7.9},"end":{"x":50.8,"y":0},"goal":{"x":50.8,"y":27.8}},"xg":0.25259286165237,"xgot":0,"time":22,"player":{"id":864921,"name":"Eberechi Eze","shortName":"E. Eze","position":"M"}},{"id":9875674,"isHome":false,"shotType":"block","situation":"assisted","bodyPart":"right-foot","playerCoordinates":{"x":15.1,"y":57.9,"z":0},"goalMouthCoordinates":{"x":0,"y":48.6,"z":19},"goalMouthLocation":"low-centre","blockCoordinates":{"x":13.9,"y":57.4,"z":0},"draw":{"start":{"x":57.9,"y":15.1},"block":{"x":57.4,"y":13.9},"end":{"x":51.4,"y":0},"goal":{"x":51.4,"y":81}},"xg":0.050617448985577,"xgot":0,"time":22,"player":{"id":866469,"name":"Bruno Guimar\u00e3es","shortName":"B. Guimar\u00e3es","position":"M"}},{"id":9875661,"isHome":false,"shotType":"save","situation":"assisted","bodyPart":"left-foot","playerCoordinates":{"x":24.7,"y":42.3,"z":0},"goalMouthCoordinates":{"x":0,"y":52.8,"z":23.4},"goalMouthLocation":"high-left","blockCoordinates":{"x":1.6,"y":50.7,"z":0},"draw":{"start":{"x":42.3,"y":24.7},"block":{"x":50.7,"y":1.6},"end":{"x":47.2,"y":0},"goal":{"x":47.2,"y":76.6}},"xg":0.04456615447998,"xgot":0.28552213311195,"time":19,"player":{"id":592010,"name":"Mikel Merino","shortName":"M. Merino","position":"M"}},{"id":9875469,"isHome":true,"shotType":"miss","situation":"throw-in-set-piece","bodyPart":"right-foot","playerCoordinates":{"x":27.9,"y":35.8,"z":0},"goalMouthCoordinates":{"x":0,"y":36,"z":79.2},"goalMouthLocation":"high-right","draw":{"start":{"x":35.8,"y":27.9},"end":{"x":64,"y":0},"goal":{"x":64,"y":20.8}},"xg":0.019833674654365,"xgot":0,"time":12,"player":{"id":972421,"name":"Keane Lewis-Potter","shortName":"K. Lewis-Potter","position":"D"}},{"id":9875450,"isHome":true,"shotType":"miss","situation":"assisted","bodyPart":"right-foot","playerCoordinates":{"x":6.7,"y":53.6,"z":0},"goalMouthCoordinates":{"x":0,"y":59.2,"z":11.1},"goalMouthLocation":"close-left","draw":{"start":{"x":53.6,"y":6.7},"end":{"x":40.8,"y":0},"goal":{"x":40.8,"y":88.9}},"xg":0.48170092701912,"xgot":0,"time":9,"player":{"id":1106451,"name":"Dango Ouattara","shortName":"D. Ouattara","position":"M"}},{"id":9875430,"isHome":false,"shotType":"post","situation":"assisted","bodyPart":"left-foot","playerCoordinates":{"x":17.9,"y":34.4,"z":0},"goalMouthCoordinates":{"x":0,"y":44.7,"z":21.5},"goalMouthLocation":"right","draw":{"start":{"x":34.4,"y":17.9},"end":{"x":55.3,"y":0},"goal":{"x":55.3,"y":78.5}},"xg":0.044366419315338,"xgot":0,"time":6,"player":{"id":547410,"name":"Martin \u00d8degaard","shortName":"M. \u00d8degaard","position":"M"}}]};
 
-    const container = document.querySelector('.field-container');
-    const shotsContainer = document.getElementById('shots');
-    const tooltip = document.getElementById('tooltip');
-    let currentTeam = 'home';
-    const defaultShotData = shotData;
-    let currentData = defaultShotData;
-    const statusEl = document.getElementById('status');
-    const loadBtn = document.getElementById('loadShotsBtn');
-    const apiKeyInput = document.getElementById('apiKey');
-    const matchIdInput = document.getElementById('matchId');
-    const playerIdInput = document.getElementById('playerId');
+  const SHOT_COLOR = {
+    goal: '#22c55e',
+    save: '#f59e0b',
+    post: '#ef4444',
+    block: '#94a3b8',
+    'blocked-off-line': '#94a3b8',
+    miss: '#ffffff'
+  };
 
-    function shotsFromBody(body) {
-        if (Array.isArray(body)) return body;
-        if (body && Array.isArray(body.shotmap)) return body.shotmap;
-        return [];
+  let currentData = SAMPLE_DATA;
+  let currentTeam = 'all';
+  let currentOutcome = 'all';
+  let selectedId = null;
+
+  const hostInput = document.getElementById('hostInput');
+  const apiKeyInput = document.getElementById('apiKeyInput');
+  const matchIdInput = document.getElementById('matchIdInput');
+  const playerIdInput = document.getElementById('playerIdInput');
+  const loadBtn = document.getElementById('loadBtn');
+  const statusLine = document.getElementById('statusLine');
+  const outcomeSelect = document.getElementById('outcomeSelect');
+  const pitchLinesLayer = document.getElementById('pitchLinesLayer');
+  const pitchMarkersLayer = document.getElementById('pitchMarkersLayer');
+  const goalMarkersLayer = document.getElementById('goalMarkersLayer');
+  const shotDetail = document.getElementById('shotDetail');
+  const shotTableBody = document.getElementById('shotTableBody');
+  const teamButtons = Array.from(document.querySelectorAll('button[data-team]'));
+
+  function shotsFromBody(body) {
+    if (Array.isArray(body)) return body;
+    if (body && Array.isArray(body.shotmap)) return body.shotmap;
+    return [];
+  }
+
+  function shotGeometry(shot) {
+    let start = shot.draw?.start;
+    let end = shot.draw?.block || shot.draw?.end || null;
+    let goal = shot.draw?.goal || null;
+
+    if (!start && shot.playerCoordinates) {
+      start = { x: shot.playerCoordinates.y, y: shot.playerCoordinates.x };
     }
-
-    if (loadBtn) {
-        loadBtn.addEventListener('click', async () => {
-            const apiKey = apiKeyInput.value.trim();
-            const matchId = matchIdInput.value.trim();
-            const playerId = playerIdInput ? playerIdInput.value.trim() : '';
-            if (!matchId) {
-                statusEl.textContent = 'Please enter a Match ID';
-                statusEl.style.color = '#b91c1c';
-                return;
-            }
-            const path = playerId
-                ? `/api/match/${encodeURIComponent(matchId)}/player/${encodeURIComponent(playerId)}/shotmap`
-                : `/api/match/${encodeURIComponent(matchId)}/shotmap`;
-            statusEl.textContent = 'Loading shots...';
-            statusEl.style.color = '#555';
-            try {
-                const res = await fetch(`https://footapi7.p.rapidapi.com${path}`, {
-                    headers: {
-                        'x-rapidapi-host': 'footapi7.p.rapidapi.com',
-                        'x-rapidapi-key': apiKey || 'demo'
-                    }
-                });
-                if (res.status === 204) {
-                    currentData = { shotmap: [] };
-                    toggleTeam(currentTeam);
-                    statusEl.textContent = 'No shot data for this match/player (204)';
-                    statusEl.style.color = '#555';
-                    return;
-                }
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const data = await res.json();
-                const list = shotsFromBody(data);
-                if (!data || !Array.isArray(data.shotmap)) throw new Error('Unexpected response');
-                currentData = { shotmap: list };
-                const hasHome = list.some(s => s.isHome === true);
-                const hasAway = list.some(s => s.isHome === false);
-                if (currentTeam === 'home' && !hasHome && hasAway) {
-                    currentTeam = 'away';
-                } else if (currentTeam === 'away' && !hasAway && hasHome) {
-                    currentTeam = 'home';
-                }
-                toggleTeam(currentTeam);
-                statusEl.textContent = `Loaded ${list.length} shots from API`;
-                statusEl.style.color = '#166534';
-            } catch (err) {
-                console.warn('Falling back to demo data:', err);
-                statusEl.textContent = 'Could not load from API, showing demo data';
-                statusEl.style.color = '#b45309';
-                currentData = defaultShotData;
-                toggleTeam(currentTeam);
-            }
-        });
+    if (!end) {
+      if (shot.blockCoordinates) {
+        end = { x: shot.blockCoordinates.y, y: shot.blockCoordinates.x };
+      } else if (shot.goalMouthCoordinates && typeof shot.goalMouthCoordinates.y === 'number') {
+        end = { x: 100 - shot.goalMouthCoordinates.y, y: 0 };
+      }
     }
-
-    // Attacking third: x is 0-100 across the pitch, y is 0 at the goal line up to about 35.
-    const PITCH_X = 100;
-    const PITCH_Y = 35;
-    const SHOT_COLOR = {
-        goal: '#22c55e',
-        save: '#f59e0b',
-        post: '#ef4444',
-        block: '#94a3b8',
-        miss: '#ffffff'
-    };
-
-    function shotEnds(shot) {
-        if (shot.draw && shot.draw.start) {
-            return { start: shot.draw.start, end: shot.draw.block || shot.draw.end || null };
-        }
-        const pc = shot.playerCoordinates;
-        if (!pc) return null;
-        const start = { x: pc.y, y: pc.x };
-        let end = null;
-        if (shot.blockCoordinates) {
-            end = { x: shot.blockCoordinates.y, y: shot.blockCoordinates.x };
-        } else if (shot.goalMouthCoordinates && typeof shot.goalMouthCoordinates.y === 'number') {
-            end = { x: 100 - shot.goalMouthCoordinates.y, y: 0 };
-        }
-        return { start, end };
+    if (!goal && shot.goalMouthCoordinates) {
+      goal = {
+        x: 100 - shot.goalMouthCoordinates.y,
+        y: 100 - shot.goalMouthCoordinates.z
+      };
     }
+    return start ? { start, end, goal } : null;
+  }
 
-    function toPixels(pt) {
-        const width = shotsContainer.clientWidth || container.clientWidth;
-        const height = shotsContainer.clientHeight || container.clientHeight;
-        return {
-            x: (pt.x / PITCH_X) * width,
-            y: (pt.y / PITCH_Y) * height
-        };
-    }
+  function pitchPoint(pt) {
+    return { x: pt.x * 0.68, y: pt.y * 1.05 };
+  }
 
-    function createShot(shot) {
-        if (currentTeam !== 'all' && shot.isHome !== (currentTeam === 'home')) return;
-        const geom = shotEnds(shot);
-        if (!geom) return;
+  function goalMouthPoint(pt) {
+    return { x: pt.x, y: 14 - (100 - pt.y) * 0.105 };
+  }
 
-        const start = toPixels(geom.start);
-        const marker = document.createElement('div');
-        marker.className = 'shot';
+  function matchesOutcome(shot) {
+    if (currentOutcome === 'all') return true;
+    if (currentOutcome === 'goal') return shot.shotType === 'goal';
+    if (currentOutcome === 'ontarget') return shot.shotType === 'goal' || shot.shotType === 'save';
+    return shot.shotType !== 'goal' && shot.shotType !== 'save';
+  }
 
-        const hasXg = typeof shot.xg === 'number' && !Number.isNaN(shot.xg);
-        const size = hasXg ? Math.max(shot.xg * 14 + 6, 8) : 11;
-        marker.style.width = size + 'px';
-        marker.style.height = size + 'px';
-
-        const fillColor = SHOT_COLOR[shot.shotType] || '#ffffff';
-        const strokeColor = shot.isHome ? '#000000' : '#3b82f6';
-
-        marker.style.backgroundColor = fillColor;
-        marker.style.border = `1.5px solid ${strokeColor}`;
-        marker.style.left = start.x + 'px';
-        marker.style.top = start.y + 'px';
-
-        if (geom.end) {
-            const end = toPixels(geom.end);
-            const line = document.createElement('div');
-            line.className = 'shot-line';
-            const angle = Math.atan2(end.y - start.y, end.x - start.x) * (180 / Math.PI);
-            const length = Math.hypot(end.x - start.x, end.y - start.y);
-
-            line.style.width = length + 'px';
-            line.style.height = '2px';
-            line.style.backgroundColor = strokeColor;
-            line.style.opacity = '0.75';
-            line.style.left = start.x + 'px';
-            line.style.top = (start.y - 1) + 'px';
-            line.style.transformOrigin = '0 50%';
-            line.style.transform = `rotate(${angle}deg)`;
-
-            shotsContainer.appendChild(line);
-        }
-
-        function showTooltip(e) {
-            const name = shot.player && shot.player.name ? shot.player.name : 'Unknown';
-            const minute = shot.time != null
-                ? `${shot.time}${shot.addedTime ? '+' + shot.addedTime : ''}'`
-                : '';
-            const goalTag = shot.goalType && shot.goalType !== 'regular' ? ` (${shot.goalType})` : '';
-            const xgLine = hasXg ? `xG: ${shot.xg.toFixed(2)}` : 'xG: n/a';
-            const details = [shot.situation, shot.bodyPart].filter(Boolean).join(' · ');
-
-            tooltip.innerHTML = [
-                `<strong>${name}</strong>${minute ? ' (' + minute + ')' : ''}`,
-                `Outcome: ${shot.shotType}${goalTag}`,
-                details ? `Play: ${details}` : '',
-                xgLine
-            ].filter(Boolean).join('<br>');
-            tooltip.style.display = 'block';
-
-            const rect = container.getBoundingClientRect();
-            const relX = e ? (e.clientX - rect.left) : start.x;
-            const relY = e ? (e.clientY - rect.top) : start.y;
-            const maxLeft = Math.max(0, rect.width - tooltip.offsetWidth - 8);
-            const maxTop = Math.max(0, rect.height - tooltip.offsetHeight - 8);
-            tooltip.style.left = Math.min(Math.max(8, relX + 12), maxLeft) + 'px';
-            tooltip.style.top = Math.min(Math.max(8, relY + 12), maxTop) + 'px';
-        }
-
-        marker.addEventListener('mouseenter', showTooltip);
-        marker.addEventListener('mousemove', showTooltip);
-        marker.addEventListener('mouseleave', () => {
-            tooltip.style.display = 'none';
-        });
-
-        shotsContainer.appendChild(marker);
-    }
-
-    function updateButtonCounts() {
-        const list = shotsFromBody(currentData);
-        const homeCount = list.filter(s => s.isHome === true).length;
-        const awayCount = list.filter(s => s.isHome === false).length;
-        const homeBtn = document.querySelector('button[data-team="home"]');
-        const awayBtn = document.querySelector('button[data-team="away"]');
-        const allBtn = document.querySelector('button[data-team="all"]');
-        if (homeBtn) homeBtn.textContent = `Home Team (${homeCount})`;
-        if (awayBtn) awayBtn.textContent = `Away Team (${awayCount})`;
-        if (allBtn) allBtn.textContent = `All Shots (${list.length})`;
-    }
-
-    function toggleTeam(team) {
-        currentTeam = team;
-        shotsContainer.innerHTML = '';
-        tooltip.style.display = 'none';
-        document.querySelectorAll('.toggle button').forEach(btn => {
-            btn.classList.toggle('active', btn.getAttribute('data-team') === team);
-        });
-        updateButtonCounts();
-        shotsFromBody(currentData).forEach(createShot);
-    }
-
-    // Initial render
-    toggleTeam(currentTeam);
-
-    // Handle window resize
-    window.addEventListener('resize', () => {
-        shotsContainer.innerHTML = '';
-        shotsFromBody(currentData).forEach(createShot);
+  function filteredShots() {
+    return shotsFromBody(currentData).filter((s) => {
+      if (currentTeam !== 'all' && s.isHome !== (currentTeam === 'home')) return false;
+      return matchesOutcome(s);
     });
+  }
+
+  function describeShot(shot) {
+    const name = shot.player?.name || 'Unknown';
+    const min = shot.time != null ? `${shot.time}${shot.addedTime ? '+' + shot.addedTime : ''}'` : '';
+    const side = shot.isHome ? 'Home' : 'Away';
+    const xg = typeof shot.xg === 'number' ? shot.xg.toFixed(2) : 'n/a';
+    const xgot = typeof shot.xgot === 'number' ? shot.xgot.toFixed(2) : 'n/a';
+    const play = [shot.situation, shot.bodyPart, shot.goalMouthLocation].filter(Boolean).join(' · ');
+    return `${name} (${side}${min ? ', ' + min : ''}) — ${shot.shotType}${shot.goalType && shot.goalType !== 'regular' ? ' (' + shot.goalType + ')' : ''} | xG ${xg}, xGOT ${xgot}${play ? ' | ' + play : ''}`;
+  }
+
+  function highlightShot(shot) {
+    selectedId = shot.id ?? null;
+    shotDetail.textContent = describeShot(shot);
+    document.querySelectorAll('[data-shot-id]').forEach((el) => {
+      const isMatch = String(el.getAttribute('data-shot-id')) === String(selectedId);
+      el.setAttribute('opacity', isMatch ? '1' : '0.45');
+    });
+  }
+
+  function clearHighlight() {
+    selectedId = null;
+    document.querySelectorAll('[data-shot-id]').forEach((el) => el.setAttribute('opacity', '0.92'));
+  }
+
+  function svgEl(tag, attrs) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      el.setAttribute(k, String(v));
+    }
+    return el;
+  }
+
+  function render() {
+    const allShots = shotsFromBody(currentData);
+    const homeCount = allShots.filter((s) => s.isHome === true).length;
+    const awayCount = allShots.filter((s) => s.isHome === false).length;
+    teamButtons.forEach((btn) => {
+      const t = btn.getAttribute('data-team');
+      btn.setAttribute('aria-pressed', String(t === currentTeam));
+      if (t === 'all') btn.textContent = `All (${allShots.length})`;
+      if (t === 'home') btn.textContent = `Home (${homeCount})`;
+      if (t === 'away') btn.textContent = `Away (${awayCount})`;
+    });
+
+    const list = filteredShots();
+    const goals = list.filter((s) => s.shotType === 'goal').length;
+    const totalXg = list.reduce((acc, s) => acc + (typeof s.xg === 'number' ? s.xg : 0), 0);
+    const totalXgot = list.reduce((acc, s) => acc + (typeof s.xgot === 'number' ? s.xgot : 0), 0);
+    document.getElementById('statShots').textContent = String(list.length);
+    document.getElementById('statGoals').textContent = String(goals);
+    document.getElementById('statXg').textContent = totalXg.toFixed(2);
+    document.getElementById('statXgot').textContent = totalXgot.toFixed(2);
+
+    pitchLinesLayer.replaceChildren();
+    pitchMarkersLayer.replaceChildren();
+    goalMarkersLayer.replaceChildren();
+    shotTableBody.replaceChildren();
+
+    list.forEach((shot, idx) => {
+      const geom = shotGeometry(shot);
+      const fill = SHOT_COLOR[shot.shotType] || '#ffffff';
+      const stroke = shot.isHome ? '#0f172a' : '#38bdf8';
+      const sid = shot.id ?? idx;
+
+      if (geom) {
+        const sp = pitchPoint(geom.start);
+        if (geom.end) {
+          const ep = pitchPoint(geom.end);
+          const line = svgEl('line', {
+            x1: sp.x.toFixed(2),
+            y1: sp.y.toFixed(2),
+            x2: ep.x.toFixed(2),
+            y2: ep.y.toFixed(2),
+            stroke: shot.shotType === 'goal' ? '#22c55e' : stroke,
+            'stroke-width': shot.shotType === 'goal' ? '0.32' : '0.2',
+            'stroke-dasharray': shot.isHome ? '' : '0.6 0.4',
+            opacity: '0.78',
+            'data-shot-id': sid
+          });
+          if (shot.isHome) line.removeAttribute('stroke-dasharray');
+          pitchLinesLayer.appendChild(line);
+        }
+
+        const radius = typeof shot.xg === 'number' ? Math.max(0.65, Math.min(2.1, 0.65 + shot.xg * 1.45)) : 0.85;
+        const circle = svgEl('circle', {
+          cx: sp.x.toFixed(2),
+          cy: sp.y.toFixed(2),
+          r: radius.toFixed(2),
+          fill,
+          stroke,
+          'stroke-width': shot.shotType === 'goal' ? '0.42' : '0.28',
+          'stroke-dasharray': shot.isHome ? '' : '0.45 0.25',
+          opacity: '0.92',
+          class: 'shot-node',
+          tabindex: '0',
+          role: 'button',
+          'aria-label': describeShot(shot),
+          'data-shot-id': sid
+        });
+        if (shot.isHome) circle.removeAttribute('stroke-dasharray');
+        circle.addEventListener('mouseenter', () => highlightShot(shot));
+        circle.addEventListener('focus', () => highlightShot(shot));
+        circle.addEventListener('click', () => highlightShot(shot));
+        circle.addEventListener('mouseleave', clearHighlight);
+        pitchMarkersLayer.appendChild(circle);
+
+        if (geom.goal) {
+          const gp = goalMouthPoint(geom.goal);
+          if (gp.x >= 33 && gp.x <= 67 && gp.y >= 0.4 && gp.y <= 15.6) {
+            const gCircle = svgEl('circle', {
+              cx: gp.x.toFixed(2),
+              cy: gp.y.toFixed(2),
+              r: shot.shotType === 'goal' ? '0.52' : '0.4',
+              fill,
+              stroke,
+              'stroke-width': '0.18',
+              opacity: '0.92',
+              'data-shot-id': sid
+            });
+            gCircle.addEventListener('mouseenter', () => highlightShot(shot));
+            gCircle.addEventListener('mouseleave', clearHighlight);
+            goalMarkersLayer.appendChild(gCircle);
+          }
+        }
+      }
+
+      const tr = document.createElement('tr');
+      const cells = [
+        shot.time != null ? `${shot.time}${shot.addedTime ? '+' + shot.addedTime : ''}'` : '—',
+        shot.isHome ? 'Home' : 'Away',
+        shot.player?.name || 'Unknown',
+        shot.shotType || '—',
+        shot.situation || '—',
+        shot.bodyPart || '—',
+        typeof shot.xg === 'number' ? shot.xg.toFixed(2) : '—',
+        typeof shot.xgot === 'number' ? shot.xgot.toFixed(2) : '—'
+      ];
+      cells.forEach((val) => {
+        const td = document.createElement('td');
+        td.textContent = val;
+        tr.appendChild(td);
+      });
+      shotTableBody.appendChild(tr);
+    });
+  }
+
+  function buildTarget(rawHost, path) {
+    if (rawHost.startsWith('http://') || rawHost.startsWith('https://')) {
+      return { url: rawHost.replace(/\/$/, '') + path, headers: {} };
+    }
+    const key = apiKeyInput.value.trim();
+    return {
+      url: `https://${rawHost}${path}`,
+      headers: {
+        'X-RapidAPI-Host': rawHost,
+        'X-RapidAPI-Key': key || 'YOUR_API_KEY'
+      }
+    };
+  }
+
+  async function loadShots() {
+    const matchId = matchIdInput.value.trim();
+    const playerId = playerIdInput.value.trim();
+    const rawHost = hostInput.value.trim() || 'footapi7.p.rapidapi.com';
+    if (!matchId) {
+      statusLine.textContent = 'Enter a Match ID first.';
+      return;
+    }
+    const path = playerId
+      ? `/api/match/${encodeURIComponent(matchId)}/player/${encodeURIComponent(playerId)}/shotmap`
+      : `/api/match/${encodeURIComponent(matchId)}/shotmap`;
+
+    statusLine.textContent = `Loading ${path}...`;
+    try {
+      const { url, headers } = buildTarget(rawHost, path);
+      const res = await fetch(url, { headers });
+      if (res.status === 204) {
+        currentData = { shotmap: [] };
+        render();
+        statusLine.textContent = 'No shotmap data for these parameters (HTTP 204).';
+        return;
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const body = await res.json();
+      const shots = shotsFromBody(body);
+      currentData = { shotmap: shots };
+      render();
+      statusLine.textContent = `Loaded ${shots.length} shots for match ${matchId}.`;
+    } catch (err) {
+      console.warn('API fetch failed, keeping sample:', err);
+      currentData = SAMPLE_DATA;
+      render();
+      statusLine.textContent = `Could not load live data (${err.message}); showing bundled sample.`;
+    }
+  }
+
+  teamButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      currentTeam = btn.getAttribute('data-team');
+      render();
+    });
+  });
+  outcomeSelect.addEventListener('change', () => {
+    currentOutcome = outcomeSelect.value;
+    render();
+  });
+  loadBtn.addEventListener('click', loadShots);
+
+  render();
 </script>
 </body>
 </html>

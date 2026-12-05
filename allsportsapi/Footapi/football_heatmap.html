@@ -1,371 +1,733 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <script src="https://d3js.org/d3.v6.min.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Football Heatmap</title>
   <style>
-    body {
-      font-family: sans-serif;
-      margin: 16px;
+    :root {
+      color-scheme: light dark;
+      --md-sys-color-background: #f8f9ff;
+      --md-sys-color-on-background: #191c20;
+      --md-sys-color-surface: #f8f9ff;
+      --md-sys-color-surface-container-lowest: #ffffff;
+      --md-sys-color-surface-container-low: #f2f3fa;
+      --md-sys-color-surface-container: #ecedf4;
+      --md-sys-color-surface-container-high: #e6e8ee;
+      --md-sys-color-surface-container-highest: #e1e2e8;
+      --md-sys-color-on-surface: #191c20;
+      --md-sys-color-on-surface-variant: #43474e;
+      --md-sys-color-outline: #73777f;
+      --md-sys-color-outline-variant: #c3c6cf;
+      --md-sys-color-primary: #0b57d0;
+      --md-sys-color-on-primary: #ffffff;
+      --md-sys-color-primary-container: #d3e3fd;
+      --md-sys-color-on-primary-container: #041e49;
+      --md-sys-color-secondary-container: #dce2f9;
+      --md-sys-color-on-secondary-container: #141b2c;
+      --target-size: 40px;
+      accent-color: var(--md-sys-color-primary);
     }
-    .controls {
-      margin: 8px 0;
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --md-sys-color-background: #111318;
+        --md-sys-color-on-background: #e2e2e9;
+        --md-sys-color-surface: #111318;
+        --md-sys-color-surface-container-lowest: #0c0e13;
+        --md-sys-color-surface-container-low: #191c20;
+        --md-sys-color-surface-container: #1d2024;
+        --md-sys-color-surface-container-high: #282a2f;
+        --md-sys-color-surface-container-highest: #33353a;
+        --md-sys-color-on-surface: #e2e2e9;
+        --md-sys-color-on-surface-variant: #c3c6cf;
+        --md-sys-color-outline: #8d9199;
+        --md-sys-color-outline-variant: #43474e;
+        --md-sys-color-primary: #a8c7fa;
+        --md-sys-color-on-primary: #062e6f;
+        --md-sys-color-primary-container: #0842a0;
+        --md-sys-color-on-primary-container: #d3e3fd;
+        --md-sys-color-secondary-container: #3e4759;
+        --md-sys-color-on-secondary-container: #dae2f9;
+      }
+    }
+    @media (pointer: coarse) {
+      :root { --target-size: 44px; }
+    }
+    :where(*, *::before, *::after) { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--md-sys-color-background);
+      color: var(--md-sys-color-on-background);
+      line-height: 1.5;
+      overflow-wrap: break-word;
+    }
+    header, main, footer {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 16px 20px;
+    }
+    header {
+      padding-top: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.5rem;
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--md-sys-color-on-surface);
+      text-wrap: balance;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 0.875rem;
+    }
+    .panel {
+      background: var(--md-sys-color-surface-container-low);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .field {
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .checkbox-label {
+      display: inline-flex;
       align-items: center;
       gap: 8px;
-    }
-    .controls input[type="text"],
-    .controls input[type="password"],
-    .controls select {
-      padding: 5px 8px;
-    }
-    .controls button {
-      padding: 5px 12px;
+      min-block-size: var(--target-size);
+      font-size: 0.85rem;
+      color: var(--md-sys-color-on-surface);
       cursor: pointer;
     }
-    svg {
-      background-image: url("soccer_field.png");
-      background-repeat: no-repeat;
-      background-size: 100% 100%;
-      background-color: #228B22;
-      width: 297px;
-      height: 186px;
+    label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    input:not([type="checkbox"]), select, button {
+      font: inherit;
+      font-size: 0.875rem;
+      min-block-size: var(--target-size);
+      min-inline-size: var(--target-size);
+    }
+    input:not([type="checkbox"]):not([type="range"]), select {
+      border-radius: 8px;
+      border: 1px solid var(--md-sys-color-outline);
+      padding: 8px 12px;
+      background: var(--md-sys-color-surface-container-lowest);
+      color: var(--md-sys-color-on-surface);
+    }
+    input:not([type="checkbox"]):not([type="range"]):hover, select:hover {
+      border-color: var(--md-sys-color-on-surface);
+    }
+    input[type="range"] { padding: 0; background: transparent; border: none; }
+    button {
+      cursor: pointer;
+      border-radius: 9999px;
+      border: none;
+      padding: 0 22px;
+      background: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      transition: filter 120ms ease;
+    }
+    button:hover:not(:disabled) { filter: brightness(0.94); }
+    :where(button, input, select, summary, a, [tabindex="0"]):focus-visible {
+      outline: 2px solid var(--md-sys-color-primary);
+      outline-offset: 2px;
+    }
+    .security-note {
+      margin: 12px 0 0;
+      font-size: 0.8rem;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    .status-line {
+      margin: 8px 0 0;
+      font-size: 0.86rem;
+      min-height: 1.3em;
+      color: var(--md-sys-color-on-surface);
+    }
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    figure {
+      margin: 0;
+      background: var(--md-sys-color-surface-container);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .pitch-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--md-sys-color-on-surface-variant);
+      margin-bottom: 8px;
+    }
+    .canvas-wrap {
+      width: 100%;
+      aspect-ratio: 105 / 68;
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #1a5e39;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
       display: block;
     }
-    .node {
-      fill: #c0cd32;
-      opacity: 0.5;
+    figcaption {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: var(--md-sys-color-on-surface-variant);
     }
+    .legend-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    .gradient-strip {
+      flex: 1;
+      max-width: 240px;
+      height: 12px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, rgba(14,165,233,0.45), rgba(34,197,94,0.75), rgba(250,204,21,0.9), rgba(239,68,68,0.95));
+      border: 1px solid var(--md-sys-color-outline-variant);
+    }
+    details {
+      margin-top: 14px;
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 12px;
+      background: var(--md-sys-color-surface-container);
+      padding: 8px 16px;
+    }
+    summary { cursor: pointer; font-weight: 500; padding: 4px 0; }
+    .table-wrap { overflow-x: auto; margin-top: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--md-sys-color-outline-variant);
+      text-align: left;
+    }
+    th {
+      color: var(--md-sys-color-on-surface-variant);
+      font-weight: 500;
+    }
+    code {
+      font-size: 0.84em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--md-sys-color-surface-container-high);
+    }
+    footer {
+      border-top: 1px solid var(--md-sys-color-outline-variant);
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 0.8rem;
+    }
+    a {
+      color: var(--md-sys-color-primary);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 2px;
+    }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
-  <div class="controls">
-    <input id="apiKey" type="password" placeholder="RapidAPI Key" style="width:200px;" />
-    <select id="heatmapMode">
-      <option value="player-match">Player in Match</option>
-      <option value="team-match">Team in Match</option>
-      <option value="player-season">Player in Season</option>
-    </select>
-    <input id="matchId" type="text" placeholder="Match ID (e.g., 14012306)" style="width:165px;" />
-    <input id="entityId" type="text" placeholder="Player ID (e.g., 985186)" style="width:165px;" />
-    <input id="tournamentId" type="text" placeholder="Tournament ID (e.g., 357)" style="width:170px; display:none;" />
-    <input id="seasonId" type="text" placeholder="Season ID (e.g., 69619)" style="width:155px; display:none;" />
-    <button id="loadHeatmapBtn">Load Heatmap</button>
-    <span id="heatmapStatus" style="font-size:12px; color:#555;"></span>
-  </div>
-  <div class="controls">
-    <label>Radius scale: <input id="radiusScale" type="range" min="2" max="12" value="5"></label>
-    <label style="margin-left:12px;">Opacity: <input id="opacityScale" type="range" min="0.2" max="1" step="0.1" value="0.5"></label>
-  </div>
-  <svg viewBox="0 0 297 186"></svg>
-  <script>
-    // Sample is a bare list of {x, y}. pointsFromPayload also accepts the three
-    // response bodies: {heatmap}, {playerPoints, goalkeeperPoints}, and
-    // {points:[{x, y, count}], matches, events}. x and y are 0-100 on the full pitch.
-    // Season points already carry count. Do not recount those by dropping count.
-        var data = [
-  {
-    x: 98,
-    y: 73
-  },
-  {
-    x: 67,
-    y: 43
-  },
-  {
-    x: 66,
-    y: 47
-  },
-  {
-    x: 40,
-    y: 4
-  },
-  {
-    x: 25,
-    y: 30
-  },
-  {
-    x: 22,
-    y: 31
-  },
-  {
-    x: 31,
-    y: 34
-  },
-  {
-    x: 63,
-    y: 65
-  },
-  {
-    x: 46,
-    y: 25
-  },
-  {
-    x: 60,
-    y: 9
-  },
-  {
-    x: 95,
-    y: 42
-  },
-  {
-    x: 68,
-    y: 51
-  },
-  {
-    x: 70,
-    y: 44
-  },
-  {
-    x: 68,
-    y: 44
-  },
-  {
-    x: 72,
-    y: 88
-  },
-  {
-    x: 66,
-    y: 84
-  },
-  {
-    x: 96,
-    y: 60
-  },
-  {
-    x: 97,
-    y: 59
-  },
-  {
-    x: 90,
-    y: 26
-  },
-  {
-    x: 35,
-    y: 80
-  },
-  {
-    x: 32,
-    y: 81
-  },
-  {
-    x: 35,
-    y: 95
-  },
-  {
-    x: 68,
-    y: 47
-  },
-  {
-    x: 63,
-    y: 50
-  },
-  {
-    x: 96,
-    y: 52
-  },
-  {
-    x: 88,
-    y: 73
-  },
-  {
-    x: 85,
-    y: 73
-  },
-  {
-    x: 68,
-    y: 36
-  },
-  {
-    x: 64,
-    y: 31
-  },
-  {
-    x: 89,
-    y: 14
-  },
-  {
-    x: 87,
-    y: 10
-  },
-  {
-    x: 85,
-    y: 7
-  },
-  {
-    x: 35,
-    y: 10
-  },
-  {
-    x: 69,
-    y: 21
-  },
-  {
-    x: 92,
-    y: 39
+<header>
+  <h1>Football Heatmap</h1>
+  <p class="subtitle">Player and team touch density from the match and season heatmap endpoints.</p>
+</header>
+
+<main>
+  <section class="panel" aria-label="Heatmap API loader">
+    <form id="loaderForm" class="form-grid">
+      <div class="field">
+        <label for="hostInput">API Host or Proxy URL</label>
+        <input id="hostInput" type="text" value="footapi7.p.rapidapi.com" list="hostPresets" autocomplete="off">
+        <datalist id="hostPresets">
+          <option value="footapi7.p.rapidapi.com">
+          <option value="allsportsapi2.p.rapidapi.com">
+          <option value="http://localhost:3000">
+        </datalist>
+      </div>
+      <div class="field">
+        <label for="apiKeyInput">RapidAPI Key (blank if using proxy)</label>
+        <input id="apiKeyInput" type="password" placeholder="Optional with local proxy" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="heatmapMode">Endpoint mode</label>
+        <select id="heatmapMode">
+          <option value="player-match">Player in Match</option>
+          <option value="team-match">Team in Match</option>
+          <option value="player-season">Player in Season</option>
+        </select>
+      </div>
+      <div class="field" id="matchField">
+        <label for="matchIdInput">Match ID</label>
+        <input id="matchIdInput" type="text" value="16363679" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label for="entityIdInput" id="entityLabel">Player ID</label>
+        <input id="entityIdInput" type="text" value="1106451" inputmode="numeric">
+      </div>
+      <div class="field hidden" id="tournamentField">
+        <label for="tournamentIdInput">Tournament ID</label>
+        <input id="tournamentIdInput" type="text" value="17" inputmode="numeric">
+      </div>
+      <div class="field hidden" id="seasonField">
+        <label for="seasonIdInput">Season ID</label>
+        <input id="seasonIdInput" type="text" value="96668" inputmode="numeric">
+      </div>
+      <div class="field">
+        <button id="loadHeatmapBtn" type="button">Load Heatmap</button>
+      </div>
+    </form>
+    <p class="security-note">
+      Security: never embed your RapidAPI key in production browser apps; route calls through your backend proxy (<code>http://localhost:3000</code>).
+    </p>
+    <p id="heatmapStatus" class="status-line" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" aria-label="Heatmap visualization and tuning">
+    <div class="controls-row">
+      <div class="field">
+        <label for="presetSelect">Bundled sample preset</label>
+        <select id="presetSelect">
+          <option value="player">Player sample: D. Ouattara (match 16363679, 52 touches)</option>
+          <option value="team">Team sample: Arsenal (match 16363679, 755 touches)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="radiusScale">Kernel radius (<span id="radiusValue">36</span>px)</label>
+        <input id="radiusScale" type="range" min="16" max="64" value="36">
+      </div>
+      <div class="field">
+        <label for="opacityScale">Max opacity (<span id="opacityValue">0.80</span>)</label>
+        <input id="opacityScale" type="range" min="0.25" max="1" step="0.05" value="0.8">
+      </div>
+      <label class="checkbox-label" for="showDots">
+        <input id="showDots" type="checkbox">
+        Show raw points
+      </label>
+      <label class="checkbox-label" for="includeGk">
+        <input id="includeGk" type="checkbox" checked>
+        Include goalkeeperPoints
+      </label>
+    </div>
+
+    <figure>
+      <div class="pitch-header">
+        <span>Own goal (x=0)</span>
+        <strong>Attack direction →</strong>
+        <span>Opponent goal (x=100)</span>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="heatmapCanvas" width="840" height="544" role="img" aria-label="Football pitch thermal heatmap"></canvas>
+      </div>
+      <div class="legend-bar" aria-label="Density color scale">
+        <span>Low activity</span>
+        <div class="gradient-strip" aria-hidden="true"></div>
+        <span>High density</span>
+      </div>
+      <figcaption id="figureCaption">Full pitch (105m × 68m): x runs left-to-right (0–100) and y runs bottom-to-top (0–100).</figcaption>
+    </figure>
+
+    <details>
+      <summary>Top activity zones</summary>
+      <div class="table-wrap" role="region" aria-label="Heatmap zone summary" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Zone (x%, y%)</th>
+              <th scope="col">Total touches / count</th>
+              <th scope="col">Share</th>
+            </tr>
+          </thead>
+          <tbody id="zoneTableBody"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+</main>
+
+<footer>
+  See <a href="README.md">Footapi/README.md</a> for payload shapes (<code>heatmap</code>, <code>playerPoints</code> + <code>goalkeeperPoints</code>, and season <code>points</code> with <code>count</code>).
+</footer>
+
+<script>
+  const PLAYER_SAMPLE = {"heatmap":[{"x":64,"y":44},{"x":64,"y":44},{"x":64,"y":31},{"x":64,"y":31},{"x":21,"y":58},{"x":93,"y":46},{"x":70,"y":26},{"x":78,"y":82},{"x":75,"y":81},{"x":60,"y":73},{"x":60,"y":73},{"x":61,"y":8},{"x":40,"y":69},{"x":65,"y":64},{"x":66,"y":14},{"x":89,"y":26},{"x":50,"y":50},{"x":85,"y":12},{"x":73,"y":23},{"x":70,"y":43},{"x":89,"y":18},{"x":90,"y":20},{"x":96,"y":27},{"x":88,"y":23},{"x":50,"y":50},{"x":80,"y":53},{"x":46,"y":2},{"x":71,"y":29},{"x":85,"y":30},{"x":85,"y":82},{"x":72,"y":91},{"x":86,"y":90},{"x":90,"y":93},{"x":91,"y":93},{"x":85,"y":8},{"x":39,"y":40},{"x":63,"y":46},{"x":63,"y":46},{"x":37,"y":29},{"x":39,"y":31},{"x":89,"y":13},{"x":90,"y":19},{"x":42,"y":53},{"x":41,"y":52},{"x":41,"y":5},{"x":40,"y":9},{"x":86,"y":67},{"x":89,"y":66},{"x":17,"y":27},{"x":74,"y":85},{"x":78,"y":86},{"x":82,"y":86}]};
+  const TEAM_SAMPLE = {"playerPoints":[{"x":74.8,"y":17.9},{"x":83.4,"y":5.6},{"x":64.4,"y":83.5},{"x":38.4,"y":85.6},{"x":36.4,"y":79.9},{"x":86.3,"y":92.4},{"x":72.4,"y":85.8},{"x":5.3,"y":60.2},{"x":64.3,"y":75.9},{"x":80.8,"y":62.9},{"x":81.3,"y":64.4},{"x":38.9,"y":92},{"x":95.2,"y":22.6},{"x":78.7,"y":38.6},{"x":62.5,"y":54.2},{"x":67.5,"y":59.1},{"x":98.4,"y":89.7},{"x":66.8,"y":28.9},{"x":90.3,"y":37},{"x":33.8,"y":87.9},{"x":7.3,"y":43.6},{"x":53.5,"y":47.3},{"x":28.9,"y":92.4},{"x":25.5,"y":97.9},{"x":58.2,"y":85.8},{"x":94.7,"y":29.1},{"x":4.1,"y":43.5},{"x":32.3,"y":55.9},{"x":88.3,"y":66.9},{"x":76.9,"y":72.1},{"x":77.7,"y":71.2},{"x":96.8,"y":55.2},{"x":46.5,"y":87.9},{"x":64.2,"y":89.6},{"x":44,"y":51.1},{"x":55.8,"y":57},{"x":35.5,"y":56.8},{"x":38,"y":68.3},{"x":71.2,"y":66.5},{"x":71.2,"y":66.5},{"x":40.6,"y":63.3},{"x":63.1,"y":38.9},{"x":67.3,"y":54.9},{"x":71.2,"y":70.9},{"x":33.1,"y":51.8},{"x":13.4,"y":32.7},{"x":22,"y":51.7},{"x":30.2,"y":10.8},{"x":30.4,"y":4},{"x":76,"y":60},{"x":69,"y":68.3},{"x":24.6,"y":18.2},{"x":39.5,"y":26.3},{"x":54.8,"y":40.3},{"x":57.8,"y":27.1},{"x":40.1,"y":42.7},{"x":84.9,"y":42.1},{"x":63.4,"y":30},{"x":76.5,"y":59.7},{"x":34,"y":33.5},{"x":35.3,"y":36.4},{"x":35,"y":35.2},{"x":64.3,"y":63.6},{"x":56.6,"y":60.8},{"x":53.4,"y":56.5},{"x":62.9,"y":24.7},{"x":79.5,"y":79.4},{"x":29.1,"y":50.7},{"x":54.6,"y":30.6},{"x":14.8,"y":59.2},{"x":43.5,"y":20.4},{"x":43.5,"y":20.4},{"x":44.2,"y":33},{"x":55.2,"y":52.6},{"x":61,"y":55.8},{"x":63,"y":42.1},{"x":51.6,"y":51.7},{"x":60.2,"y":24.5},{"x":74.6,"y":23.6},{"x":56.9,"y":54.1},{"x":73.2,"y":60.5},{"x":57.8,"y":22.6},{"x":52.1,"y":58.5},{"x":74.5,"y":21.9},{"x":65,"y":19.4},{"x":20.6,"y":56.7},{"x":27.9,"y":12.7},{"x":36.4,"y":14.7},{"x":38.4,"y":35.7},{"x":41.1,"y":37.4},{"x":22.9,"y":65.2},{"x":22.9,"y":65.2},{"x":40,"y":66.8},{"x":55.2,"y":36.5},{"x":25.7,"y":40.3},{"x":32.6,"y":40},{"x":43.7,"y":88.6},{"x":25.8,"y":58.8},{"x":68.3,"y":59.9},{"x":33.5,"y":44.1},{"x":87.3,"y":84.8},{"x":43.2,"y":74.1},{"x":44.3,"y":75},{"x":49.4,"y":78},{"x":36.7,"y":62.9},{"x":41.7,"y":84},{"x":34.6,"y":77.3},{"x":36.1,"y":20.3},{"x":66.2,"y":90.2},{"x":40.4,"y":76.7},{"x":75.3,"y":57.7},{"x":49.2,"y":42.6},{"x":59.2,"y":79.9},{"x":41.5,"y":29.2},{"x":81.7,"y":73.5},{"x":40,"y":45.8},{"x":84.5,"y":71.2},{"x":34.1,"y":82.4},{"x":66,"y":50.3},{"x":69.3,"y":56.1},{"x":67,"y":25.7},{"x":79.7,"y":25.6},{"x":56,"y":2.4},{"x":36.9,"y":15.4},{"x":45.4,"y":42.1},{"x":44.1,"y":64.3},{"x":52.2,"y":62.7},{"x":50.9,"y":56.2},{"x":62.7,"y":38.5},{"x":77.8,"y":26.5},{"x":77,"y":25.2},{"x":13.1,"y":51.8},{"x":18.9,"y":63.8},{"x":23.7,"y":57.7},{"x":23.7,"y":57.7},{"x":67,"y":80},{"x":65.9,"y":90.3},{"x":65.9,"y":90.3},{"x":27.8,"y":60.8},{"x":51.3,"y":98.1},{"x":88.6,"y":44.7},{"x":65.5,"y":92},{"x":95.8,"y":46.8},{"x":38.4,"y":24.7},{"x":18.2,"y":45.1},{"x":18.4,"y":44.6},{"x":54.3,"y":19},{"x":53.3,"y":43.9},{"x":58.1,"y":67.4},{"x":63,"y":72.7},{"x":81.7,"y":56.1},{"x":64.2,"y":57.7},{"x":12.2,"y":44.8},{"x":45,"y":50.3},{"x":47.2,"y":29.5},{"x":72.5,"y":70.9},{"x":71.2,"y":73.7},{"x":67.1,"y":69},{"x":23.8,"y":96.5},{"x":96.6,"y":60.5},{"x":96.6,"y":60.5},{"x":85,"y":97.6},{"x":44.2,"y":92},{"x":19.8,"y":91.4},{"x":21.3,"y":80.5},{"x":96.2,"y":75.5},{"x":71.1,"y":92.9},{"x":63.5,"y":96.9},{"x":43.5,"y":73.7},{"x":26.8,"y":96.1},{"x":35.5,"y":100},{"x":34.6,"y":83.7},{"x":37,"y":56.8},{"x":68.8,"y":79},{"x":69.2,"y":81.1},{"x":25.3,"y":85},{"x":36.6,"y":100},{"x":85.9,"y":94},{"x":84.3,"y":96.5},{"x":32.8,"y":97.9},{"x":40.1,"y":100},{"x":79.1,"y":70.2},{"x":78.9,"y":70.2},{"x":94.8,"y":75.2},{"x":68.5,"y":95.8},{"x":81.2,"y":91.5},{"x":95.7,"y":72.1},{"x":23.7,"y":100},{"x":33.5,"y":94.3},{"x":39.2,"y":82.3},{"x":72.6,"y":95.8},{"x":48,"y":45.8},{"x":45.2,"y":32.7},{"x":40.5,"y":69.6},{"x":40.7,"y":65.3},{"x":9.8,"y":79.4},{"x":12.4,"y":64},{"x":9.5,"y":74},{"x":12.9,"y":65.5},{"x":35.9,"y":93.2},{"x":48.1,"y":98.1},{"x":21.4,"y":69.4},{"x":66.2,"y":100},{"x":46.4,"y":92.5},{"x":11.1,"y":85},{"x":12.8,"y":96.5},{"x":28.8,"y":97.3},{"x":51,"y":83},{"x":45.8,"y":88.7},{"x":5,"y":53.5},{"x":27.6,"y":98.2},{"x":37.5,"y":42.7},{"x":83.2,"y":84},{"x":76.8,"y":82.6},{"x":96.6,"y":39.7},{"x":1.4,"y":82.1},{"x":5.3,"y":88.2},{"x":30.8,"y":92.6},{"x":58.7,"y":94.8},{"x":83.5,"y":88.2},{"x":47.9,"y":60.5},{"x":61.9,"y":54.4},{"x":10.6,"y":66.4},{"x":21.4,"y":88.2},{"x":4.8,"y":15.6},{"x":3.9,"y":15.4},{"x":43.1,"y":15.1},{"x":24.2,"y":27.1},{"x":75.3,"y":31.8},{"x":87.4,"y":25.9},{"x":76,"y":13.2},{"x":55.2,"y":5.7},{"x":9,"y":4.8},{"x":75.9,"y":16.3},{"x":32.6,"y":0},{"x":26.6,"y":4.5},{"x":52.9,"y":3.6},{"x":53.2,"y":3.2},{"x":35.2,"y":12.9},{"x":25.3,"y":2.4},{"x":30.5,"y":4.7},{"x":53.1,"y":65},{"x":55,"y":73.3},{"x":20.9,"y":36.1},{"x":54.3,"y":29.1},{"x":30.6,"y":53.8},{"x":33.2,"y":33.8},{"x":28,"y":14.5},{"x":74.8,"y":44.2},{"x":73,"y":34.7},{"x":64.6,"y":63.6},{"x":24.9,"y":30.9},{"x":52.6,"y":51.8},{"x":52.6,"y":51.8},{"x":54.4,"y":43.6},{"x":54.3,"y":41.8},{"x":63.9,"y":18.2},{"x":76.8,"y":22.4},{"x":60.5,"y":16.5},{"x":99.6,"y":99.6},{"x":99.6,"y":99.6},{"x":53.1,"y":52.6},{"x":75.7,"y":24.4},{"x":64,"y":10.6},{"x":60.2,"y":15.4},{"x":69,"y":30},{"x":28,"y":27.9},{"x":27.9,"y":20.1},{"x":60.1,"y":68.6},{"x":35.6,"y":81.1},{"x":35.6,"y":81.1},{"x":63.6,"y":32.7},{"x":46.9,"y":52.4},{"x":32.8,"y":96.7},{"x":34,"y":74},{"x":41,"y":29.7},{"x":69.2,"y":18.2},{"x":69.2,"y":18.2},{"x":83.9,"y":5.3},{"x":86.1,"y":11.8},{"x":73.5,"y":36.2},{"x":73.4,"y":36.2},{"x":89.4,"y":5.1},{"x":92.5,"y":4.6},{"x":67.1,"y":53.6},{"x":67.2,"y":53.9},{"x":49.9,"y":49.8},{"x":32.5,"y":20.4},{"x":79.4,"y":14.5},{"x":74.7,"y":22},{"x":4.5,"y":58.3},{"x":68.8,"y":68.6},{"x":65,"y":64.7},{"x":82.1,"y":65.6},{"x":74.4,"y":29.8},{"x":63.8,"y":41.1},{"x":57,"y":74.1},{"x":61,"y":77.6},{"x":23.9,"y":60.8},{"x":24.8,"y":68},{"x":70.8,"y":76.1},{"x":70.8,"y":76.1},{"x":97.6,"y":70.9},{"x":65.5,"y":30.1},{"x":56.6,"y":56.4},{"x":63.6,"y":43.2},{"x":64.9,"y":63.2},{"x":79.1,"y":59.2},{"x":44.8,"y":33.5},{"x":48.5,"y":35.4},{"x":81.6,"y":60.5},{"x":84.8,"y":57.3},{"x":99.5,"y":0.5},{"x":63.6,"y":41.1},{"x":64.1,"y":59.2},{"x":63.1,"y":24.8},{"x":62,"y":19.7},{"x":42,"y":14.1},{"x":51.9,"y":32.7},{"x":63,"y":50.6},{"x":55,"y":60.7},{"x":67.9,"y":48},{"x":69.7,"y":38.2},{"x":65.4,"y":18.5},{"x":68.8,"y":5.3},{"x":57.2,"y":6.2},{"x":55.7,"y":67.3},{"x":54.4,"y":68.3},{"x":55.6,"y":50.9},{"x":25.8,"y":54.9},{"x":25.8,"y":54.9},{"x":45.9,"y":33.2},{"x":13.1,"y":43.2},{"x":47.1,"y":82.4},{"x":76.3,"y":17.4},{"x":81.3,"y":52.1},{"x":29,"y":59.8},{"x":63,"y":55.6},{"x":80.7,"y":49.4},{"x":57.6,"y":62.1},{"x":75.9,"y":12.4},{"x":62.4,"y":74.9},{"x":44.3,"y":20.9},{"x":55.6,"y":28},{"x":76,"y":26},{"x":66,"y":21.5},{"x":67.6,"y":43.4},{"x":72.4,"y":40.8},{"x":75.9,"y":58.3},{"x":84.4,"y":63.6},{"x":59.5,"y":41.5},{"x":76.1,"y":32.3},{"x":63.4,"y":73},{"x":72.2,"y":67.1},{"x":63.2,"y":38.9},{"x":83.7,"y":25.3},{"x":72.3,"y":17},{"x":72,"y":22.4},{"x":68.4,"y":20.6},{"x":28.6,"y":14.7},{"x":50,"y":50.3},{"x":73.6,"y":24.5},{"x":61,"y":77},{"x":58.9,"y":80.2},{"x":6.5,"y":62.1},{"x":14.8,"y":64.7},{"x":84.3,"y":86.5},{"x":42.5,"y":91.8},{"x":42.5,"y":91.8},{"x":77.6,"y":96.4},{"x":55.3,"y":22.7},{"x":15.8,"y":61.5},{"x":53,"y":53},{"x":63.8,"y":76.8},{"x":73.9,"y":92.4},{"x":92.1,"y":50.5},{"x":33.1,"y":80.9},{"x":35.6,"y":64.2},{"x":78.1,"y":51.5},{"x":75.9,"y":51.7},{"x":64.5,"y":86.4},{"x":56.1,"y":83.4},{"x":71.7,"y":55.5},{"x":88.1,"y":56.4},{"x":85.6,"y":54.8},{"x":67.3,"y":50.8},{"x":56.5,"y":78.7},{"x":49.6,"y":74.1},{"x":91.6,"y":67.7},{"x":97.3,"y":58.5},{"x":58.5,"y":33.5},{"x":26.4,"y":67.6},{"x":86.4,"y":57.9},{"x":68.5,"y":74.1},{"x":68.5,"y":74.1},{"x":23.4,"y":73.5},{"x":63.1,"y":55.9},{"x":15.8,"y":77.4},{"x":25.2,"y":59.7},{"x":30.7,"y":79.9},{"x":32.4,"y":82.9},{"x":64.7,"y":89.1},{"x":32.2,"y":39.1},{"x":41.8,"y":27.1},{"x":59.9,"y":72.4},{"x":84.6,"y":68.2},{"x":79,"y":62.4},{"x":71.5,"y":90.9},{"x":71.4,"y":84.7},{"x":37.1,"y":84.8},{"x":40.3,"y":97},{"x":41.4,"y":92},{"x":62,"y":69.9},{"x":66.8,"y":82.1},{"x":63.5,"y":39.5},{"x":69.2,"y":47.3},{"x":90.8,"y":15.1},{"x":79.1,"y":26.2},{"x":36.7,"y":8},{"x":66.1,"y":32.4},{"x":56.7,"y":13.2},{"x":74.6,"y":13},{"x":96.8,"y":25.1},{"x":64.1,"y":34.1},{"x":38,"y":13.2},{"x":63,"y":15.1},{"x":63,"y":15.1},{"x":96.6,"y":34.1},{"x":57.8,"y":13.8},{"x":84.2,"y":21.9},{"x":36.5,"y":4.4},{"x":33.3,"y":4.2},{"x":79.1,"y":2.9},{"x":7.3,"y":51.5},{"x":3.2,"y":65},{"x":30.5,"y":12.7},{"x":36.1,"y":22.7},{"x":58,"y":27.9},{"x":50.7,"y":54.5},{"x":36.3,"y":3.5},{"x":43,"y":18.9},{"x":43.1,"y":15.1},{"x":63.4,"y":0},{"x":62.4,"y":3},{"x":93.6,"y":33},{"x":71.1,"y":22.9},{"x":81.3,"y":46.4},{"x":57,"y":22.3},{"x":65.8,"y":9.8},{"x":75.2,"y":27},{"x":57.8,"y":8.5},{"x":62.5,"y":9.7},{"x":32.2,"y":3},{"x":47.4,"y":0},{"x":58.6,"y":3.6},{"x":75.7,"y":5.6},{"x":64.2,"y":14.8},{"x":78.5,"y":11.3},{"x":71.3,"y":11.6},{"x":68.3,"y":10.4},{"x":67.7,"y":23.2},{"x":68.5,"y":25.3},{"x":71.3,"y":28.3},{"x":53.4,"y":10.1},{"x":54.9,"y":8.5},{"x":44.9,"y":15.7},{"x":4.7,"y":33.2},{"x":1.8,"y":42.3},{"x":4,"y":42.7},{"x":32.6,"y":0},{"x":55.9,"y":27.1},{"x":52.3,"y":26.3},{"x":51.6,"y":12.3},{"x":46.8,"y":13.6},{"x":60.5,"y":3.9},{"x":84.4,"y":17.1},{"x":84.4,"y":17.1},{"x":24.9,"y":37.3},{"x":74.2,"y":3.6},{"x":71.4,"y":6},{"x":71,"y":28.3},{"x":46.2,"y":4.8},{"x":78.6,"y":42},{"x":65.1,"y":26.5},{"x":91.5,"y":34.7},{"x":67.3,"y":20},{"x":66.8,"y":17.6},{"x":80.8,"y":80.3},{"x":74.1,"y":16.5},{"x":72.8,"y":17.6},{"x":77.9,"y":16.2},{"x":88.7,"y":8.3},{"x":77.3,"y":11.8},{"x":91.2,"y":28.8},{"x":62.9,"y":8.3},{"x":69.1,"y":6.9},{"x":81.3,"y":31.5},{"x":89,"y":38.3},{"x":79.4,"y":69.6},{"x":75.1,"y":69.7},{"x":79.4,"y":13.8},{"x":74.6,"y":5.6},{"x":84.8,"y":11},{"x":54.2,"y":22},{"x":85.2,"y":19.1},{"x":68.6,"y":11.9},{"x":79.5,"y":17.6},{"x":66.1,"y":3.6},{"x":78.8,"y":8},{"x":26.3,"y":18.8},{"x":32.4,"y":39.1},{"x":34.8,"y":32.6},{"x":33.8,"y":37.4},{"x":33.3,"y":35.8},{"x":79,"y":2.1},{"x":88.4,"y":36.6},{"x":79.6,"y":30.6},{"x":70,"y":13.4},{"x":34.8,"y":10.3},{"x":55.9,"y":3.3},{"x":69.2,"y":26.4},{"x":97.4,"y":28.9},{"x":95.2,"y":16},{"x":87.2,"y":15.9},{"x":85.4,"y":20.6},{"x":89.4,"y":36.8},{"x":58.5,"y":13.8},{"x":85.8,"y":14.4},{"x":53.9,"y":58.3},{"x":45.5,"y":63.3},{"x":14.3,"y":82.4},{"x":35.6,"y":55.8},{"x":35.1,"y":69},{"x":69,"y":71.2},{"x":39.8,"y":79.3},{"x":59.6,"y":74.1},{"x":39.7,"y":81.4},{"x":39.7,"y":81.4},{"x":24.4,"y":74.1},{"x":4.8,"y":60.9},{"x":33.4,"y":50.5},{"x":33.4,"y":50.5},{"x":5,"y":67.6},{"x":4.3,"y":61.4},{"x":22,"y":61.1},{"x":22.2,"y":71.1},{"x":29.7,"y":38.8},{"x":36.8,"y":42.3},{"x":42.2,"y":90.6},{"x":97.4,"y":45.6},{"x":97.9,"y":45.4},{"x":39.6,"y":75.5},{"x":29.4,"y":97.6},{"x":3.8,"y":80.8},{"x":3.9,"y":59.7},{"x":69.2,"y":81.2},{"x":52.9,"y":92.1},{"x":14.3,"y":52},{"x":1.1,"y":51.6},{"x":3.5,"y":65.2},{"x":30.8,"y":75.2},{"x":25.6,"y":95.8},{"x":4.7,"y":59.9},{"x":3.7,"y":53.2},{"x":1.1,"y":88.5},{"x":8.4,"y":57.9},{"x":16.7,"y":50.6},{"x":16.7,"y":50.6},{"x":15.8,"y":58.2},{"x":16.1,"y":73.2},{"x":38.6,"y":65},{"x":38.6,"y":65.6},{"x":37,"y":67.3},{"x":31.5,"y":68},{"x":4.5,"y":61.2},{"x":9.8,"y":69},{"x":11,"y":85.3},{"x":53.4,"y":72.6},{"x":55,"y":60.5},{"x":4,"y":60.2},{"x":4.8,"y":61.3},{"x":63.9,"y":73.7},{"x":58.8,"y":60.5},{"x":94.6,"y":53.3},{"x":97.6,"y":53.2},{"x":95.6,"y":57},{"x":92.6,"y":44.8},{"x":56.4,"y":67.6},{"x":56.4,"y":67.6},{"x":6.7,"y":63},{"x":8.1,"y":64.9},{"x":1.6,"y":90.3},{"x":38.7,"y":64.6},{"x":35.2,"y":65.3},{"x":34.9,"y":77.3},{"x":16.1,"y":36},{"x":29.3,"y":60.2},{"x":55.6,"y":31.7},{"x":31.1,"y":29.8},{"x":43.2,"y":12.7},{"x":43.2,"y":12.7},{"x":48.1,"y":80},{"x":48.1,"y":80},{"x":31.2,"y":31.8},{"x":30.9,"y":40.8},{"x":30.9,"y":40.8},{"x":39.3,"y":59.7},{"x":30,"y":59.6},{"x":34.6,"y":35.3},{"x":29.4,"y":32.3},{"x":29.4,"y":32.3},{"x":26.8,"y":9.5},{"x":21.1,"y":18},{"x":23.6,"y":16.6},{"x":20,"y":15.7},{"x":38,"y":6.5},{"x":67.4,"y":20},{"x":72.2,"y":6},{"x":8.9,"y":57.6},{"x":41.4,"y":28},{"x":40.7,"y":29.2},{"x":31.1,"y":19.4},{"x":34.9,"y":21.5},{"x":36,"y":53.6},{"x":46.5,"y":57.9},{"x":39.8,"y":30.7},{"x":37.9,"y":6.6},{"x":31.6,"y":56.6},{"x":44.2,"y":13.8},{"x":26.8,"y":32},{"x":41.1,"y":30.4},{"x":42.1,"y":30.6},{"x":38.4,"y":18.5},{"x":52,"y":52.4},{"x":54.6,"y":29.2},{"x":33.3,"y":42.1},{"x":37.9,"y":29.5},{"x":11.6,"y":4.8},{"x":48.1,"y":56.8},{"x":34.4,"y":23.9},{"x":25.1,"y":18.6},{"x":32.5,"y":17.9},{"x":9.1,"y":35},{"x":25.1,"y":19.7},{"x":23,"y":47.7},{"x":42.9,"y":30.1},{"x":43,"y":29.6},{"x":22.8,"y":32.1},{"x":38.9,"y":77.6},{"x":36,"y":76.4},{"x":47.7,"y":14.5},{"x":44.6,"y":24.5},{"x":39.4,"y":13.2},{"x":51.6,"y":17.4},{"x":51.6,"y":17.4},{"x":39.6,"y":60.5},{"x":38.8,"y":61.5},{"x":44.1,"y":57},{"x":25.9,"y":14.2},{"x":6.5,"y":4.8},{"x":9.1,"y":6.8},{"x":9,"y":6.3},{"x":34.2,"y":37.3},{"x":35.7,"y":44.4},{"x":30.3,"y":42.1},{"x":52.4,"y":15},{"x":55.3,"y":15},{"x":23.9,"y":16.6},{"x":19.5,"y":10.1},{"x":36.8,"y":47.6},{"x":16.7,"y":55.6},{"x":18.2,"y":55.9},{"x":26.8,"y":9.7},{"x":36.2,"y":53.9},{"x":42,"y":17.3},{"x":52.1,"y":23.6},{"x":96.8,"y":53},{"x":32.4,"y":12.1},{"x":7.7,"y":44.8},{"x":3.6,"y":18.2},{"x":20.2,"y":66.7},{"x":21.7,"y":74.4},{"x":68.9,"y":22.3},{"x":56.9,"y":31.8},{"x":46.8,"y":28.3},{"x":47.8,"y":29.7},{"x":29.1,"y":36.7},{"x":40.8,"y":7.4},{"x":28,"y":25},{"x":25.4,"y":14.4},{"x":22,"y":13.8}],"goalkeeperPoints":[{"x":10.3,"y":49.8},{"x":25.3,"y":51.7},{"x":14.3,"y":56.7},{"x":20.2,"y":61.1},{"x":13.1,"y":45.5},{"x":6.5,"y":53.6},{"x":13.3,"y":50.3},{"x":8.6,"y":43.6},{"x":13.6,"y":52.6},{"x":5.4,"y":50.8},{"x":26.2,"y":89.4},{"x":25.3,"y":53.8},{"x":20,"y":37.9},{"x":3,"y":66.2},{"x":13.4,"y":64.1},{"x":3.2,"y":37.6},{"x":14.7,"y":57.6},{"x":7.9,"y":50.8},{"x":7.8,"y":51.7},{"x":8.5,"y":52},{"x":7.1,"y":53.8},{"x":7.7,"y":38.8},{"x":5.6,"y":48},{"x":4.3,"y":46},{"x":4.5,"y":55},{"x":3.6,"y":43.2},{"x":24.6,"y":58.6},{"x":24.7,"y":58.8},{"x":13.9,"y":71.5},{"x":24.6,"y":35.1},{"x":4.8,"y":50},{"x":1.5,"y":47.4},{"x":4.6,"y":65.3},{"x":3.8,"y":62.7},{"x":6.1,"y":64.8},{"x":4,"y":51.2},{"x":14.8,"y":55.6},{"x":5.4,"y":48.3},{"x":7.9,"y":45},{"x":15.4,"y":48.5},{"x":8.5,"y":42.7},{"x":13.9,"y":35.3},{"x":10.3,"y":55.5},{"x":14.4,"y":45.6},{"x":3.1,"y":53},{"x":3.1,"y":51.1},{"x":12.5,"y":59.9},{"x":2.8,"y":32.7},{"x":8.5,"y":53.3},{"x":7.1,"y":48.9},{"x":6.4,"y":55},{"x":6.6,"y":55},{"x":2.2,"y":47.3},{"x":15.4,"y":43.4},{"x":16.2,"y":44.5},{"x":3.9,"y":43.3},{"x":25.1,"y":44.2},{"x":18.7,"y":47},{"x":19.5,"y":44.2},{"x":14.8,"y":27.7},{"x":14.2,"y":56.7},{"x":16,"y":52.7},{"x":23.6,"y":47.4},{"x":25.9,"y":44.5}]};
+
+  const canvas = document.getElementById('heatmapCanvas');
+  const ctx = canvas.getContext('2d');
+  const presetSelect = document.getElementById('presetSelect');
+  const modeSelect = document.getElementById('heatmapMode');
+  const hostInput = document.getElementById('hostInput');
+  const apiKeyInput = document.getElementById('apiKeyInput');
+  const matchField = document.getElementById('matchField');
+  const matchIdInput = document.getElementById('matchIdInput');
+  const entityLabel = document.getElementById('entityLabel');
+  const entityIdInput = document.getElementById('entityIdInput');
+  const tournamentField = document.getElementById('tournamentField');
+  const tournamentIdInput = document.getElementById('tournamentIdInput');
+  const seasonField = document.getElementById('seasonField');
+  const seasonIdInput = document.getElementById('seasonIdInput');
+  const loadBtn = document.getElementById('loadHeatmapBtn');
+  const statusEl = document.getElementById('heatmapStatus');
+  const radiusInput = document.getElementById('radiusScale');
+  const opacityInput = document.getElementById('opacityScale');
+  const radiusValue = document.getElementById('radiusValue');
+  const opacityValue = document.getElementById('opacityValue');
+  const showDotsInput = document.getElementById('showDots');
+  const includeGkInput = document.getElementById('includeGk');
+  const zoneTableBody = document.getElementById('zoneTableBody');
+  const figureCaption = document.getElementById('figureCaption');
+
+  // Precompute 256-entry thermal color lookup table (RGBA).
+  const COLOR_LUT = (() => {
+    const lut = new Uint8ClampedArray(256 * 4);
+    const stops = [
+      [0.00, [0, 0, 0, 0]],
+      [0.20, [14, 165, 233, 140]],
+      [0.45, [34, 197, 94, 190]],
+      [0.72, [250, 204, 21, 225]],
+      [1.00, [239, 68, 68, 250]]
+    ];
+    for (let i = 0; i < 256; i++) {
+      const t = i / 255;
+      let s0 = stops[0], s1 = stops[stops.length - 1];
+      for (let k = 0; k < stops.length - 1; k++) {
+        if (t >= stops[k][0] && t <= stops[k + 1][0]) {
+          s0 = stops[k];
+          s1 = stops[k + 1];
+          break;
+        }
+      }
+      const f = s1[0] === s0[0] ? 0 : (t - s0[0]) / (s1[0] - s0[0]);
+      for (let c = 0; c < 4; c++) {
+        lut[i * 4 + c] = Math.round(s0[1][c] + (s1[1][c] - s0[1][c]) * f);
+      }
+    }
+    return lut;
+  })();
+
+  let currentBody = PLAYER_SAMPLE;
+  let aggregatedPoints = [];
+
+  function pointsFromPayload(body) {
+    if (Array.isArray(body)) return body;
+    if (!body || typeof body !== 'object') return [];
+    if (Array.isArray(body.heatmap)) return body.heatmap;
+    if (Array.isArray(body.points)) return body.points;
+    let out = [];
+    if (Array.isArray(body.playerPoints)) out = out.concat(body.playerPoints);
+    if (includeGkInput.checked && Array.isArray(body.goalkeeperPoints)) {
+      out = out.concat(body.goalkeeperPoints);
+    }
+    return out;
   }
-];
-    
-    function pointsFromPayload(body) {
-      if (Array.isArray(body)) return body;
-      if (!body || typeof body !== "object") return [];
-      if (Array.isArray(body.heatmap)) return body.heatmap;
-      if (Array.isArray(body.points)) return body.points;
-      var out = [];
-      if (Array.isArray(body.playerPoints)) out = out.concat(body.playerPoints);
-      if (Array.isArray(body.goalkeeperPoints)) out = out.concat(body.goalkeeperPoints);
-      return out;
-    }
 
-    function aggregate(points) {
-      var byKey = new Map();
-      var out = [];
-      for (var i = 0; i < points.length; i++) {
-        var p = points[i];
-        var n = (typeof p.count === "number" && p.count > 0) ? p.count : 1;
-        var key = p.x + "," + p.y;
-        var existing = byKey.get(key);
-        if (!existing) {
-          existing = {x: p.x, y: p.y, count: 0};
-          byKey.set(key, existing);
-          out.push(existing);
-        }
-        existing.count += n;
+  function aggregate(points) {
+    const byKey = new Map();
+    const out = [];
+    for (const p of points) {
+      if (typeof p.x !== 'number' || typeof p.y !== 'number') continue;
+      const n = typeof p.count === 'number' && p.count > 0 ? p.count : 1;
+      const key = `${p.x},${p.y}`;
+      let existing = byKey.get(key);
+      if (!existing) {
+        existing = { x: p.x, y: p.y, count: 0 };
+        byKey.set(key, existing);
+        out.push(existing);
       }
-      return out;
+      existing.count += n;
+    }
+    return out;
+  }
+
+  function drawPitch(w, h) {
+    // Grass stripes
+    const stripes = 10;
+    const sw = w / stripes;
+    for (let i = 0; i < stripes; i++) {
+      ctx.fillStyle = i % 2 === 0 ? '#1a5e39' : '#1f6c42';
+      ctx.fillRect(i * sw, 0, sw + 1, h);
     }
 
-    var defaultData = data;
-    var convertedData = [];
-    var svg = d3.select("svg");
-    var radiusInput = document.getElementById('radiusScale');
-    var opacityInput = document.getElementById('opacityScale');
-    var statusEl = document.getElementById('heatmapStatus');
-    var modeSelect = document.getElementById('heatmapMode');
-    var apiKeyInput = document.getElementById('apiKey');
-    var matchIdInput = document.getElementById('matchId');
-    var entityIdInput = document.getElementById('entityId');
-    var tournamentIdInput = document.getElementById('tournamentId');
-    var seasonIdInput = document.getElementById('seasonId');
-    var loadBtn = document.getElementById('loadHeatmapBtn');
-    var nodes = svg.selectAll(".node");
+    const sx = w / 105;
+    const sy = h / 68;
+    ctx.strokeStyle = 'rgba(255,255,255,0.72)';
+    ctx.lineWidth = 2;
 
-    function renderHeatmap() {
-      var rScale = parseFloat(radiusInput?.value || 5);
-      var baseOpacity = parseFloat(opacityInput?.value || 0.5);
-      nodes
-        .attr("r", function(d) { return Math.sqrt(d.count) * rScale; })
-        .style("opacity", function(d) { return Math.min(1, Math.max(0.15, baseOpacity + (d.count - 1) * 0.08)); });
-    }
+    // Outer boundary & halfway line
+    ctx.strokeRect(2, 2, w - 4, h - 4);
+    ctx.beginPath();
+    ctx.moveTo(w / 2, 2);
+    ctx.lineTo(w / 2, h - 2);
+    ctx.stroke();
 
-    function setHeatmapData(body) {
-      convertedData = aggregate(pointsFromPayload(body));
-      nodes = svg.selectAll(".node")
-        .data(convertedData, function(d) { return d.x + "," + d.y; })
-        .join("circle")
-        .attr("class", "node")
-        .attr("cx", function(d) { return d.x / 100 * 297; })
-        .attr("cy", function(d) { return 186 - d.y / 100 * 186; });
-      nodes.selectAll("title").remove();
-      nodes.append("title").text(function(d) {
-        return "x: " + d.x + ", y: " + d.y + " (count: " + d.count + ")";
-      });
-      renderHeatmap();
-    }
+    // Center circle & spot
+    ctx.beginPath();
+    ctx.arc(w / 2, h / 2, 9.15 * sx, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(w / 2, h / 2, 3, 0, Math.PI * 2);
+    ctx.fill();
 
-    function updateModeInputs() {
-      var mode = modeSelect ? modeSelect.value : 'player-match';
-      if (mode === 'player-match') {
-        matchIdInput.style.display = '';
-        matchIdInput.placeholder = 'Match ID (e.g., 14012306)';
-        entityIdInput.placeholder = 'Player ID (e.g., 985186)';
-        tournamentIdInput.style.display = 'none';
-        seasonIdInput.style.display = 'none';
-      } else if (mode === 'team-match') {
-        matchIdInput.style.display = '';
-        matchIdInput.placeholder = 'Match ID (e.g., 13295530)';
-        entityIdInput.placeholder = 'Team ID (e.g., 1769)';
-        tournamentIdInput.style.display = 'none';
-        seasonIdInput.style.display = 'none';
-      } else {
-        matchIdInput.style.display = 'none';
-        entityIdInput.placeholder = 'Player ID (e.g., 982780)';
-        tournamentIdInput.style.display = '';
-        seasonIdInput.style.display = '';
-      }
-    }
+    // Penalty & 6-yard boxes (left & right)
+    const boxW = 16.5 * sx;
+    const boxH = 40.32 * sy;
+    const sixW = 5.5 * sx;
+    const sixH = 18.32 * sy;
+    ctx.strokeRect(2, (h - boxH) / 2, boxW, boxH);
+    ctx.strokeRect(w - 2 - boxW, (h - boxH) / 2, boxW, boxH);
+    ctx.strokeRect(2, (h - sixH) / 2, sixW, sixH);
+    ctx.strokeRect(w - 2 - sixW, (h - sixH) / 2, sixW, sixH);
 
-    modeSelect?.addEventListener('change', updateModeInputs);
+    // Penalty spots & arcs
+    ctx.beginPath();
+    ctx.arc(11 * sx, h / 2, 2.5, 0, Math.PI * 2);
+    ctx.arc(w - 11 * sx, h / 2, 2.5, 0, Math.PI * 2);
+    ctx.fill();
 
-    loadBtn?.addEventListener('click', async function() {
-      var apiKey = apiKeyInput.value.trim();
-      var mode = modeSelect ? modeSelect.value : 'player-match';
-      var matchId = matchIdInput.value.trim();
-      var entityId = entityIdInput.value.trim();
-      var tournamentId = tournamentIdInput.value.trim();
-      var seasonId = seasonIdInput.value.trim();
-      var path = '';
+    ctx.beginPath();
+    ctx.arc(11 * sx, h / 2, 9.15 * sx, -0.92, 0.92);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(w - 11 * sx, h / 2, 9.15 * sx, Math.PI - 0.92, Math.PI + 0.92);
+    ctx.stroke();
+  }
 
-      if (mode === 'player-match') {
-        if (!matchId || !entityId) {
-          statusEl.textContent = 'Enter Match ID and Player ID';
-          statusEl.style.color = '#b91c1c';
-          return;
-        }
-        path = '/api/match/' + encodeURIComponent(matchId) + '/player/' + encodeURIComponent(entityId) + '/heatmap';
-      } else if (mode === 'team-match') {
-        if (!matchId || !entityId) {
-          statusEl.textContent = 'Enter Match ID and Team ID';
-          statusEl.style.color = '#b91c1c';
-          return;
-        }
-        path = '/api/match/' + encodeURIComponent(matchId) + '/team/' + encodeURIComponent(entityId) + '/heatmap';
-      } else {
-        if (!entityId || !tournamentId || !seasonId) {
-          statusEl.textContent = 'Enter Player ID, Tournament ID, and Season ID';
-          statusEl.style.color = '#b91c1c';
-          return;
-        }
-        path = '/api/player/' + encodeURIComponent(entityId) + '/tournament/' + encodeURIComponent(tournamentId) + '/season/' + encodeURIComponent(seasonId) + '/heatmap';
+  function renderHeatmap() {
+    const w = canvas.width;
+    const h = canvas.height;
+    const radius = Number(radiusInput.value) || 36;
+    const maxOpacity = Number(opacityInput.value) || 0.8;
+    radiusValue.textContent = String(radius);
+    opacityValue.textContent = maxOpacity.toFixed(2);
+
+    ctx.clearRect(0, 0, w, h);
+    drawPitch(w, h);
+
+    if (aggregatedPoints.length > 0) {
+      const off = document.createElement('canvas');
+      off.width = w;
+      off.height = h;
+      const octx = off.getContext('2d');
+
+      const maxCount = Math.max(...aggregatedPoints.map((p) => p.count), 1);
+      // Scale individual stamp alpha so dense team clouds saturate smoothly instead of clipping to solid red.
+      const densityScale = aggregatedPoints.length > 200 ? 0.22 : 0.45;
+
+      for (const p of aggregatedPoints) {
+        const px = (p.x / 100) * w;
+        const py = ((100 - p.y) / 100) * h;
+        const weight = Math.min(1, Math.sqrt(p.count / maxCount) * 0.9 + 0.15) * densityScale;
+        const grad = octx.createRadialGradient(px, py, 0, px, py, radius);
+        grad.addColorStop(0, `rgba(0,0,0,${weight.toFixed(3)})`);
+        grad.addColorStop(0.55, `rgba(0,0,0,${(weight * 0.45).toFixed(3)})`);
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        octx.fillStyle = grad;
+        octx.beginPath();
+        octx.arc(px, py, radius, 0, Math.PI * 2);
+        octx.fill();
       }
 
-      statusEl.textContent = 'Loading heatmap...';
-      statusEl.style.color = '#555';
-      try {
-        var res = await fetch('https://footapi7.p.rapidapi.com' + path, {
-          headers: {
-            'x-rapidapi-host': 'footapi7.p.rapidapi.com',
-            'x-rapidapi-key': apiKey || 'demo'
-          }
-        });
-        if (res.status === 204) {
-          setHeatmapData([]);
-          statusEl.textContent = 'No heatmap data (204)';
-          statusEl.style.color = '#555';
-          return;
-        }
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        var body = await res.json();
-        var pts = pointsFromPayload(body);
-        if (!pts.length && !Array.isArray(body?.heatmap) && !Array.isArray(body?.points) && !Array.isArray(body?.playerPoints)) {
-          throw new Error('Unexpected response');
-        }
-        setHeatmapData(body);
-        statusEl.textContent = 'Loaded ' + convertedData.length + ' locations from API';
-        statusEl.style.color = '#166534';
-      } catch (err) {
-        console.warn('Falling back to demo data:', err);
-        setHeatmapData(defaultData);
-        statusEl.textContent = 'Could not load from API, showing demo data';
-        statusEl.style.color = '#b45309';
+      const img = octx.getImageData(0, 0, w, h);
+      const data = img.data;
+      let peakAlpha = 1;
+      for (let i = 3; i < data.length; i += 4) {
+        if (data[i] > peakAlpha) peakAlpha = data[i];
       }
-    });
+      for (let i = 0; i < data.length; i += 4) {
+        const norm = Math.min(255, Math.round((data[i + 3] / peakAlpha) * 255));
+        if (norm < 12) {
+          data[i + 3] = 0;
+          continue;
+        }
+        const idx = norm * 4;
+        data[i] = COLOR_LUT[idx];
+        data[i + 1] = COLOR_LUT[idx + 1];
+        data[i + 2] = COLOR_LUT[idx + 2];
+        data[i + 3] = Math.round(COLOR_LUT[idx + 3] * maxOpacity);
+      }
+      octx.putImageData(img, 0, 0);
+      ctx.drawImage(off, 0, 0);
 
-    radiusInput?.addEventListener('input', renderHeatmap);
-    opacityInput?.addEventListener('input', renderHeatmap);
+      if (showDotsInput.checked) {
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.strokeStyle = 'rgba(15,23,42,0.8)';
+        ctx.lineWidth = 1;
+        for (const p of aggregatedPoints) {
+          const px = (p.x / 100) * w;
+          const py = ((100 - p.y) / 100) * h;
+          ctx.beginPath();
+          ctx.arc(px, py, 3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+    }
 
-    updateModeInputs();
-    setHeatmapData(defaultData);
-  </script>
+    renderZoneTable();
+  }
+
+  function renderZoneTable() {
+    zoneTableBody.replaceChildren();
+    const bins = new Map();
+    let total = 0;
+    for (const p of aggregatedPoints) {
+      const bx = Math.min(90, Math.max(0, Math.floor(p.x / 10) * 10));
+      const by = Math.min(90, Math.max(0, Math.floor(p.y / 10) * 10));
+      const key = `${bx}–${bx + 10}%, ${by}–${by + 10}%`;
+      bins.set(key, (bins.get(key) || 0) + p.count);
+      total += p.count;
+    }
+    const top = [...bins.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+    for (const [label, cnt] of top) {
+      const tr = document.createElement('tr');
+      const td1 = document.createElement('td');
+      td1.textContent = label;
+      const td2 = document.createElement('td');
+      td2.textContent = String(cnt);
+      const td3 = document.createElement('td');
+      td3.textContent = total ? `${((cnt / total) * 100).toFixed(1)}%` : '0%';
+      tr.append(td1, td2, td3);
+      zoneTableBody.appendChild(tr);
+    }
+  }
+
+  function setHeatmapData(body) {
+    currentBody = body;
+    aggregatedPoints = aggregate(pointsFromPayload(body));
+    const totalTouches = aggregatedPoints.reduce((acc, p) => acc + p.count, 0);
+    figureCaption.textContent = `Full pitch (105m × 68m): ${aggregatedPoints.length} unique locations (${totalTouches} total touches).`;
+    renderHeatmap();
+  }
+
+  function updateModeInputs() {
+    const mode = modeSelect.value;
+    matchField.classList.toggle('hidden', mode === 'player-season');
+    tournamentField.classList.toggle('hidden', mode !== 'player-season');
+    seasonField.classList.toggle('hidden', mode !== 'player-season');
+    if (mode === 'team-match') {
+      entityLabel.textContent = 'Team ID';
+      if (entityIdInput.value === '1106451') entityIdInput.value = '42';
+    } else {
+      entityLabel.textContent = 'Player ID';
+      if (entityIdInput.value === '42') entityIdInput.value = '1106451';
+    }
+  }
+
+  function buildTarget(rawHost, path) {
+    if (rawHost.startsWith('http://') || rawHost.startsWith('https://')) {
+      return { url: rawHost.replace(/\/$/, '') + path, headers: {} };
+    }
+    const key = apiKeyInput.value.trim();
+    return {
+      url: `https://${rawHost}${path}`,
+      headers: {
+        'X-RapidAPI-Host': rawHost,
+        'X-RapidAPI-Key': key || 'YOUR_API_KEY'
+      }
+    };
+  }
+
+  async function loadHeatmap() {
+    const mode = modeSelect.value;
+    const rawHost = hostInput.value.trim() || 'footapi7.p.rapidapi.com';
+    const matchId = matchIdInput.value.trim();
+    const entityId = entityIdInput.value.trim();
+    const tournamentId = tournamentIdInput.value.trim();
+    const seasonId = seasonIdInput.value.trim();
+
+    let path = '';
+    if (mode === 'player-match') {
+      if (!matchId || !entityId) {
+        statusEl.textContent = 'Enter Match ID and Player ID.';
+        return;
+      }
+      path = `/api/match/${encodeURIComponent(matchId)}/player/${encodeURIComponent(entityId)}/heatmap`;
+    } else if (mode === 'team-match') {
+      if (!matchId || !entityId) {
+        statusEl.textContent = 'Enter Match ID and Team ID.';
+        return;
+      }
+      path = `/api/match/${encodeURIComponent(matchId)}/team/${encodeURIComponent(entityId)}/heatmap`;
+    } else {
+      if (!entityId || !tournamentId || !seasonId) {
+        statusEl.textContent = 'Enter Player ID, Tournament ID, and Season ID.';
+        return;
+      }
+      path = `/api/player/${encodeURIComponent(entityId)}/tournament/${encodeURIComponent(tournamentId)}/season/${encodeURIComponent(seasonId)}/heatmap`;
+    }
+
+    statusEl.textContent = `Loading ${path}...`;
+    try {
+      const { url, headers } = buildTarget(rawHost, path);
+      const res = await fetch(url, { headers });
+      if (res.status === 204) {
+        setHeatmapData([]);
+        statusEl.textContent = 'No heatmap data (HTTP 204).';
+        return;
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const body = await res.json();
+      setHeatmapData(body);
+      statusEl.textContent = `Loaded ${aggregatedPoints.length} locations from API.`;
+    } catch (err) {
+      console.warn('API fetch failed, keeping sample:', err);
+      setHeatmapData(presetSelect.value === 'team' ? TEAM_SAMPLE : PLAYER_SAMPLE);
+      statusEl.textContent = `Could not load live data (${err.message}); showing bundled sample.`;
+    }
+  }
+
+  presetSelect.addEventListener('change', () => {
+    const isTeam = presetSelect.value === 'team';
+    setHeatmapData(isTeam ? TEAM_SAMPLE : PLAYER_SAMPLE);
+    statusEl.textContent = isTeam
+      ? 'Showing bundled Team sample: Arsenal (match 16363679).'
+      : 'Showing bundled Player sample: D. Ouattara (match 16363679).';
+  });
+  modeSelect.addEventListener('change', updateModeInputs);
+  loadBtn.addEventListener('click', loadHeatmap);
+  radiusInput.addEventListener('input', renderHeatmap);
+  opacityInput.addEventListener('input', renderHeatmap);
+  showDotsInput.addEventListener('change', renderHeatmap);
+  includeGkInput.addEventListener('change', () => setHeatmapData(currentBody));
+
+  // Keep global helpers documented in Footapi/README.md.
+  window.pointsFromPayload = pointsFromPayload;
+  window.setHeatmapData = setHeatmapData;
+
+  updateModeInputs();
+  setHeatmapData(PLAYER_SAMPLE);
+  statusEl.textContent = 'Showing bundled Player sample: D. Ouattara (match 16363679).';
+</script>
 </body>
 </html>

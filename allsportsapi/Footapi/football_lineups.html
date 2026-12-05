@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Football Lineups</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --md-sys-color-background: #f8f9ff;
+      --md-sys-color-on-background: #191c20;
+      --md-sys-color-surface: #f8f9ff;
+      --md-sys-color-surface-container-lowest: #ffffff;
+      --md-sys-color-surface-container-low: #f2f3fa;
+      --md-sys-color-surface-container: #ecedf4;
+      --md-sys-color-surface-container-high: #e6e8ee;
+      --md-sys-color-surface-container-highest: #e1e2e8;
+      --md-sys-color-on-surface: #191c20;
+      --md-sys-color-on-surface-variant: #43474e;
+      --md-sys-color-outline: #73777f;
+      --md-sys-color-outline-variant: #c3c6cf;
+      --md-sys-color-primary: #0b57d0;
+      --md-sys-color-on-primary: #ffffff;
+      --md-sys-color-primary-container: #d3e3fd;
+      --md-sys-color-on-primary-container: #041e49;
+      --md-sys-color-secondary-container: #dce2f9;
+      --md-sys-color-on-secondary-container: #141b2c;
+      --md-sys-color-error-container: #ffdad6;
+      --md-sys-color-on-error-container: #410002;
+      --target-size: 40px;
+      accent-color: var(--md-sys-color-primary);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --md-sys-color-background: #111318;
+        --md-sys-color-on-background: #e2e2e9;
+        --md-sys-color-surface: #111318;
+        --md-sys-color-surface-container-lowest: #0c0e13;
+        --md-sys-color-surface-container-low: #191c20;
+        --md-sys-color-surface-container: #1d2024;
+        --md-sys-color-surface-container-high: #282a2f;
+        --md-sys-color-surface-container-highest: #33353a;
+        --md-sys-color-on-surface: #e2e2e9;
+        --md-sys-color-on-surface-variant: #c3c6cf;
+        --md-sys-color-outline: #8d9199;
+        --md-sys-color-outline-variant: #43474e;
+        --md-sys-color-primary: #a8c7fa;
+        --md-sys-color-on-primary: #062e6f;
+        --md-sys-color-primary-container: #0842a0;
+        --md-sys-color-on-primary-container: #d3e3fd;
+        --md-sys-color-secondary-container: #3e4759;
+        --md-sys-color-on-secondary-container: #dae2f9;
+        --md-sys-color-error-container: #93000a;
+        --md-sys-color-on-error-container: #ffdad6;
+      }
+    }
+    @media (pointer: coarse) {
+      :root { --target-size: 44px; }
+    }
+    :where(*, *::before, *::after) { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--md-sys-color-background);
+      color: var(--md-sys-color-on-background);
+      line-height: 1.5;
+      overflow-wrap: break-word;
+    }
+    header, main, footer {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 16px 20px;
+    }
+    header {
+      padding-top: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.5rem;
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--md-sys-color-on-surface);
+      text-wrap: balance;
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface);
+    }
+    h3 {
+      margin: 12px 0 6px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 0.875rem;
+    }
+    .panel {
+      background: var(--md-sys-color-surface-container-low);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    input, button {
+      font: inherit;
+      font-size: 0.875rem;
+      min-block-size: var(--target-size);
+      min-inline-size: var(--target-size);
+    }
+    input {
+      border-radius: 8px;
+      border: 1px solid var(--md-sys-color-outline);
+      padding: 8px 12px;
+      background: var(--md-sys-color-surface-container-lowest);
+      color: var(--md-sys-color-on-surface);
+    }
+    input:hover { border-color: var(--md-sys-color-on-surface); }
+    button {
+      cursor: pointer;
+      border-radius: 9999px;
+      border: none;
+      padding: 0 22px;
+      background: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      transition: filter 120ms ease, background-color 120ms ease;
+    }
+    button:hover:not(:disabled) { filter: brightness(0.94); }
+    button.btn-toggle {
+      background: transparent;
+      border: 1px solid var(--md-sys-color-outline);
+      color: var(--md-sys-color-on-surface-variant);
+      padding: 0 16px;
+    }
+    button.btn-toggle:hover:not(:disabled) {
+      background: var(--md-sys-color-surface-container-high);
+      filter: none;
+    }
+    button.btn-toggle[aria-pressed="true"] {
+      background: var(--md-sys-color-secondary-container);
+      border-color: transparent;
+      color: var(--md-sys-color-on-secondary-container);
+      font-weight: 600;
+    }
+    :where(button, input, summary, a, [tabindex="0"]):focus-visible {
+      outline: 2px solid var(--md-sys-color-primary);
+      outline-offset: 2px;
+    }
+    .security-note {
+      margin: 12px 0 0;
+      font-size: 0.8rem;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    .status-line {
+      margin: 8px 0 0;
+      font-size: 0.86rem;
+      min-height: 1.3em;
+      color: var(--md-sys-color-on-surface);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--md-sys-color-surface-container);
+      border-radius: 12px;
+      padding: 12px 16px;
+    }
+    .kpi-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    .kpi-value {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--md-sys-color-on-surface);
+      margin-top: 2px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    figure {
+      margin: 0;
+      background: var(--md-sys-color-surface-container);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .pitch-header {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--md-sys-color-on-surface-variant);
+      margin-bottom: 8px;
+    }
+    svg.pitch {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+    }
+    figcaption {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    .detail-box {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--md-sys-color-surface-container);
+      color: var(--md-sys-color-on-surface);
+      font-size: 0.875rem;
+      min-height: 2.75rem;
+    }
+    .sides-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .side-card {
+      background: var(--md-sys-color-surface-container);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .bench-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .bench-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      border-radius: 12px;
+      background: var(--md-sys-color-surface-container-lowest);
+      color: var(--md-sys-color-on-surface);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      font-weight: 500;
+      padding: 6px 12px;
+    }
+    .bench-btn:hover:not(:disabled) {
+      background: var(--md-sys-color-surface-container-high);
+      filter: none;
+    }
+    .bench-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .bench-num {
+      display: inline-block;
+      min-width: 24px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.78rem;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--md-sys-color-secondary-container);
+      color: var(--md-sys-color-on-secondary-container);
+    }
+    .bench-meta {
+      font-size: 0.78rem;
+      color: var(--md-sys-color-on-surface-variant);
+      white-space: nowrap;
+    }
+    .missing-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--md-sys-color-error-container);
+      color: var(--md-sys-color-on-error-container);
+      font-size: 0.82rem;
+    }
+    .missing-reason { font-weight: 500; text-align: right; }
+    details {
+      margin-top: 14px;
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 12px;
+      background: var(--md-sys-color-surface-container);
+      padding: 8px 16px;
+    }
+    summary { cursor: pointer; font-weight: 500; padding: 4px 0; }
+    .table-wrap { overflow-x: auto; margin-top: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--md-sys-color-outline-variant);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      color: var(--md-sys-color-on-surface-variant);
+      font-weight: 500;
+    }
+    code {
+      font-size: 0.84em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--md-sys-color-surface-container-high);
+    }
+    footer {
+      border-top: 1px solid var(--md-sys-color-outline-variant);
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 0.8rem;
+    }
+    a {
+      color: var(--md-sys-color-primary);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Football Lineups</h1>
+  <p class="subtitle">Starting formations, substitutes, and missing players from <code>/api/match/{id}/lineups</code>.</p>
+</header>
+
+<main>
+  <section class="panel" aria-label="Lineups API loader">
+    <form id="loaderForm" class="form-grid">
+      <div class="field">
+        <label for="hostInput">API Host or Proxy URL</label>
+        <input id="hostInput" type="text" value="footapi7.p.rapidapi.com" list="hostPresets" autocomplete="off">
+        <datalist id="hostPresets">
+          <option value="footapi7.p.rapidapi.com">
+          <option value="allsportsapi2.p.rapidapi.com">
+          <option value="http://localhost:3000">
+        </datalist>
+      </div>
+      <div class="field">
+        <label for="apiKeyInput">RapidAPI Key (blank if using proxy)</label>
+        <input id="apiKeyInput" type="password" placeholder="Optional with local proxy" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="matchIdInput">Match ID</label>
+        <input id="matchIdInput" type="text" value="16363679" inputmode="numeric">
+      </div>
+      <div class="field">
+        <button id="loadBtn" type="submit">Load Lineups</button>
+      </div>
+    </form>
+    <p class="security-note">
+      Keep <code>X-RapidAPI-Key</code> on your backend in production — use a proxy such as <code>http://localhost:3000</code> (see <a href="../Examples/server_proxy_express.js">Express proxy</a>). Player/team photos are not for commercial apps; tactical coordinates and stats are covered in <a href="../../README.md#commercial-use-of-the-data">Commercial use of the data</a>.
+    </p>
+    <p id="statusLine" class="status-line" role="status" aria-live="polite">Loaded bundled sample: Brentford 1–1 Arsenal (Match 16363679).</p>
+  </section>
+
+  <section class="panel" aria-label="Tactical lineup pitch">
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Lineup Status</div>
+        <div id="statStatus" class="kpi-value">—</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Home Formation &amp; Avg Rating</div>
+        <div id="statHomeFormation" class="kpi-value">—</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Away Formation &amp; Avg Rating</div>
+        <div id="statAwayFormation" class="kpi-value">—</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Subs Used / Unavailable</div>
+        <div id="statBenchMissing" class="kpi-value">—</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="btn-group" role="group" aria-label="Pitch view filter">
+        <button id="viewBothBtn" type="button" class="btn-toggle" aria-pressed="true">Both XIs</button>
+        <button id="viewHomeBtn" type="button" class="btn-toggle" aria-pressed="false">Home XI</button>
+        <button id="viewAwayBtn" type="button" class="btn-toggle" aria-pressed="false">Away XI</button>
+      </div>
+      <button id="resetBtn" type="button" class="btn-toggle">Reset Sample</button>
+    </div>
+
+    <figure>
+      <div class="pitch-header">
+        <span id="pitchHomeLabel">Home: Brentford (4-4-2) →</span>
+        <span id="pitchHint">Starters ordered [1, ...formation] right flank → left flank</span>
+        <span id="pitchAwayLabel">← Away: Arsenal (4-2-3-1)</span>
+      </div>
+      <svg id="pitchSvg" class="pitch" viewBox="0 0 1050 680" role="img" aria-labelledby="pitchTitle pitchDesc">
+        <title id="pitchTitle">Football tactical lineups pitch</title>
+        <desc id="pitchDesc">Horizontal 105m by 68m pitch showing starting XI formations, shirt numbers, kit colors, ratings, goals, cards, and substitutions.</desc>
+        <rect x="0" y="0" width="1050" height="680" fill="#14532d"></rect>
+        <g id="pitchStripes" opacity="0.22" fill="#166534">
+          <rect x="105" y="0" width="105" height="680"></rect>
+          <rect x="315" y="0" width="105" height="680"></rect>
+          <rect x="525" y="0" width="105" height="680"></rect>
+          <rect x="735" y="0" width="105" height="680"></rect>
+          <rect x="945" y="0" width="105" height="680"></rect>
+        </g>
+        <g fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2.5">
+          <rect x="20" y="20" width="1010" height="640"></rect>
+          <line x1="525" y1="20" x2="525" y2="660"></line>
+          <circle cx="525" cy="340" r="91.5"></circle>
+          <circle cx="525" cy="340" r="3" fill="rgba(255,255,255,0.6)"></circle>
+          <rect x="20" y="138.4" width="165" height="403.2"></rect>
+          <rect x="20" y="248.4" width="55" height="183.2"></rect>
+          <circle cx="130" cy="340" r="3" fill="rgba(255,255,255,0.6)"></circle>
+          <path d="M 185 266.8 A 91.5 91.5 0 0 1 185 413.2"></path>
+          <rect x="865" y="138.4" width="165" height="403.2"></rect>
+          <rect x="975" y="248.4" width="55" height="183.2"></rect>
+          <circle cx="920" cy="340" r="3" fill="rgba(255,255,255,0.6)"></circle>
+          <path d="M 865 266.8 A 91.5 91.5 0 0 0 865 413.2"></path>
+          <rect x="10" y="303.4" width="10" height="73.2" stroke-width="2"></rect>
+          <rect x="1030" y="303.4" width="10" height="73.2" stroke-width="2"></rect>
+        </g>
+        <g id="tokensLayer"></g>
+      </svg>
+      <figcaption>Select or focus any player on the pitch or bench to inspect minutes, rating, goals, xG, passes, and defensive actions.</figcaption>
+    </figure>
+
+    <div id="playerDetailBox" class="detail-box" aria-live="polite">
+      Select any player on the pitch or substitutes bench to inspect full match statistics.
+    </div>
+
+    <div class="sides-grid">
+      <section class="side-card" aria-labelledby="homeBenchHeading">
+        <h2 id="homeBenchHeading">Home Substitutes &amp; Missing</h2>
+        <h3>Substitutes</h3>
+        <ul id="homeBenchList" class="bench-list"></ul>
+        <h3>Missing / Doubtful</h3>
+        <ul id="homeMissingList" class="bench-list"></ul>
+      </section>
+      <section class="side-card" aria-labelledby="awayBenchHeading">
+        <h2 id="awayBenchHeading">Away Substitutes &amp; Missing</h2>
+        <h3>Substitutes</h3>
+        <ul id="awayBenchList" class="bench-list"></ul>
+        <h3>Missing / Doubtful</h3>
+        <ul id="awayMissingList" class="bench-list"></ul>
+      </section>
+    </div>
+
+    <details>
+      <summary>Squad statistics</summary>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Team</th>
+              <th>Role</th>
+              <th>#</th>
+              <th>Player</th>
+              <th>Pos</th>
+              <th>Min</th>
+              <th>Rating</th>
+              <th>G</th>
+              <th>A</th>
+              <th>Shots</th>
+              <th>xG</th>
+              <th>Passes</th>
+              <th>Touches</th>
+            </tr>
+          </thead>
+          <tbody id="squadTableBody"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+</main>
+
+<footer>
+  See <a href="README.md">Footapi README</a> and <a href="../Models/Lineups.md">Lineups model</a> for formation row ordering, kit colors, and status handling.
+</footer>
+
+<script>
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+const SAMPLE_BUNDLE = {
+  match: {
+    id: 16363679,
+    tournament: 'Premier League',
+    homeTeam: { id: 50, name: 'Brentford', shortName: 'Brentford' },
+    awayTeam: { id: 42, name: 'Arsenal', shortName: 'Arsenal' },
+    homeScore: 1,
+    awayScore: 1,
+    status: 'Ended',
+  },
+  lineups: {
+    confirmed: true,
+    statisticalVersion: 3,
+    home: {
+      formation: '4-4-2',
+      playerColor: { primary: 'ff0000', number: '000000', outline: 'ff0000', fancyNumber: 'ffffff' },
+      goalkeeperColor: { primary: 'c597c6', number: '080808', outline: 'c597c6', fancyNumber: 'ffffff' },
+      players: [
+        { player: { id: 827362, name: 'Caoimhin Kelleher', shortName: 'C. Kelleher', position: 'G', country: { alpha2: 'IE', name: 'Ireland' }, height: 188 }, teamId: 50, shirtNumber: 1, jerseyNumber: '1', position: 'G', substitute: false, statistics: { rating: 7.8, minutesPlayed: 90, goals: 0, goalAssist: 0, totalShots: 0, onTargetScoringAttempt: 0, expectedAssists: 0.00270739, totalPass: 58, accuratePass: 41, touches: 67, totalTackle: 0, interceptionWon: 0, saves: 4, fouls: 0, wasFouled: 0 } },
+        { player: { id: 1137431, name: 'Michael Kayode', shortName: 'M. Kayode', position: 'D', country: { alpha2: 'IT', name: 'Italy' }, height: 179 }, teamId: 50, shirtNumber: 33, jerseyNumber: '33', position: 'D', substitute: false, statistics: { rating: 7.3, minutesPlayed: 88, goals: 0, goalAssist: 0, totalShots: 0, onTargetScoringAttempt: 0, expectedAssists: 0.255673, totalPass: 27, accuratePass: 23, keyPass: 1, touches: 57, totalTackle: 0, interceptionWon: 0, saves: 0, fouls: 1, wasFouled: 1 } },
+        { player: { id: 576384, name: 'Kristoffer Ajer', shortName: 'K. Ajer', position: 'D', country: { alpha2: 'NO', name: 'Norway' }, height: 196 }, teamId: 50, shirtNumber: 20, jerseyNumber: '20', position: 'D', substitute: false, statistics: { rating: 6.8, minutesPlayed: 90, goals: 0, goalAssist: 0, totalShots: 0, onTargetScoringAttempt: 0, expectedAssists: 0.00321643, totalPass: 38, accuratePass: 29, touches: 46, totalTackle: 1, interceptionWon: 1, saves: 0, fouls: 0, wasFouled: 1 } },
+        { player: { id: 924378, name: 'Sepp van den Berg', shortName: 'S. van den Berg', position: 'D', country: { alpha2: 'NL', name: 'Netherlands' }, height: 192 }, teamId: 50, shirtNumber: 4, jerseyNumber: '4', position: 'D', substitute: false, statistics: { rating: 6.2, minutesPlayed: 90, goals: 0, goalAssist: 0, totalShots: 0, onTargetScoringAttempt: 0, expectedAssists: 0.00500005, totalPass: 57, accuratePass: 51, touches: 64, totalTackle: 0, interceptionWon: 3, saves: 0, fouls: 0, wasFouled: 0 } },
+        { player: { id: 972421, name: 'Keane Lewis-Potter', shortName: 'K. Lewis-Potter', position: 'D', country: { alpha2: 'EN', name: 'England' }, height: 170 }, teamId: 50, shirtNumber: 23, jerseyNumber: '23', position: 'D', substitute: false, statistics: { rating: 6.7, minutesPlayed: 79, goals: 0, goalAssist: 0, totalShots: 3, onTargetScoringAttempt: 1, expectedGoals: 0.1918, expectedAssists: 0.202668, totalPass: 35, accuratePass: 26, keyPass: 2, touches: 53, totalTackle: 1, interceptionWon: 0, saves: 0, fouls: 1, wasFouled: 0 } },
+        { player: { id: 1020680, name: 'Jaidon Anthony', shortName: 'J. Anthony', position: 'M', country: { alpha2: 'EN', name: 'England' }, height: 177 }, teamId: 50, shirtNumber: 19, jerseyNumber: '19', position: 'M', substitute: false, statistics: { rating: 7.2, minutesPlayed: 79, goals: 0, goalAssist: 0, totalShots: 1, onTargetScoringAttempt: 0, expectedGoals: 0.0594, expectedAssists: 0.0338995, totalPass: 22, accuratePass: 17, keyPass: 2, touches: 43, totalTackle: 0, interceptionWon: 0, saves: 0, fouls: 1, wasFouled: 2 } },
+        { player: { id: 1064697, name: 'Mamadou Sangare', shortName: 'M. Sangare', position: 'M', country: { alpha2: 'ML', name: 'Mali' }, height: 181 }, teamId: 50, shirtNumber: 18, jerseyNumber: '18', position: 'M', substitute: false, statistics: { rating: 7.2, minutesPlayed: 65, goals: 0, goalAssist: 0, totalShots: 1, onTargetScoringAttempt: 0, expectedGoals: 0.0283, expectedAssists: 0.0148763, totalPass: 34, accuratePass: 27, touches: 43, totalTackle: 3, interceptionWon: 0, saves: 0, fouls: 0, wasFouled: 0 } },
+        { player: { id: 814873, name: 'Vitaly Janelt', shortName: 'V. Janelt', position: 'M', country: { alpha2: 'DE', name: 'Germany' }, height: 184 }, teamId: 50, shirtNumber: 27, jerseyNumber: '27', position: 'M', substitute: false, captain: true, statistics: { rating: 7.1, minutesPlayed: 90, goals: 0, goalAssist: 0, totalShots: 1, onTargetScoringAttempt: 0, expectedGoals: 0.0612, expectedAssists: 0.00725155, totalPass: 40, accuratePass: 35, touches: 51, totalTackle: 2, interceptionWon: 0, saves: 0, fouls: 1, wasFouled: 2 } },
+        { player: { id: 907072, name: 'Mikkel Damsgaard', shortName: 'M. Damsgaard', position: 'M', country: { alpha2: 'DK', name: 'Denmark' }, height: 180 }, teamId: 50, shirtNumber: 24, jerseyNumber: '24', position: 'M', substitute: false, statistics: { rating: 6.3, minutesPlayed: 90, goals: 0, goalAssist: 0, totalShots: 1, onTargetScoringAttempt: 0, expectedGoals: 0.1407, expectedAssists: 0.0217134, totalPass: 56, accuratePass: 43, touches: 72, totalTackle: 0, interceptionWon: 2, saves: 0, fouls: 1, wasFouled: 1 } },
+        { player: { id: 1106451, name: 'Dango Ouattara', shortName: 'D. Ouattara', position: 'M', country: { alpha2: 'BF', name: 'Burkina Faso' }, height: 177 }, teamId: 50, shirtNumber: 11, jerseyNumber: '11', position: 'F', substitute: false, statistics: { rating: 8.4, minutesPlayed: 90, goals: 1, goalAssist: 0, totalShots: 3, onTargetScoringAttempt: 1, expectedGoals: 0.599, expectedAssists: 0.100181, totalPass: 17, accuratePass: 7, keyPass: 4, touches: 44, totalTackle: 3, interceptionWon: 1, saves: 0, fouls: 0, wasFouled: 3 } },
+        { player: { id: 1006387, name: 'Kevin Schade', shortName: 'K. Schade', position: 'M', country: { alpha2: 'DE', name: 'Germany' }, height: 183 }, teamId: 50, shirtNumber: 7, jerseyNumber: '7', position: 'F', substitute: false, statistics: { rating: 6.8, minutesPlayed: 90, goals: 0, goalAssist: 0, totalShots: 3, onTargetScoringAttempt: 2, expectedGoals: 0.3343, expectedAssists: 0.42466, totalPass: 14, accuratePass: 9, keyPass: 2, touches: 27, totalTackle: 0, interceptionWon: 0, saves: 0, fouls: 2, wasFouled: 0 } },
+        { player: { id: 1031258, name: 'Yehor Yarmoliuk', shortName: 'Y. Yarmoliuk', position: 'M', country: { alpha2: 'UA', name: 'Ukraine' }, height: 180 }, teamId: 50, shirtNumber: 6, jerseyNumber: '6', position: 'M', substitute: true, statistics: { rating: 6.6, minutesPlayed: 25, goals: 0, goalAssist: 0, totalShots: 0, onTargetScoringAttempt: 0, expectedAssists: 0.0043128, totalPass: 25, accuratePass: 24, touches: 29, totalTackle: 0, interceptionWon: 0, saves: 0, fouls: 0, wasFouled: 0 } },
+        { player: { id: 1471764, name: 'El Hadji Malick Diouf', shortName: 'E. H. M. Diouf', position: 'D', country: { alpha2: 'SN', name: 'Senegal' }, height: 183 }, teamId: 50, shirtNumber: 25, jerseyNumber: '25', position: 'D', substitute: true, statistics: { rating: 6.7, minutesPlayed: 11, goals: 0, goalAssist: 0, totalShots: 0, onTargetScoringAttempt: 0, expectedAssists: 0.00083408, totalPass: 4, accuratePass: 3, touches: 9, totalTackle: 0, interceptionWon: 0, saves: 0, fouls: 0, wasFouled: 1 } },
+        { player: { id: 799251, name: 'Mathias Jensen', shortName: 'M. Jensen', position: 'M', country: { alpha2: 'DK', name: 'Denmark' }, height: 180 }, teamId: 50, shirtNumber: 8, jerseyNumber: '8', position: 'M', substitute: true, statistics: { rating: 6.7, minutesPlayed: 11, goals: 0, goalAssist: 0, totalShots: 0, onTargetScoringAttempt: 0, expectedAssists: 0.00706287, totalPass: 10, accuratePass: 10, touches: 10, totalTackle: 0, interceptionWon: 0, saves: 0, fouls: 0, wasFouled: 0 } },
+        { player: { id: 991604, name: 'Fabio Carvalho', shortName: 'F. Carvalho', position: 'F', country: { alpha2: 'PT', name: 'Portugal' }, height: 170 }, teamId: 50, shirtNumber: 14, jerseyNumber: '14', position: 'M', substitute: true, statistics: { minutesPlayed: 2, goals: 0, goalAssist: 1, totalShots: 0, onTargetScoringAttempt: 0, expectedAssists: 0.142164, totalPass: 2, accuratePass: 2, keyPass: 1, touches: 3, totalTackle: 0, interceptionWon: 0, saves: 0, fouls: 1, wasFouled: 0 } },
+        { player: { id: 1005959, name: 'Hákon Rafn Valdimarsson', shortName: 'H. R. Valdimarsson', position: 'G', country: { alpha2: 'IS', name: 'Iceland' }, height: 195 }, teamId: 50, shirtNumber: 12, jerseyNumber: '12', position: 'G', substitute: true, statistics: { totalShots: 0 } },
+        { player: { id: 1474198, name: 'Jannik Schuster', shortName: 'J. Schuster', position: 'D', country: { alpha2: 'AT', name: 'Austria' }, height: 190 }, teamId: 50, shirtNumber: 44, jerseyNumber: '44', position: 'D', substitute: true, statistics: { totalShots: 0 } },
+        { player: { id: 1470532, name: 'Benjamin Fredrick', shortName: 'B. Fredrick', position: 'D', country: { alpha2: 'NG', name: 'Nigeria' }, height: 187 }, teamId: 50, shirtNumber: 48, jerseyNumber: '48', position: 'D', substitute: true, statistics: { totalShots: 0 } },
+        { player: { id: 856260, name: 'Josh Dasilva', shortName: 'J. Dasilva', position: 'M', country: { alpha2: 'EN', name: 'England' }, height: 184 }, teamId: 50, shirtNumber: 10, jerseyNumber: '10', position: 'M', substitute: true, statistics: { totalShots: 0 } },
+        { player: { id: 1514747, name: 'Gustavo Nunes', shortName: 'Gustavo Nunes', position: 'F', country: { alpha2: 'BR', name: 'Brazil' }, height: 173 }, teamId: 50, shirtNumber: 39, jerseyNumber: '39', position: 'F', substitute: true, statistics: { totalShots: 0 } },
+      ],
+      missingPlayers: [
+        { player: { id: 1016907, name: 'Igor Thiago', shortName: 'I. Thiago', position: 'F' }, type: 'missing', reason: 13, description: 'red_card_suspension', expectedEndDate: '2026-12-02T23:15:00+00:00' },
+        { player: { id: 966869, name: 'Aaron Hickey', shortName: 'A. Hickey', position: 'D' }, type: 'missing', reason: 1, description: 'Hamstring Injury', expectedEndDate: '2026-12-31T00:00:00+00:00' },
+        { player: { id: 1126692, name: 'Antoni Milambo', shortName: 'A. Milambo', position: 'M' }, type: 'missing', reason: 1, description: 'Cruciate Ligament Injury', expectedEndDate: '2026-12-31T00:00:00+00:00' },
+        { player: { id: 113956, name: 'Callum Wilson', shortName: 'C. Wilson', position: 'F' }, type: 'missing', reason: 1, description: 'Foot Injury', expectedEndDate: '2026-12-13T00:00:00+00:00' },
+        { player: { id: 1403098, name: 'Kaye Furo', shortName: 'K. I. Furo', position: 'F' }, type: 'missing', reason: 1, description: 'Knee Surgery', expectedEndDate: '2026-12-10T00:00:00+00:00' },
+        { player: { id: 958916, name: 'Nathan Collins', shortName: 'N. Collins', position: 'D' }, type: 'missing', reason: 1, description: 'Knee Injury', expectedEndDate: '2027-01-10T00:00:00+00:00' },
+        { player: { id: 599128, name: 'Rico Henry', shortName: 'R. Henry', position: 'D' }, type: 'missing', reason: 1, description: 'Muscle Injury', expectedEndDate: '2026-12-10T00:00:00+00:00' },
+      ],
+    },
+    away: {
+      formation: '4-2-3-1',
+      playerColor: { primary: 'faefc7', number: 'c3c4c2', outline: 'faefc7', fancyNumber: '222226' },
+      goalkeeperColor: { primary: 'e859f6', number: '040404', outline: 'e859f6', fancyNumber: '222226' },
+      players: [
+        { player: { id: 581310, name: 'David Raya', shortName: 'D. Raya', position: 'G', country: { alpha2: 'ES', name: 'Spain' }, height: 186 }, teamId: 42, shirtNumber: 1, jerseyNumber: '1', position: 'G', substitute: false, statistics: { rating: 7.1, minutesPlayed: 90, goals: 0, goalAssist: 0, totalShots: 0, onTargetScoringAttempt: 0, expectedAssists: 0.00101943, totalPass: 34, accuratePass: 20, touches: 50, totalTackle: 0, interceptionWon: 1, saves: 2, fouls: 0, wasFouled: 1 } },
+        { player: { id: 846036, name: 'Ben White', shortName: 'B. White', position: 'D', country: { alpha2: 'EN', name: 'England' }, height: 186 }, teamId: 42, shirtNumber: 4, jerseyNumber: '4', position: 'D', substitute: false, statistics: { rating: 7.9, minutesPlayed: 61, goals: 0, goalAssist: 0, totalShots: 0, onTargetScoringAttempt: 0, expectedAssists: 0.442142, totalPass: 32, accuratePass: 28, keyPass: 1, touches: 46, totalTackle: 1, interceptionWon: 1, saves: 0, fouls: 0, wasFouled: 0 } },
+        { player: { id: 941168, name: 'William Saliba', shortName: 'W. Saliba', position: 'D', country: { alpha2: 'FR', name: 'France' }, height: 193 }, teamId: 42, shirtNumber: 2, jerseyNumber: '2', position: 'D', substitute: false, statistics: { rating: 6.4, minutesPlayed: 90, goals: 0, goalAssist: 0, totalShots: 1, onTargetScoringAttempt: 0, expectedGoals: 0.2569, expectedAssists: 0.00497523, totalPass: 54, accuratePass: 48, touches: 75, totalTackle: 1, interceptionWon: 3, saves: 0, fouls: 2, wasFouled: 0 } },
+        { player: { id: 869792, name: 'Gabriel Magalhães', shortName: 'G. Magalhães', position: 'D', country: { alpha2: 'BR', name: 'Brazil' }, height: 190 }, teamId: 42, shirtNumber: 6, jerseyNumber: '6', position: 'D', substitute: false, statistics: { rating: 6.8, minutesPlayed: 90, goals: 0, goalAssist: 0, totalShots: 2, onTargetScoringAttempt: 0, expectedGoals: 0.5354, expectedAssists: 0.00735874, totalPass: 40, accuratePass: 34, keyPass: 1, touches: 56, totalTackle: 0, interceptionWon: 1, saves: 0, fouls: 1, wasFouled: 0 } },
+        { player: { id: 1002837, name: 'Piero Hincapié', shortName: 'P. Hincapié', position: 'D', country: { alpha2: 'EC', name: 'Ecuador' }, height: 184 }, teamId: 42, shirtNumber: 5, jerseyNumber: '5', position: 'D', substitute: false, statistics: { rating: 6.6, minutesPlayed: 90, goals: 0, goalAssist: 0, totalShots: 0, onTargetScoringAttempt: 0, expectedAssists: 0.0933688, totalPass: 38, accuratePass: 22, keyPass: 1, touches: 56, totalTackle: 3, interceptionWon: 0, saves: 0, fouls: 0, wasFouled: 0 } },
+        { player: { id: 866469, name: 'Bruno Guimarães', shortName: 'B. Guimarães', position: 'M', country: { alpha2: 'BR', name: 'Brazil' }, height: 182 }, teamId: 42, shirtNumber: 39, jerseyNumber: '39', position: 'M', substitute: false, statistics: { rating: 6.9, minutesPlayed: 61, goals: 0, goalAssist: 0, totalShots: 1, onTargetScoringAttempt: 0, expectedGoals: 0.0506, expectedAssists: 0.0619081, totalPass: 41, accuratePass: 37, keyPass: 2, touches: 51, totalTackle: 2, interceptionWon: 0, saves: 0, fouls: 2, wasFouled: 0 } },
+        { player: { id: 592010, name: 'Mikel Merino', shortName: 'M. Merino', position: 'M', country: { alpha2: 'ES', name: 'Spain' }, height: 188 }, teamId: 42, shirtNumber: 23, jerseyNumber: '23', position: 'M', substitute: false, statistics: { rating: 7.1, minutesPlayed: 79, goals: 0, goalAssist: 0, totalShots: 2, onTargetScoringAttempt: 2, expectedGoals: 0.6821, expectedAssists: 0.0417618, totalPass: 36, accuratePass: 32, touches: 48, totalTackle: 2, interceptionWon: 0, saves: 0, fouls: 2, wasFouled: 1 } },
+        { player: { id: 966547, name: 'Noni Madueke', shortName: 'N. Madueke', position: 'F', country: { alpha2: 'EN', name: 'England' }, height: 182 }, teamId: 42, shirtNumber: 20, jerseyNumber: '20', position: 'M', substitute: false, statistics: { rating: 7.2, minutesPlayed: 79, goals: 0, goalAssist: 0, totalShots: 1, onTargetScoringAttempt: 1, expectedGoals: 0.0766, expectedAssists: 0.116588, totalPass: 26, accuratePass: 21, keyPass: 1, touches: 48, totalTackle: 2, interceptionWon: 1, saves: 0, fouls: 1, wasFouled: 2 } },
+        { player: { id: 547410, name: 'Martin Ødegaard', shortName: 'M. Ødegaard', position: 'M', country: { alpha2: 'NO', name: 'Norway' }, height: 178 }, teamId: 42, shirtNumber: 8, jerseyNumber: '8', position: 'M', substitute: false, captain: true, statistics: { rating: 8, minutesPlayed: 90, goals: 0, goalAssist: 0, totalShots: 3, onTargetScoringAttempt: 0, expectedGoals: 0.1598, expectedAssists: 0.399831, totalPass: 56, accuratePass: 51, keyPass: 4, touches: 68, totalTackle: 0, interceptionWon: 0, saves: 0, fouls: 0, wasFouled: 0 } },
+        { player: { id: 864921, name: 'Eberechi Eze', shortName: 'E. Eze', position: 'M', country: { alpha2: 'EN', name: 'England' }, height: 178 }, teamId: 42, shirtNumber: 10, jerseyNumber: '10', position: 'M', substitute: false, statistics: { rating: 8.1, minutesPlayed: 90, goals: 1, goalAssist: 0, totalShots: 5, onTargetScoringAttempt: 2, expectedGoals: 0.8659, expectedAssists: 0.0573011, totalPass: 25, accuratePass: 21, touches: 45, totalTackle: 3, interceptionWon: 0, saves: 0, fouls: 0, wasFouled: 2 } },
+        { player: { id: 804508, name: 'Viktor Gyökeres', shortName: 'V. Gyökeres', position: 'F', country: { alpha2: 'SE', name: 'Sweden' }, height: 187 }, teamId: 42, shirtNumber: 14, jerseyNumber: '14', position: 'F', substitute: false, statistics: { rating: 7.4, minutesPlayed: 85, goals: 0, goalAssist: 0, totalShots: 2, onTargetScoringAttempt: 1, expectedGoals: 0.2766, expectedAssists: 0.637464, totalPass: 18, accuratePass: 15, keyPass: 3, touches: 30, totalTackle: 0, interceptionWon: 0, saves: 0, fouls: 1, wasFouled: 0 } },
+        { player: { id: 958959, name: 'Jurriën Timber', shortName: 'J. Timber', position: 'D', country: { alpha2: 'NL', name: 'Netherlands' }, height: 179 }, teamId: 42, shirtNumber: 12, jerseyNumber: '12', position: 'D', substitute: true, statistics: { rating: 6.2, minutesPlayed: 29, goals: 0, goalAssist: 0, totalShots: 0, onTargetScoringAttempt: 0, expectedAssists: 0.00885505, totalPass: 9, accuratePass: 6, touches: 13, totalTackle: 0, interceptionWon: 1, saves: 0, fouls: 0, wasFouled: 0 } },
+        { player: { id: 856714, name: 'Declan Rice', shortName: 'D. Rice', position: 'M', country: { alpha2: 'EN', name: 'England' }, height: 188 }, teamId: 42, shirtNumber: 41, jerseyNumber: '41', position: 'M', substitute: true, statistics: { rating: 6.6, minutesPlayed: 29, goals: 0, goalAssist: 0, totalShots: 0, onTargetScoringAttempt: 0, expectedAssists: 0.0427871, totalPass: 23, accuratePass: 20, touches: 26, totalTackle: 0, interceptionWon: 0, saves: 0, fouls: 0, wasFouled: 0 } },
+        { player: { id: 1423711, name: 'Myles Lewis-Skelly', shortName: 'M. Lewis-Skelly', position: 'D', country: { alpha2: 'EN', name: 'England' }, height: 178 }, teamId: 42, shirtNumber: 49, jerseyNumber: '49', position: 'D', substitute: true, statistics: { rating: 6.3, minutesPlayed: 11, goals: 0, goalAssist: 0, totalShots: 0, onTargetScoringAttempt: 0, expectedAssists: 0.00060084, totalPass: 3, accuratePass: 3, touches: 6, totalTackle: 0, interceptionWon: 0, saves: 0, fouls: 1, wasFouled: 1 } },
+        { player: { id: 1031259, name: 'Christos Tzolis', shortName: 'C. Tzolis', position: 'M', country: { alpha2: 'GR', name: 'Greece' }, height: 180 }, teamId: 42, shirtNumber: 17, jerseyNumber: '17', position: 'F', substitute: true, statistics: { rating: 6.6, minutesPlayed: 11, goals: 0, goalAssist: 0, totalShots: 0, onTargetScoringAttempt: 0, expectedAssists: 0.00635617, totalPass: 4, accuratePass: 2, touches: 5, totalTackle: 0, interceptionWon: 0, saves: 0, fouls: 1, wasFouled: 0 } },
+        { player: { id: 836705, name: 'Kai Havertz', shortName: 'K. Havertz', position: 'F', country: { alpha2: 'DE', name: 'Germany' }, height: 193 }, teamId: 42, shirtNumber: 29, jerseyNumber: '29', position: 'F', substitute: true, statistics: { rating: 6.4, minutesPlayed: 10, goals: 0, goalAssist: 0, totalShots: 0, onTargetScoringAttempt: 0, expectedAssists: 0.00760265, totalPass: 3, accuratePass: 3, touches: 8, totalTackle: 0, interceptionWon: 0, saves: 0, fouls: 0, wasFouled: 1 } },
+        { player: { id: 232422, name: 'Kepa Arrizabalaga', shortName: 'K. Arrizabalaga', position: 'G', country: { alpha2: 'ES', name: 'Spain' }, height: 188 }, teamId: 42, shirtNumber: 13, jerseyNumber: '13', position: 'G', substitute: true, statistics: { totalShots: 0 } },
+        { player: { id: 827679, name: 'Ezri Konsa', shortName: 'E. Konsa', position: 'D', country: { alpha2: 'EN', name: 'England' }, height: 183 }, teamId: 42, shirtNumber: 15, jerseyNumber: '15', position: 'D', substitute: true, statistics: { totalShots: 0 } },
+        { player: { id: 957602, name: 'Riccardo Calafiori', shortName: 'R. Calafiori', position: 'D', country: { alpha2: 'IT', name: 'Italy' }, height: 188 }, teamId: 42, shirtNumber: 33, jerseyNumber: '33', position: 'D', substitute: true, statistics: { totalShots: 0 } },
+        { player: { id: 1917626, name: 'Max Dowman', shortName: 'M. Dowman', position: 'M', country: { alpha2: 'EN', name: 'England' }, height: 183 }, teamId: 42, shirtNumber: 56, jerseyNumber: '56', position: 'F', substitute: true, statistics: { totalShots: 0 } },
+      ],
+      missingPlayers: [
+        { player: { id: 966837, name: 'Martín Zubimendi', shortName: 'M. Zubimendi', position: 'M' }, type: 'missing', reason: 1, description: 'Hamstring Injury', expectedEndDate: '2026-12-10T00:00:00+00:00' },
+      ],
+    },
+  },
+  incidents: [
+    { incidentType: 'card', incidentClass: 'yellow', time: 90, addedTime: 1, isHome: true, player: { id: 991604, name: 'Fabio Carvalho', shortName: 'F. Carvalho' } },
+    { incidentType: 'goal', incidentClass: 'regular', time: 88, isHome: true, player: { id: 1106451, name: 'Dango Ouattara', shortName: 'D. Ouattara' }, assist1: { id: 991604, name: 'Fabio Carvalho', shortName: 'F. Carvalho' } },
+    { incidentType: 'substitution', incidentClass: 'regular', time: 88, isHome: true, playerIn: { id: 991604, name: 'Fabio Carvalho', shortName: 'F. Carvalho' }, playerOut: { id: 1137431, name: 'Michael Kayode', shortName: 'M. Kayode' } },
+    { incidentType: 'substitution', incidentClass: 'regular', time: 85, isHome: false, playerIn: { id: 836705, name: 'Kai Havertz', shortName: 'K. Havertz' }, playerOut: { id: 804508, name: 'Viktor Gyökeres', shortName: 'V. Gyökeres' } },
+    { incidentType: 'substitution', incidentClass: 'regular', time: 79, isHome: true, playerIn: { id: 1471764, name: 'El Hadji Malick Diouf', shortName: 'E. H. M. Diouf' }, playerOut: { id: 972421, name: 'Keane Lewis-Potter', shortName: 'K. Lewis-Potter' } },
+    { incidentType: 'substitution', incidentClass: 'regular', time: 79, isHome: true, playerIn: { id: 799251, name: 'Mathias Jensen', shortName: 'M. Jensen' }, playerOut: { id: 1020680, name: 'Jaidon Anthony', shortName: 'J. Anthony' } },
+    { incidentType: 'substitution', incidentClass: 'regular', time: 79, isHome: false, playerIn: { id: 1031259, name: 'Christos Tzolis', shortName: 'C. Tzolis' }, playerOut: { id: 966547, name: 'Noni Madueke', shortName: 'N. Madueke' } },
+    { incidentType: 'substitution', incidentClass: 'regular', time: 79, isHome: false, playerIn: { id: 1423711, name: 'Myles Lewis-Skelly', shortName: 'M. Lewis-Skelly' }, playerOut: { id: 592010, name: 'Mikel Merino', shortName: 'M. Merino' } },
+    { incidentType: 'substitution', incidentClass: 'regular', time: 65, isHome: true, playerIn: { id: 1031258, name: 'Yehor Yarmoliuk', shortName: 'Y. Yarmoliuk' }, playerOut: { id: 1064697, name: 'Mamadou Sangare', shortName: 'M. Sangare' } },
+    { incidentType: 'substitution', incidentClass: 'regular', time: 61, isHome: false, playerIn: { id: 958959, name: 'Jurriën Timber', shortName: 'J. Timber' }, playerOut: { id: 846036, name: 'Ben White', shortName: 'B. White' } },
+    { incidentType: 'substitution', incidentClass: 'regular', time: 61, isHome: false, playerIn: { id: 856714, name: 'Declan Rice', shortName: 'D. Rice' }, playerOut: { id: 866469, name: 'Bruno Guimarães', shortName: 'B. Guimarães' } },
+    { incidentType: 'card', incidentClass: 'yellow', time: 45, addedTime: 1, isHome: false, player: { id: 941168, name: 'William Saliba', shortName: 'W. Saliba' } },
+    { incidentType: 'goal', incidentClass: 'regular', time: 29, isHome: false, player: { id: 864921, name: 'Eberechi Eze', shortName: 'E. Eze' } },
+    { incidentType: 'card', incidentClass: 'yellow', time: 13, isHome: false, player: { id: 866469, name: 'Bruno Guimarães', shortName: 'B. Guimarães' } },
+  ],
+};
+
+let currentLineups = SAMPLE_BUNDLE.lineups;
+let currentMeta = SAMPLE_BUNDLE.match;
+let currentIncidents = SAMPLE_BUNDLE.incidents;
+let viewMode = 'both';
+
+function svgEl(tag, attrs = {}, text = null) {
+  const el = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    el.setAttribute(k, String(v));
+  }
+  if (text !== null) el.textContent = text;
+  return el;
+}
+
+function normalizeHex(hex) {
+  const clean = String(hex || '').trim().replace(/^#/, '');
+  return /^[0-9a-fA-F]{6}$/.test(clean) ? clean.toLowerCase() : null;
+}
+
+function hexLuminance(hex6) {
+  const r = parseInt(hex6.slice(0, 2), 16) / 255;
+  const g = parseInt(hex6.slice(2, 4), 16) / 255;
+  const b = parseInt(hex6.slice(4, 6), 16) / 255;
+  const lin = (c) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+function contrastRatio(hexA, hexB) {
+  const la = hexLuminance(hexA);
+  const lb = hexLuminance(hexB);
+  const lighter = Math.max(la, lb);
+  const darker = Math.min(la, lb);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+/**
+ * Ensures jersey shirt numbers always meet >= 4.5:1 WCAG AA contrast
+ * against light or dark team kit primary colors.
+ */
+function pickReadableTextColor(bgHex, preferredHex) {
+  const bg = normalizeHex(bgHex) || '334155';
+  const pref = normalizeHex(preferredHex);
+  if (pref && contrastRatio(bg, pref) >= 4.5) {
+    return `#${pref}`;
+  }
+  const dark = '0f172a';
+  const light = 'ffffff';
+  return contrastRatio(bg, dark) >= contrastRatio(bg, light) ? `#${dark}` : `#${light}`;
+}
+
+/**
+ * Splits a team's starting XI (`substitute === false`) into formation rows.
+ * AllSportsAPI orders starters as [1, ...formation.split('-').map(Number)],
+ * goalkeeper first and right-to-left flank within each line.
+ * Falls back to position grouping (`G`, `D`, `M`, `F`) if formation is missing.
+ */
+function parseFormationRows(side) {
+  const starters = (side?.players || []).filter((p) => !p.substitute);
+  if (!starters.length) return [];
+
+  const parts = String(side?.formation || '')
+    .split('-')
+    .map((n) => parseInt(n.trim(), 10))
+    .filter((n) => Number.isFinite(n) && n > 0);
+  const sum = parts.reduce((acc, n) => acc + n, 0);
+
+  if (parts.length > 0 && 1 + sum === starters.length) {
+    const counts = [1, ...parts];
+    const rows = [];
+    let offset = 0;
+    for (const c of counts) {
+      rows.push(starters.slice(offset, offset + c));
+      offset += c;
+    }
+    return rows;
+  }
+
+  const order = ['G', 'D', 'M', 'F'];
+  const rows = [];
+  for (const pos of order) {
+    const group = starters.filter((p) => (p.position || p.player?.position) === pos);
+    if (group.length) rows.push(group);
+  }
+  const assigned = new Set(rows.flat());
+  const leftovers = starters.filter((p) => !assigned.has(p));
+  if (leftovers.length) rows.push(leftovers);
+  return rows;
+}
+
+function buildIncidentMaps(incidents) {
+  const cards = new Map();
+  const subsIn = new Map();
+  const subsOut = new Map();
+  for (const inc of incidents || []) {
+    const label = inc.addedTime ? `${inc.time}+${inc.addedTime}'` : `${inc.time}'`;
+    if (inc.incidentType === 'card' && inc.player?.id) {
+      const prev = cards.get(inc.player.id) || [];
+      prev.push(inc.incidentClass === 'red' ? 'red' : 'yellow');
+      cards.set(inc.player.id, prev);
+    } else if (inc.incidentType === 'substitution') {
+      if (inc.playerIn?.id) subsIn.set(inc.playerIn.id, label);
+      if (inc.playerOut?.id) subsOut.set(inc.playerOut.id, label);
+    }
+  }
+  return { cards, subsIn, subsOut };
+}
+
+function formatMissingReason(desc) {
+  if (!desc) return 'Unavailable';
+  return String(desc).replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
+}
+
+function ratingFill(rating) {
+  if (!Number.isFinite(rating)) return '#334155';
+  if (rating >= 7.5) return '#15803d';
+  if (rating >= 7.0) return '#0369a1';
+  return '#475569';
+}
+
+function avgStarterRating(side) {
+  const ratings = (side?.players || [])
+    .filter((p) => !p.substitute && Number.isFinite(p.statistics?.rating))
+    .map((p) => p.statistics.rating);
+  if (!ratings.length) return null;
+  const mean = ratings.reduce((a, b) => a + b, 0) / ratings.length;
+  return mean.toFixed(2);
+}
+
+function showPlayerDetail(entry, teamName, isSub) {
+  const box = document.getElementById('playerDetailBox');
+  const pl = entry.player || {};
+  const st = entry.statistics || {};
+  const num = entry.shirtNumber ?? entry.jerseyNumber ?? '—';
+  const role = isSub ? 'Sub' : 'Starter';
+  const cap = entry.captain ? ' · Captain' : '';
+  const mins = Number.isFinite(st.minutesPlayed) ? `${st.minutesPlayed}'` : 'Unused';
+  const rating = Number.isFinite(st.rating) ? st.rating.toFixed(1) : '—';
+  const goals = st.goals ?? 0;
+  const assists = st.goalAssist ?? 0;
+  const shots = st.totalShots ?? 0;
+  const sog = st.onTargetScoringAttempt ?? 0;
+  const xg = Number.isFinite(st.expectedGoals) ? st.expectedGoals.toFixed(2) : '—';
+  const passes = Number.isFinite(st.totalPass) ? `${st.accuratePass ?? 0}/${st.totalPass}` : '—';
+  const keyP = st.keyPass ?? 0;
+  const touches = st.touches ?? '—';
+  const defOrGk = (entry.position === 'G' || pl.position === 'G')
+    ? `Saves ${st.saves ?? 0}`
+    : `Tackles ${st.totalTackle ?? 0} · Int ${st.interceptionWon ?? 0}`;
+
+  box.replaceChildren();
+  const title = document.createElement('strong');
+  title.textContent = `#${num} ${pl.name || 'Unknown'} (${teamName} · ${role} · ${entry.position || pl.position || '—'}${cap})`;
+  const summary = document.createElement('span');
+  summary.textContent = ` — Min: ${mins} | Rating: ${rating} | G/A: ${goals}/${assists} | Shots (OT): ${shots} (${sog}) | xG: ${xg} | Passes: ${passes} (KP ${keyP}) | Touches: ${touches} | ${defOrGk}`;
+  box.append(title, summary);
+}
+
+function computeRowCoordinates(rows, sideKey, mode) {
+  const totalRows = Math.max(rows.length, 1);
+  const placed = [];
+
+  for (let r = 0; r < totalRows; r += 1) {
+    const row = rows[r];
+    const t = totalRows === 1 ? 0 : r / (totalRows - 1);
+    let x;
+    if (mode === 'both') {
+      x = sideKey === 'home' ? 78 + t * 382 : 972 - t * 382;
+    } else {
+      x = 95 + t * 820;
+    }
+
+    const n = row.length;
+    for (let j = 0; j < n; j += 1) {
+      let y;
+      if (n === 1) {
+        y = 340;
+      } else if (mode === 'both' && sideKey === 'away') {
+        // Away attacks right -> left; right flank sits near top (y=102)
+        y = 102 + (j / (n - 1)) * 476;
+      } else {
+        // Left -> right attack: right flank sits near bottom (y=578)
+        y = 578 - (j / (n - 1)) * 476;
+      }
+      placed.push({ entry: row[j], x, y, isGk: r === 0 && (row[j].position === 'G' || row[j].player?.position === 'G') });
+    }
+  }
+  return placed;
+}
+
+function renderPitch(lineups, meta, incMaps) {
+  const layer = document.getElementById('tokensLayer');
+  layer.replaceChildren();
+
+  const homeName = meta?.homeTeam?.shortName || meta?.homeTeam?.name || 'Home';
+  const awayName = meta?.awayTeam?.shortName || meta?.awayTeam?.name || 'Away';
+  const sides = viewMode === 'both'
+    ? [['home', lineups.home, homeName], ['away', lineups.away, awayName]]
+    : viewMode === 'home'
+      ? [['home', lineups.home, homeName]]
+      : [['away', lineups.away, awayName]];
+
+  for (const [sideKey, sideObj, teamName] of sides) {
+    if (!sideObj) continue;
+    const rows = parseFormationRows(sideObj);
+    const placed = computeRowCoordinates(rows, sideKey, viewMode);
+
+    for (const { entry, x, y, isGk } of placed) {
+      const kit = isGk ? (sideObj.goalkeeperColor || sideObj.playerColor) : sideObj.playerColor;
+      const bg = normalizeHex(kit?.primary) || (sideKey === 'home' ? 'ef4444' : '3b82f6');
+      const outline = normalizeHex(kit?.outline) || bg;
+      const numColor = pickReadableTextColor(bg, kit?.number);
+      const pl = entry.player || {};
+      const st = entry.statistics || {};
+      const num = entry.shirtNumber ?? entry.jerseyNumber ?? '?';
+      const labelName = pl.shortName || pl.name || 'Player';
+
+      const g = svgEl('g', {
+        transform: `translate(${x.toFixed(1)}, ${y.toFixed(1)})`,
+        tabindex: '0',
+        role: 'button',
+        'aria-label': `#${num} ${pl.name || labelName}, ${teamName}, Rating ${st.rating ?? 'N/A'}`,
+        style: 'cursor:pointer',
+      });
+
+      const borderStroke = outline === bg ? '#0f172a' : `#${outline}`;
+      g.appendChild(svgEl('circle', {
+        r: 20,
+        fill: `#${bg}`,
+        stroke: borderStroke,
+        'stroke-width': 2.5,
+      }));
+      g.appendChild(svgEl('text', {
+        x: 0,
+        y: 5,
+        'text-anchor': 'middle',
+        fill: numColor,
+        'font-size': 13,
+        'font-weight': 800,
+      }, String(num)));
+
+      // Rating badge (top-right)
+      if (Number.isFinite(st.rating)) {
+        g.appendChild(svgEl('rect', {
+          x: 11,
+          y: -25,
+          width: 28,
+          height: 15,
+          rx: 4,
+          fill: ratingFill(st.rating),
+          stroke: '#0f172a',
+          'stroke-width': 1,
+        }));
+        g.appendChild(svgEl('text', {
+          x: 25,
+          y: -14,
+          'text-anchor': 'middle',
+          fill: '#ffffff',
+          'font-size': 9.5,
+          'font-weight': 700,
+        }, st.rating.toFixed(1)));
+      }
+
+      // Captain badge (top-left)
+      if (entry.captain) {
+        g.appendChild(svgEl('circle', {
+          cx: -17,
+          cy: -16,
+          r: 8,
+          fill: '#f59e0b',
+          stroke: '#0f172a',
+          'stroke-width': 1,
+        }));
+        g.appendChild(svgEl('text', {
+          x: -17,
+          y: -13,
+          'text-anchor': 'middle',
+          fill: '#0f172a',
+          'font-size': 9,
+          'font-weight': 800,
+        }, 'C'));
+      }
+
+      // Goal badge (bottom-right)
+      if ((st.goals || 0) > 0) {
+        g.appendChild(svgEl('circle', {
+          cx: 17,
+          cy: 13,
+          r: 7.5,
+          fill: '#22c55e',
+          stroke: '#0f172a',
+          'stroke-width': 1,
+        }));
+        g.appendChild(svgEl('text', {
+          x: 17,
+          y: 16,
+          'text-anchor': 'middle',
+          fill: '#0f172a',
+          'font-size': 9,
+          'font-weight': 800,
+        }, st.goals > 1 ? String(st.goals) : 'G'));
+      }
+
+      // Yellow/red card or subbed-off indicator (bottom-left)
+      const cardList = incMaps.cards.get(pl.id) || [];
+      const subOutMin = incMaps.subsOut.get(pl.id);
+      if (cardList.length) {
+        const isRed = cardList.includes('red') || cardList.length >= 2;
+        g.appendChild(svgEl('rect', {
+          x: -23,
+          y: 5,
+          width: 9,
+          height: 12,
+          rx: 1.5,
+          fill: isRed ? '#ef4444' : '#facc15',
+          stroke: '#0f172a',
+          'stroke-width': 1,
+        }));
+      } else if (subOutMin || (Number.isFinite(st.minutesPlayed) && st.minutesPlayed < 90)) {
+        g.appendChild(svgEl('rect', {
+          x: -27,
+          y: 5,
+          width: 14,
+          height: 12,
+          rx: 3,
+          fill: '#0f172a',
+          stroke: '#f87171',
+          'stroke-width': 1,
+        }));
+        g.appendChild(svgEl('text', {
+          x: -20,
+          y: 14,
+          'text-anchor': 'middle',
+          fill: '#fca5a5',
+          'font-size': 8.5,
+          'font-weight': 700,
+        }, '↓'));
+      }
+
+      // Name pill below token
+      const pillW = Math.min(112, Math.max(54, labelName.length * 6.4 + 10));
+      g.appendChild(svgEl('rect', {
+        x: -pillW / 2,
+        y: 23,
+        width: pillW,
+        height: 16,
+        rx: 4,
+        fill: 'rgba(15, 23, 42, 0.88)',
+        stroke: 'rgba(148, 163, 184, 0.35)',
+        'stroke-width': 0.8,
+      }));
+      g.appendChild(svgEl('text', {
+        x: 0,
+        y: 34,
+        'text-anchor': 'middle',
+        fill: '#f8fafc',
+        'font-size': 10,
+        'font-weight': 600,
+      }, labelName));
+
+      const inspect = () => showPlayerDetail(entry, teamName, false);
+      g.addEventListener('click', inspect);
+      g.addEventListener('focus', inspect);
+      g.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          inspect();
+        }
+      });
+
+      layer.appendChild(g);
+    }
+  }
+}
+
+function renderSideLists(sideObj, teamName, benchEl, missingEl, incMaps) {
+  benchEl.replaceChildren();
+  missingEl.replaceChildren();
+
+  const subs = (sideObj?.players || []).filter((p) => p.substitute);
+  if (!subs.length) {
+    const li = document.createElement('li');
+    li.textContent = 'No substitutes listed.';
+    li.className = 'bench-meta';
+    benchEl.appendChild(li);
+  } else {
+    for (const entry of subs) {
+      const pl = entry.player || {};
+      const st = entry.statistics || {};
+      const num = entry.shirtNumber ?? entry.jerseyNumber ?? '—';
+      const used = Number.isFinite(st.minutesPlayed);
+      const subInMin = incMaps.subsIn.get(pl.id);
+      const assistStr = (st.goalAssist || 0) > 0 ? ` · ${st.goalAssist}A` : '';
+      const goalStr = (st.goals || 0) > 0 ? ` · ${st.goals}G` : '';
+      const ratingStr = Number.isFinite(st.rating) ? ` · ${st.rating.toFixed(1)}` : '';
+      const metaText = used
+        ? `${subInMin ? `In ${subInMin} · ` : ''}${st.minutesPlayed}'${goalStr}${assistStr}${ratingStr}`
+        : `Unused (${entry.position || pl.position || '—'})`;
+
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'bench-btn';
+      btn.addEventListener('click', () => showPlayerDetail(entry, teamName, true));
+
+      const left = document.createElement('span');
+      left.className = 'bench-left';
+      const numSpan = document.createElement('span');
+      numSpan.className = 'bench-num';
+      numSpan.textContent = String(num);
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = pl.shortName || pl.name || 'Substitute';
+      left.append(numSpan, nameSpan);
+
+      const meta = document.createElement('span');
+      meta.className = 'bench-meta';
+      meta.textContent = metaText;
+
+      btn.append(left, meta);
+      li.appendChild(btn);
+      benchEl.appendChild(li);
+    }
+  }
+
+  const missing = sideObj?.missingPlayers || [];
+  if (!missing.length) {
+    const li = document.createElement('li');
+    li.textContent = 'No missing players reported.';
+    li.className = 'bench-meta';
+    missingEl.appendChild(li);
+  } else {
+    for (const m of missing) {
+      const li = document.createElement('li');
+      li.className = 'missing-item';
+      const left = document.createElement('span');
+      left.textContent = `${m.player?.name || 'Unknown'} (${m.player?.position || '—'})`;
+      const right = document.createElement('span');
+      right.className = 'missing-reason';
+      const prefix = m.type === 'doubtful' ? 'Doubtful: ' : '';
+      right.textContent = `${prefix}${formatMissingReason(m.description)}`;
+      li.append(left, right);
+      missingEl.appendChild(li);
+    }
+  }
+}
+
+function renderSquadTable(lineups, homeName, awayName) {
+  const tbody = document.getElementById('squadTableBody');
+  tbody.replaceChildren();
+
+  const sides = [
+    [homeName, lineups.home],
+    [awayName, lineups.away],
+  ];
+  for (const [teamName, sideObj] of sides) {
+    for (const entry of sideObj?.players || []) {
+      const pl = entry.player || {};
+      const st = entry.statistics || {};
+      const tr = document.createElement('tr');
+      const cells = [
+        teamName,
+        entry.substitute ? 'Sub' : (entry.captain ? 'Starter (C)' : 'Starter'),
+        String(entry.shirtNumber ?? entry.jerseyNumber ?? '—'),
+        pl.name || '—',
+        entry.position || pl.position || '—',
+        Number.isFinite(st.minutesPlayed) ? `${st.minutesPlayed}'` : '0\'',
+        Number.isFinite(st.rating) ? st.rating.toFixed(1) : '—',
+        String(st.goals ?? 0),
+        String(st.goalAssist ?? 0),
+        String(st.totalShots ?? 0),
+        Number.isFinite(st.expectedGoals) ? st.expectedGoals.toFixed(2) : '—',
+        Number.isFinite(st.totalPass) ? `${st.accuratePass ?? 0}/${st.totalPass}` : '—',
+        String(st.touches ?? '—'),
+      ];
+      for (const val of cells) {
+        const td = document.createElement('td');
+        td.textContent = val;
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    }
+  }
+}
+
+function setLineupsData(lineups, meta = null, incidents = []) {
+  currentLineups = lineups || { home: { players: [] }, away: { players: [] } };
+  currentMeta = meta || {};
+  currentIncidents = Array.isArray(incidents) ? incidents : [];
+
+  const homeName = currentMeta.homeTeam?.shortName || currentMeta.homeTeam?.name || 'Home';
+  const awayName = currentMeta.awayTeam?.shortName || currentMeta.awayTeam?.name || 'Away';
+  const homeForm = currentLineups.home?.formation || '—';
+  const awayForm = currentLineups.away?.formation || '—';
+  const homeAvg = avgStarterRating(currentLineups.home);
+  const awayAvg = avgStarterRating(currentLineups.away);
+
+  document.getElementById('statStatus').textContent = currentLineups.confirmed ? 'Confirmed XI' : 'Predicted XI';
+  document.getElementById('statHomeFormation').textContent = `${homeName} · ${homeForm}${homeAvg ? ` (${homeAvg})` : ''}`;
+  document.getElementById('statAwayFormation').textContent = `${awayName} · ${awayForm}${awayAvg ? ` (${awayAvg})` : ''}`;
+
+  const usedSubs = [...(currentLineups.home?.players || []), ...(currentLineups.away?.players || [])]
+    .filter((p) => p.substitute && Number.isFinite(p.statistics?.minutesPlayed)).length;
+  const missingCount = (currentLineups.home?.missingPlayers?.length || 0) + (currentLineups.away?.missingPlayers?.length || 0);
+  document.getElementById('statBenchMissing').textContent = `${usedSubs} used · ${missingCount} missing`;
+
+  document.getElementById('pitchHomeLabel').textContent = `Home: ${homeName} (${homeForm}) →`;
+  document.getElementById('pitchAwayLabel').textContent = `← Away: ${awayName} (${awayForm})`;
+  document.getElementById('homeBenchHeading').textContent = `${homeName} Substitutes & Missing`;
+  document.getElementById('awayBenchHeading').textContent = `${awayName} Substitutes & Missing`;
+
+  const incMaps = buildIncidentMaps(currentIncidents);
+  renderPitch(currentLineups, currentMeta, incMaps);
+  renderSideLists(currentLineups.home, homeName, document.getElementById('homeBenchList'), document.getElementById('homeMissingList'), incMaps);
+  renderSideLists(currentLineups.away, awayName, document.getElementById('awayBenchList'), document.getElementById('awayMissingList'), incMaps);
+  renderSquadTable(currentLineups, homeName, awayName);
+}
+
+function setViewMode(nextMode) {
+  viewMode = nextMode;
+  document.getElementById('viewBothBtn').setAttribute('aria-pressed', String(nextMode === 'both'));
+  document.getElementById('viewHomeBtn').setAttribute('aria-pressed', String(nextMode === 'home'));
+  document.getElementById('viewAwayBtn').setAttribute('aria-pressed', String(nextMode === 'away'));
+  renderPitch(currentLineups, currentMeta, buildIncidentMaps(currentIncidents));
+}
+
+function buildRequestUrl(hostOrProxy, path) {
+  const clean = String(hostOrProxy || '').trim().replace(/\/+$/, '');
+  if (!clean) throw new Error('Enter an API host or local proxy URL.');
+  return /^https?:\/\//i.test(clean) ? `${clean}${path}` : `https://${clean}${path}`;
+}
+
+async function fetchJsonOptional(url, headers) {
+  try {
+    const res = await fetch(url, { headers });
+    if (res.status === 200) return await res.json();
+  } catch (_) {
+    // Optional metadata / incidents calls never block the primary lineups view.
+  }
+  return null;
+}
+
+async function loadFromApi() {
+  const statusEl = document.getElementById('statusLine');
+  const host = document.getElementById('hostInput').value.trim();
+  const apiKey = document.getElementById('apiKeyInput').value.trim();
+  const matchId = document.getElementById('matchIdInput').value.trim();
+  if (!/^\d+$/.test(matchId)) {
+    statusEl.textContent = 'Match ID must be numeric.';
+    return;
+  }
+
+  const headers = {};
+  if (apiKey) {
+    headers['X-RapidAPI-Key'] = apiKey;
+    if (!/^https?:\/\//i.test(host)) headers['X-RapidAPI-Host'] = host;
+  }
+
+  statusEl.textContent = `Loading lineups for match ${matchId}…`;
+  try {
+    const lineupsUrl = buildRequestUrl(host, `/api/match/${matchId}/lineups`);
+    const [luRes, matchBody, incBody] = await Promise.all([
+      fetch(lineupsUrl, { headers }),
+      fetchJsonOptional(buildRequestUrl(host, `/api/match/${matchId}`), headers),
+      fetchJsonOptional(buildRequestUrl(host, `/api/match/${matchId}/incidents`), headers),
+    ]);
+
+    if (luRes.status === 204) {
+      statusEl.textContent = `HTTP 204: lineups not published yet for match ${matchId}. Showing previous view.`;
+      return;
+    }
+    if (!luRes.ok) throw new Error(`HTTP ${luRes.status}`);
+
+    const lineupsData = await luRes.json();
+    const ev = matchBody?.event;
+    const meta = ev ? {
+      id: ev.id,
+      homeTeam: ev.homeTeam,
+      awayTeam: ev.awayTeam,
+    } : { homeTeam: { name: 'Home' }, awayTeam: { name: 'Away' } };
+
+    setLineupsData(lineupsData, meta, incBody?.incidents || []);
+    const label = ev ? `${ev.homeTeam?.name || 'Home'} vs ${ev.awayTeam?.name || 'Away'}` : `Match ${matchId}`;
+    statusEl.textContent = `Loaded live lineups for ${label}.`;
+  } catch (err) {
+    setLineupsData(SAMPLE_BUNDLE.lineups, SAMPLE_BUNDLE.match, SAMPLE_BUNDLE.incidents);
+    statusEl.textContent = `Error (${err.message}). Reverted to bundled sample (Match 16363679).`;
+  }
+}
+
+document.getElementById('loaderForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  loadFromApi();
+});
+document.getElementById('viewBothBtn').addEventListener('click', () => setViewMode('both'));
+document.getElementById('viewHomeBtn').addEventListener('click', () => setViewMode('home'));
+document.getElementById('viewAwayBtn').addEventListener('click', () => setViewMode('away'));
+document.getElementById('resetBtn').addEventListener('click', () => {
+  setLineupsData(SAMPLE_BUNDLE.lineups, SAMPLE_BUNDLE.match, SAMPLE_BUNDLE.incidents);
+  document.getElementById('statusLine').textContent = 'Reset to bundled sample: Brentford 1–1 Arsenal (Match 16363679).';
+});
+
+setLineupsData(SAMPLE_BUNDLE.lineups, SAMPLE_BUNDLE.match, SAMPLE_BUNDLE.incidents);
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@ Examples for the [Tennis API (tennisapi1)](https://rapidapi.com/fluis.lacasse/ap
 
 | File | What it does |
 |------|--------------|
-| [`tennis-new-cuptrees.html`](tennis-new-cuptrees.html) | Renders a tournament **draw / bracket** ("cup tree") as an interactive D3.js tree, with selectors for cup tree, view and match group. |
+| [`tennis-new-cuptrees.html`](tennis-new-cuptrees.html) | Zero-dependency horizontal **tournament draw / bracket** ("cup tree") supporting both `rounds[].blocks[]` and `views` binary-tree payloads, starting-round filtering, and a live API/proxy loader. |
 
 ---
 
@@ -18,38 +18,30 @@ walk or render directly.
 
 | Data | Endpoint |
 |------|----------|
-| Tournament draw / bracket | `GET /api/tennis/tournament/{tournamentId}/season/{seasonId}/cup-trees` |
-| Older draw format | `GET /api/tennis/tournament/{tournamentId}/season/{seasonId}/cup-trees/old` |
+| Tournament draw / bracket (current seasons, `rounds[].blocks[]`) | `GET /api/tennis/tournament/{uniqueTournamentId}/season/{seasonId}/cup-trees/old` |
+| Binary-tree draw format (`views`) | `GET /api/tennis/tournament/{uniqueTournamentId}/season/{seasonId}/cup-trees` |
+| Team-sport draws (football, basketball, etc.) | `GET /api/tournament/{uniqueTournamentId}/season/{seasonId}/cuptrees` (prefix `{sport}` when not football) |
 
 Host: `tennisapi1.p.rapidapi.com` (or `allsportsapi2.p.rapidapi.com` with the bundle path).
 
-### Response shape
+### Response shapes
 
-The response has a `cupTrees[]` array. Each cup tree has:
+The API returns `{ "cupTrees": [ ... ] }` in one of two formats:
 
-- `id`, `name` — e.g. *"2023 Toronto, Canada, Qualifying"*.
-- `currentView` and `views` — a draw can have multiple **views** (e.g. main draw vs
-  qualifying); each view contains one or more **match groups**.
-- Each match group is a **binary tree**: a node holds `eventIds`, `blockId`, `finished`
-  and `eventInProgress`, plus `left` / `right` children pointing at the two matches that
-  feed into it. The root is the final; leaves are the earliest round.
+1. **Rounds & blocks (`rounds[].blocks[]`, returned by `/cup-trees/old` and `/cuptrees`):** each `cupTree` contains ordered `rounds[]` (`description`, `blocks[]`), and each block contains `participants[]` (`team`, `teamSeed`, `winner`, `order`), `homeTeamScore`, `awayTeamScore`, `events[]`, `finished`, and `eventInProgress`.
+2. **Views binary tree (`views[][]`, returned by `/cup-trees` where published):** each view holds match groups structured as binary trees (`left` / `right` children, `leftParticipant`, `rightParticipant`, `eventIds`, `status`, `round`).
 
-Use `eventIds` to fetch the underlying [Event](../Models/Event.md) for any tie
-(scores, players, status).
+Use `events` / `eventIds` to fetch the underlying [Event](../Models/Event.md) for any match (scores, players, status).
 
 ---
 
 ## How the demo works
 
-`tennis-new-cuptrees.html` loads with bundled sample data and uses **D3.js v5**:
+`tennis-new-cuptrees.html` has zero external dependencies and includes bundled samples for both formats (`2026 Wimbledon` QF–Final and a legacy `views` qualifying group):
 
-1. Three dropdowns let you choose the **cup tree**, the **view**, and the **match group**.
-2. `d3.hierarchy(...)` turns the selected `left`/`right` node tree into a layout.
-3. The bracket is drawn as nodes (matches) connected by links (progression).
-
-To use live data, fetch the `cup-trees` endpoint from your backend and replace the
-`rawData` object with the response. The same selectors and rendering code work unchanged
-as long as the `cupTrees → views → match group → left/right` shape is preserved.
+1. `normalizeCupTrees(body)` converts either `rounds[].blocks[]` or `views[][]` into left-to-right columns.
+2. Selectors let you switch **Draw / Format** and **Starting round** (handy for 128-player Grand Slams), and scroll through an accessible bracket + match table.
+3. The live loader fetches `/cup-trees/old` (falling back to `/cup-trees` on `204` for tennis, or `/cuptrees` for other sports) and auto-resolves the latest season when **Season ID** is left blank.
 
 ---
 

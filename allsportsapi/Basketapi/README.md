@@ -1,11 +1,13 @@
 # Basketball Examples
 
 Examples for the [Basketball API (basketapi1)](https://rapidapi.com/fluis.lacasse/api/basketapi1/)
-focused on **shot data**: plotting a shotmap, building a shot‑density heatmap, and
-classifying shots into court zones.
+focused on **shot data** and **lineups / box scores**: plotting a shotmap, building a
+shot‑density heatmap, classifying shots into court zones, and rendering starting‑five lineups.
 
 | File | What it does |
 |------|--------------|
+| [`basketball_shotmap.html`](basketball_shotmap.html) | Browser-ready interactive **half-court shotmap & 11-zone FG% overlay** (pure HTML+CSS+JS + SVG) supporting team aggregates, player attempts, quarter filter, and live API/proxy loading. |
+| [`basketball_lineups.html`](basketball_lineups.html) | Browser-ready **starting-five court matchup & full box score** (`GET /api/basketball/match/{id}/lineups`) with kit colors, `MM:SS` minutes from `secondsPlayed`, shooting splits, `+/-`, and sorting/team filters. |
 | [`basketball-shotmap.py`](basketball-shotmap.py) | Draws a half‑court with Matplotlib, plots made/missed/saved shots, and renders a shot‑density heatmap on the same court coordinates (NumPy). |
 | [`PlayerShotActionAreas.md`](PlayerShotActionAreas.md) | Explains how to classify a shot's `(x, y)` into a named court zone (corner three, top of the key, paint, …). |
 
@@ -19,6 +21,7 @@ classifying shots into court zones.
 | Player shotmap (match) | `GET /api/basketball/match/{id}/player/{playerId}/shotmap` |
 | Player shot‑action areas (season) | `GET /api/basketball/player/{id}/tournament/{tournamentId}/season/{seasonId}/shot-actions/{regularSeason\|playoffs}` |
 | Tournament shot‑action areas (season) | `GET /api/basketball/tournament/{tournamentId}/season/{seasonId}/shot-actions/areas/{regularSeason\|playoffs}` |
+| Match lineups & box score | `GET /api/basketball/match/{id}/lineups` |
 
 Host: `basketapi1.p.rapidapi.com` (or `allsportsapi2.p.rapidapi.com` with the bundle path).
 
@@ -98,6 +101,15 @@ short: check the corner‑three regions first, then use the distance from the ba
 separate two‑pointers from three‑pointers, then split each band left/centre/right. This
 turns raw `(x, y)` coordinates into human‑readable zones (e.g. *top‑left outside*,
 *centre middle*, *bottom right*) for aggregations and labelled charts.
+
+---
+
+## Lineups & box score
+
+`basketball_lineups.html` renders `GET /api/basketball/match/{id}/lineups` (with optional team metadata from `GET /api/basketball/match/{id}`):
+
+- **Starting five (`substitute: false`):** Placed on left/right half-courts using `position` (`G`, `F`, `C`) and kit colors from `playerColor`.
+- **Box score (`statistics`):** Converts `secondsPlayed` into `MM:SS` (`"DNP"` when zero or absent) and tabulates `points`, `rebounds` (`offensiveRebounds` / `defensiveRebounds`), `assists`, `steals`, `blocks`, `turnovers`, `personalFouls`, shooting splits (`FG`, `3PT`, `FT`), `plusMinus`, and `rating` alongside computed team totals.
 
 ---
 

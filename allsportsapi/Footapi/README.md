@@ -7,9 +7,12 @@ data** from the API.
 
 | File | What it does |
 |------|--------------|
-| [`football_shotmap.html`](football_shotmap.html) | Renders a match or player **shotmap** on the attacking third: every shot placed from `draw`, sized by xG (when available), colored by outcome, with a line to the block or the goal line. Includes an API loader. |
-| [`football_heatmap.html`](football_heatmap.html) | Renders a positional **heatmap** (D3.js) over a pitch image, with live radius/opacity controls and an API loader for player, team, and season heatmaps. |
-| [`soccer_field.png`](soccer_field.png) | Pitch background used by the heatmap. |
+| [`football_shotmap.html`](football_shotmap.html) | Interactive attacking-third **shotmap** (`68m × 36.75m`) + **goal-mouth (`draw.goal`)** view, xG sizing, team/outcome filters, and API/proxy loader. |
+| [`football_heatmap.html`](football_heatmap.html) | Zero-dependency Canvas **thermal density heatmap** over a `105m × 68m` pitch, with radius/opacity controls, sample presets (player + team), and API/proxy loader. |
+| [`football_momentum.html`](football_momentum.html) | Diverging **match momentum** timeline (`GET /api/match/{id}/graph`) overlaid with goals and cards from `/incidents`. |
+| [`football_average_positions.html`](football_average_positions.html) | Tactical **average positions** pitch (`GET /api/match/{id}/average-positions`) with 180° away rotation, touch-scaled tokens, substitution indicators, and team average X lines. |
+| [`football_lineups.html`](football_lineups.html) | Tactical **lineups & formation pitch** (`GET /api/match/{id}/lineups`) with kit colors, shirt numbers, ratings, captain/goal/card badges, bench, and `missingPlayers`. |
+| [`soccer_field.png`](soccer_field.png) | Pitch background image asset. |
 
 ---
 
@@ -75,9 +78,9 @@ If `draw` is missing, build the same points by swapping axes: start is `{x: play
 
 ### Try it with live data
 
-1. Open `football_shotmap.html` in a browser — it renders the bundled sample immediately.
-2. Paste your **RapidAPI key**, a **Match ID** (e.g. `14015387`), and optionally a **Player ID**, then click **Load Shots**.
-3. On any error it falls back to the sample data (and tells you in the status line).
+1. Open `football_shotmap.html` in a browser — it renders the bundled `Brentford 1–1 Arsenal` (`16363679`) sample immediately.
+2. Enter a **Host / Proxy URL** (default `footapi7.p.rapidapi.com`, or `http://localhost:3000` with no key), **RapidAPI key** (for direct local testing), **Match ID**, and optionally a **Player ID**, then click **Load Shots**.
+3. On any error it falls back to the sample data and shows the reason in the status line.
 
 > Find a Match ID from any schedule/live endpoint (`event.id`).
 
@@ -105,13 +108,42 @@ A team map is both arrays together. `playerPoints` and `goalkeeperPoints` have n
 
 ### How the demo works
 
-`football_heatmap.html` uses **D3.js v6**. `pointsFromPayload()` accepts a bare `{x, y}` list or any of the three bodies above, and `setHeatmapData(body)` binds and renders the circles. The script:
+`football_heatmap.html` renders a smooth Canvas thermal density heatmap (no external library required) over a `105m × 68m` pitch. `pointsFromPayload()` accepts a bare `{x, y}` list or any of the three bodies above, and `setHeatmapData(body)` aggregates and renders the heat layer. The script:
 
 1. Reads `count` when the point has one, otherwise treats the point as one visit, then sums visits that share `x` and `y`.
-2. Draws one circle per location over [`soccer_field.png`](soccer_field.png). Both axes are 0–100. SVG `y` grows downward, so the pitch is flipped: `cx = x/100 * width`, `cy = height − y/100 * height`.
-3. Lets you tune **radius** and **opacity** with the sliders, or load live data for any of the three heatmap routes.
+2. Maps `x` left-to-right (`0` own goal → `100` opponent goal) and flips `y` bottom-to-top (`canvasY = (100 - y) / 100 * height`).
+3. Lets you switch between bundled player (`52` touches) and team (`755` touches) samples, tune **kernel radius** and **max opacity**, toggle raw points or `goalkeeperPoints`, or load live data via API/proxy.
 
 To use live data in your own code, fetch one of the heatmap endpoints from your backend and pass the 200 body to `setHeatmapData(body)` (or `pointsFromPayload(body)`). A `204` means that match has no map.
+
+---
+
+## Momentum graph
+
+`football_momentum.html` plots `GET /api/match/{id}/graph` (or `/api/{sport}/match/{id}/graph` / `/api/tennis/event/{id}/graph`), overlaid with `GET /api/match/{id}/incidents` (`goal` and `card` events).
+
+- `graphPoints[]`: `{ minute, value }` from `-100` (away pressure) to `+100` (home pressure).
+- `periodTime` and `periodCount`: regular period length and count (`45` and `2` for football), used to place `HT` / `FT` markers.
+
+---
+
+## Average positions
+
+`football_average_positions.html` plots `GET /api/match/{id}/average-positions`.
+
+- `home[]` and `away[]`: `{ player, averageX, averageY, pointsCount }` where `averageX` and `averageY` are `0–100` in each team's own attack direction (`x=100` is the opponent goal).
+- When displaying **Both Teams** on one shared pitch (`Home →` / `← Away`), away coordinates are rotated 180° (`100 - averageX`, `averageY` without vertical flip).
+- `substitutions[]`: used to badge players involved in substitutions and filter out incoming substitutes.
+
+---
+
+## Lineups & formations
+
+`football_lineups.html` plots `GET /api/match/{id}/lineups` (plus optional `/api/match/{id}` and `/incidents` badges) as an interactive tactical pitch, substitutes bench, and unavailable list.
+
+- **Starter row mapping:** The 11 entries with `substitute: false` are ordered row-by-row matching `[1, ...formation.split('-').map(Number)]` (goalkeeper first, then defense to attack) and **right flank to left flank** within each line. When `formation` is absent, players fall back to `position` groups (`G`, `D`, `M`, `F`).
+- **Kit colors & contrast:** `playerColor` and `goalkeeperColor` contain 6-char hex values (`primary`, `number`, `outline`, `fancyNumber`) without `#`. The visualizer checks WCAG contrast before drawing jersey numbers so pale or dark kits remain legible.
+- **Bench & unavailable squads:** `players` with `substitute: true` fill the Substitutes panel (splitting used subs with `minutesPlayed` from unused subs), while `missingPlayers` lists injuries and suspensions (`type`, `description`).
 
 ---
 
@@ -119,7 +151,9 @@ To use live data in your own code, fetch one of the heatmap endpoints from your 
 
 - **Keep your API key server‑side.** These HTML files prompt for a key only so you can
   experiment locally — in production, proxy the request through your backend (see the
-  [root README](../README.md) and [FAQ](../FAQ.md)).
+  [root README](../../README.md), [Examples](../Examples/), and [FAQ](../FAQ.md)).
+- **Commercial apps:** photos, logos, and other media from image routes are not for
+  commercial use; factual match coordinates and stats are covered under [Commercial use of the data](../../README.md#commercial-use-of-the-data).
 - Shotmaps/heatmaps are available only for matches with that coverage — check the event
   flags (`hasEventPlayerHeatMap`, `hasXg`) on the [Event](../Models/Event.md) first.
-- Cache match shotmaps/heatmaps once a match has finished; they no longer change.
+- Cache match shotmaps, heatmaps, graphs, and average positions once a match has finished; they no longer change.

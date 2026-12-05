@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Match Momentum</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --md-sys-color-background: #f8f9ff;
+      --md-sys-color-on-background: #191c20;
+      --md-sys-color-surface: #f8f9ff;
+      --md-sys-color-surface-container-lowest: #ffffff;
+      --md-sys-color-surface-container-low: #f2f3fa;
+      --md-sys-color-surface-container: #ecedf4;
+      --md-sys-color-surface-container-high: #e6e8ee;
+      --md-sys-color-surface-container-highest: #e1e2e8;
+      --md-sys-color-on-surface: #191c20;
+      --md-sys-color-on-surface-variant: #43474e;
+      --md-sys-color-outline: #73777f;
+      --md-sys-color-outline-variant: #c3c6cf;
+      --md-sys-color-primary: #0b57d0;
+      --md-sys-color-on-primary: #ffffff;
+      --md-sys-color-primary-container: #d3e3fd;
+      --md-sys-color-on-primary-container: #041e49;
+      --md-sys-color-secondary-container: #dce2f9;
+      --md-sys-color-on-secondary-container: #141b2c;
+      --color-positive: #15803d;
+      --target-size: 40px;
+      accent-color: var(--md-sys-color-primary);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --md-sys-color-background: #111318;
+        --md-sys-color-on-background: #e2e2e9;
+        --md-sys-color-surface: #111318;
+        --md-sys-color-surface-container-lowest: #0c0e13;
+        --md-sys-color-surface-container-low: #191c20;
+        --md-sys-color-surface-container: #1d2024;
+        --md-sys-color-surface-container-high: #282a2f;
+        --md-sys-color-surface-container-highest: #33353a;
+        --md-sys-color-on-surface: #e2e2e9;
+        --md-sys-color-on-surface-variant: #c3c6cf;
+        --md-sys-color-outline: #8d9199;
+        --md-sys-color-outline-variant: #43474e;
+        --md-sys-color-primary: #a8c7fa;
+        --md-sys-color-on-primary: #062e6f;
+        --md-sys-color-primary-container: #0842a0;
+        --md-sys-color-on-primary-container: #d3e3fd;
+        --md-sys-color-secondary-container: #3e4759;
+        --md-sys-color-on-secondary-container: #dae2f9;
+        --color-positive: #4ade80;
+      }
+    }
+    @media (pointer: coarse) {
+      :root { --target-size: 44px; }
+    }
+    :where(*, *::before, *::after) { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--md-sys-color-background);
+      color: var(--md-sys-color-on-background);
+      line-height: 1.5;
+      overflow-wrap: break-word;
+    }
+    header, main, footer {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 16px 20px;
+    }
+    header {
+      padding-top: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.5rem;
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--md-sys-color-on-surface);
+      text-wrap: balance;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 0.875rem;
+    }
+    .panel {
+      background: var(--md-sys-color-surface-container-low);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    input, select, button {
+      font: inherit;
+      font-size: 0.875rem;
+      min-block-size: var(--target-size);
+      min-inline-size: var(--target-size);
+    }
+    input, select {
+      border-radius: 8px;
+      border: 1px solid var(--md-sys-color-outline);
+      padding: 8px 12px;
+      background: var(--md-sys-color-surface-container-lowest);
+      color: var(--md-sys-color-on-surface);
+    }
+    input:hover, select:hover { border-color: var(--md-sys-color-on-surface); }
+    button {
+      cursor: pointer;
+      border-radius: 9999px;
+      border: none;
+      padding: 0 22px;
+      background: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      transition: filter 120ms ease;
+    }
+    button:hover:not(:disabled) { filter: brightness(0.94); }
+    :where(button, input, select, summary, a, [tabindex="0"]):focus-visible {
+      outline: 2px solid var(--md-sys-color-primary);
+      outline-offset: 2px;
+    }
+    .security-note {
+      margin: 12px 0 0;
+      font-size: 0.8rem;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    .status-line {
+      margin: 8px 0 0;
+      font-size: 0.86rem;
+      min-height: 1.3em;
+      color: var(--md-sys-color-on-surface);
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: var(--md-sys-color-surface-container);
+      border-radius: 12px;
+      padding: 12px 16px;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    .stat-val {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--md-sys-color-on-surface);
+      margin-top: 2px;
+    }
+    figure {
+      margin: 0;
+      background: var(--md-sys-color-surface-container);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    svg.chart {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 12px;
+    }
+    figcaption {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--md-sys-color-on-surface);
+    }
+    .detail-box {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--md-sys-color-surface-container);
+      color: var(--md-sys-color-on-surface);
+      font-size: 0.875rem;
+      min-height: 2.75rem;
+    }
+    details {
+      margin-top: 14px;
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 12px;
+      background: var(--md-sys-color-surface-container);
+      padding: 8px 16px;
+    }
+    summary { cursor: pointer; font-weight: 500; padding: 4px 0; }
+    .table-wrap { overflow-x: auto; margin-top: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--md-sys-color-outline-variant);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      color: var(--md-sys-color-on-surface-variant);
+      font-weight: 500;
+    }
+    code {
+      font-size: 0.84em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--md-sys-color-surface-container-high);
+    }
+    footer {
+      border-top: 1px solid var(--md-sys-color-outline-variant);
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 0.8rem;
+    }
+    a {
+      color: var(--md-sys-color-primary);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Match Momentum</h1>
+  <p class="subtitle">Minute-by-minute pressure (<code>/graph</code>) with goals and cards (<code>/incidents</code>).</p>
+</header>
+
+<main>
+  <section class="panel" aria-label="Momentum API loader">
+    <form id="loaderForm" class="form-grid">
+      <div class="field">
+        <label for="sportSelect">Sport</label>
+        <select id="sportSelect">
+          <option value="football">Football (/api/match)</option>
+          <option value="basketball">Basketball (/api/basketball/match)</option>
+          <option value="tennis">Tennis (/api/tennis/event)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="hostInput">API Host or Proxy URL</label>
+        <input id="hostInput" type="text" value="footapi7.p.rapidapi.com" list="hostPresets" autocomplete="off">
+        <datalist id="hostPresets">
+          <option value="footapi7.p.rapidapi.com">
+          <option value="basketapi1.p.rapidapi.com">
+          <option value="tennisapi1.p.rapidapi.com">
+          <option value="allsportsapi2.p.rapidapi.com">
+          <option value="http://localhost:3000">
+        </datalist>
+      </div>
+      <div class="field">
+        <label for="apiKeyInput">RapidAPI Key (blank if using proxy)</label>
+        <input id="apiKeyInput" type="password" placeholder="Optional with local proxy" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="matchIdInput">Match / Event ID</label>
+        <input id="matchIdInput" type="text" value="16363679" inputmode="numeric">
+      </div>
+      <div class="field">
+        <button id="loadBtn" type="button">Load Momentum</button>
+      </div>
+    </form>
+    <p class="security-note">
+      Security: keep your RapidAPI key server-side in production and point Host/Proxy to <code>http://localhost:3000</code>.
+    </p>
+    <p id="statusLine" class="status-line" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" aria-label="Momentum chart and metrics">
+    <div class="summary-grid" aria-live="polite">
+      <div class="stat-card"><div class="stat-label">Home pressure mins</div><div id="statHomePct" class="stat-val">0%</div></div>
+      <div class="stat-card"><div class="stat-label">Away pressure mins</div><div id="statAwayPct" class="stat-val">0%</div></div>
+      <div class="stat-card"><div class="stat-label">Peak Home</div><div id="statPeakHome" class="stat-val">—</div></div>
+      <div class="stat-card"><div class="stat-label">Peak Away</div><div id="statPeakAway" class="stat-val">—</div></div>
+    </div>
+
+    <figure>
+      <svg id="momentumSvg" class="chart" viewBox="0 0 920 290" role="img" aria-label="Diverging match momentum timeline">
+        <title>Match momentum diverging bar chart</title>
+        <rect x="0" y="0" width="920" height="290" rx="12" fill="var(--md-sys-color-surface-container-lowest)"/>
+        <g id="gridLayer"></g>
+        <g id="barsLayer"></g>
+        <g id="incidentsLayer"></g>
+      </svg>
+      <div class="legend" aria-label="Momentum legend">
+        <span>▲ Green bars above baseline = Home momentum</span>
+        <span>▼ Blue bars below baseline = Away momentum</span>
+        <span>● G = Goal · ■ Y/R = Card</span>
+      </div>
+      <figcaption>Positive values favor the home side; negative values favor the away side. Hover or focus any bar or marker to inspect that minute.</figcaption>
+    </figure>
+
+    <div id="detailBox" class="detail-box" role="status" aria-live="polite">
+      Hover, tap, or focus any momentum bar or incident marker to inspect details.
+    </div>
+
+    <details>
+      <summary>Incidents</summary>
+      <div class="table-wrap" role="region" aria-label="Incidents table" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Minute</th>
+              <th scope="col">Side</th>
+              <th scope="col">Type</th>
+              <th scope="col">Detail</th>
+            </tr>
+          </thead>
+          <tbody id="incidentTableBody"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+</main>
+
+<footer>
+  See <a href="README.md">Footapi/README.md</a> and <a href="../Models/Incidents.md">Models/Incidents.md</a> for response schemas.
+</footer>
+
+<script>
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const SAMPLE_GRAPH = {"graphPoints":[{"minute":1,"value":-4},{"minute":2,"value":-6},{"minute":3,"value":-16},{"minute":4,"value":-13},{"minute":5,"value":-9},{"minute":6,"value":-5},{"minute":7,"value":-7},{"minute":8,"value":-48},{"minute":9,"value":-2},{"minute":10,"value":9},{"minute":11,"value":4},{"minute":12,"value":23},{"minute":13,"value":23},{"minute":14,"value":17},{"minute":15,"value":15},{"minute":16,"value":34},{"minute":17,"value":39},{"minute":18,"value":17},{"minute":19,"value":2},{"minute":20,"value":1},{"minute":21,"value":-31},{"minute":22,"value":-36},{"minute":23,"value":-61},{"minute":24,"value":-30},{"minute":25,"value":-41},{"minute":26,"value":-42},{"minute":27,"value":-44},{"minute":28,"value":-30},{"minute":29,"value":-30},{"minute":30,"value":-39},{"minute":31,"value":-16},{"minute":32,"value":-45},{"minute":33,"value":-2},{"minute":34,"value":-7},{"minute":35,"value":-9},{"minute":36,"value":-12},{"minute":37,"value":-11},{"minute":38,"value":-45},{"minute":39,"value":-27},{"minute":40,"value":-17},{"minute":41,"value":-14},{"minute":42,"value":16},{"minute":43,"value":40},{"minute":44,"value":60},{"minute":45,"value":63},{"minute":45.5,"value":42},{"minute":46,"value":-3},{"minute":47,"value":7},{"minute":48,"value":25},{"minute":49,"value":14},{"minute":50,"value":-31},{"minute":51,"value":-36},{"minute":52,"value":87},{"minute":53,"value":38},{"minute":54,"value":32},{"minute":55,"value":29},{"minute":56,"value":36},{"minute":57,"value":17},{"minute":58,"value":19},{"minute":59,"value":2},{"minute":60,"value":13},{"minute":61,"value":17},{"minute":62,"value":23},{"minute":63,"value":-42},{"minute":64,"value":-16},{"minute":65,"value":42},{"minute":66,"value":21},{"minute":67,"value":24},{"minute":68,"value":20},{"minute":69,"value":18},{"minute":70,"value":2},{"minute":71,"value":4},{"minute":72,"value":4},{"minute":73,"value":5},{"minute":74,"value":5},{"minute":75,"value":-8},{"minute":76,"value":-46},{"minute":77,"value":-12},{"minute":78,"value":-24},{"minute":79,"value":-16},{"minute":80,"value":-1},{"minute":81,"value":42},{"minute":82,"value":32},{"minute":83,"value":44},{"minute":84,"value":31},{"minute":85,"value":25},{"minute":86,"value":4},{"minute":87,"value":-16},{"minute":88,"value":-12},{"minute":89,"value":26},{"minute":90,"value":7},{"minute":90.5,"value":6}],"periodTime":45,"overtimeLength":15,"periodCount":2,"overtimeCount":null};
+  const SAMPLE_INCIDENTS = {"incidents":[{"incidentType":"period","time":90,"addedTime":999,"homeScore":1,"awayScore":1,"text":"FT"},{"id":126095302,"incidentType":"card","incidentClass":"yellow","time":90,"addedTime":1,"isHome":true,"reason":"Foul","player":{"id":991604,"name":"Fabio Carvalho","shortName":"F. Carvalho"}},{"id":372273955,"incidentType":"goal","incidentClass":"regular","time":88,"isHome":true,"homeScore":1,"awayScore":1,"player":{"id":1106451,"name":"Dango Ouattara","shortName":"D. Ouattara"},"assist1":{"id":991604,"name":"Fabio Carvalho","shortName":"F. Carvalho"}},{"incidentType":"period","time":45,"addedTime":999,"homeScore":0,"awayScore":1,"text":"HT"},{"id":126094958,"incidentType":"card","incidentClass":"yellow","time":45,"addedTime":1,"isHome":false,"reason":"Foul","player":{"id":941168,"name":"William Saliba","shortName":"W. Saliba"}},{"id":372266155,"incidentType":"goal","incidentClass":"regular","time":29,"isHome":false,"homeScore":0,"awayScore":1,"player":{"id":864921,"name":"Eberechi Eze","shortName":"E. Eze"}},{"id":126094772,"incidentType":"card","incidentClass":"yellow","time":13,"isHome":false,"reason":"Foul","player":{"id":866469,"name":"Bruno Guimar\u00e3es","shortName":"B. Guimar\u00e3es"}}]};
+
+  let currentGraph = SAMPLE_GRAPH;
+  let currentIncidents = SAMPLE_INCIDENTS;
+
+  const sportSelect = document.getElementById('sportSelect');
+  const hostInput = document.getElementById('hostInput');
+  const apiKeyInput = document.getElementById('apiKeyInput');
+  const matchIdInput = document.getElementById('matchIdInput');
+  const loadBtn = document.getElementById('loadBtn');
+  const statusLine = document.getElementById('statusLine');
+  const gridLayer = document.getElementById('gridLayer');
+  const barsLayer = document.getElementById('barsLayer');
+  const incidentsLayer = document.getElementById('incidentsLayer');
+  const detailBox = document.getElementById('detailBox');
+  const incidentTableBody = document.getElementById('incidentTableBody');
+
+  function svgEl(tag, attrs) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      el.setAttribute(k, String(v));
+    }
+    return el;
+  }
+
+  function render() {
+    const points = currentGraph?.graphPoints || [];
+    const incidents = (currentIncidents?.incidents || []).filter(
+      (i) => i.incidentType === 'goal' || i.incidentType === 'card'
+    );
+
+    gridLayer.replaceChildren();
+    barsLayer.replaceChildren();
+    incidentsLayer.replaceChildren();
+    incidentTableBody.replaceChildren();
+
+    if (!points.length) {
+      document.getElementById('statHomePct').textContent = '0%';
+      document.getElementById('statAwayPct').textContent = '0%';
+      document.getElementById('statPeakHome').textContent = '—';
+      document.getElementById('statPeakAway').textContent = '—';
+      return;
+    }
+
+    const posCount = points.filter((p) => p.value > 0).length;
+    const negCount = points.filter((p) => p.value < 0).length;
+    const peakHome = points.reduce((best, p) => (p.value > best.value ? p : best), points[0]);
+    const peakAway = points.reduce((best, p) => (p.value < best.value ? p : best), points[0]);
+
+    document.getElementById('statHomePct').textContent = `${Math.round((posCount / points.length) * 100)}%`;
+    document.getElementById('statAwayPct').textContent = `${Math.round((negCount / points.length) * 100)}%`;
+    document.getElementById('statPeakHome').textContent = peakHome.value > 0 ? `${peakHome.minute}' (+${peakHome.value})` : '—';
+    document.getElementById('statPeakAway').textContent = peakAway.value < 0 ? `${peakAway.minute}' (${peakAway.value})` : '—';
+
+    const padL = 44, padR = 20, padT = 32, padB = 34;
+    const W = 920 - padL - padR;
+    const H = 290 - padT - padB;
+    const midY = padT + H / 2;
+    const maxAbs = Math.max(100, ...points.map((p) => Math.abs(p.value)));
+    const maxMin = Math.max(90, ...points.map((p) => p.minute));
+    const xForMin = (m) => padL + (m / maxMin) * W;
+
+    // Horizontal guides
+    [-100, -50, 0, 50, 100].forEach((val) => {
+      const y = midY - (val / maxAbs) * (H / 2);
+      gridLayer.appendChild(svgEl('line', {
+        x1: padL, y1: y, x2: padL + W, y2: y,
+        stroke: val === 0 ? 'var(--md-sys-color-outline)' : 'var(--md-sys-color-outline-variant)',
+        'stroke-width': val === 0 ? '1.4' : '1'
+      }));
+      const lbl = svgEl('text', {
+        x: padL - 8, y: y + 4, 'text-anchor': 'end', fill: 'var(--md-sys-color-on-surface-variant)', 'font-size': '11'
+      });
+      lbl.textContent = String(val);
+      gridLayer.appendChild(lbl);
+    });
+
+    // Side labels
+    const homeLbl = svgEl('text', { x: padL + 4, y: padT + 14, fill: 'var(--color-positive)', 'font-size': '12', 'font-weight': '700' });
+    homeLbl.textContent = 'HOME';
+    const awayLbl = svgEl('text', { x: padL + 4, y: padT + H - 6, fill: 'var(--md-sys-color-primary)', 'font-size': '12', 'font-weight': '700' });
+    awayLbl.textContent = 'AWAY';
+    gridLayer.append(homeLbl, awayLbl);
+
+    // Period boundaries
+    const periodTime = currentGraph.periodTime || 45;
+    const periodCount = currentGraph.periodCount || 2;
+    for (let k = 1; k <= periodCount; k++) {
+      const pm = k * periodTime;
+      if (pm > maxMin) continue;
+      const px = xForMin(pm);
+      gridLayer.appendChild(svgEl('line', {
+        x1: px, y1: padT, x2: px, y2: padT + H,
+        stroke: 'var(--md-sys-color-outline)', 'stroke-width': '1.2', 'stroke-dasharray': '4 3'
+      }));
+      const plbl = svgEl('text', {
+        x: px, y: padT + H + 16, 'text-anchor': 'middle', fill: 'var(--md-sys-color-on-surface-variant)', 'font-size': '11'
+      });
+      plbl.textContent = k === 1 && periodCount === 2 ? 'HT' : (k === periodCount ? 'FT' : `${pm}'`);
+      gridLayer.appendChild(plbl);
+    }
+
+    // Bars
+    const barW = Math.max(3, (W / points.length) * 0.72);
+    for (const pt of points) {
+      const x = xForMin(pt.minute) - barW / 2;
+      const mag = (Math.abs(pt.value) / maxAbs) * (H / 2);
+      const y = pt.value >= 0 ? midY - mag : midY;
+      const msg = `Minute ${pt.minute}': momentum ${pt.value >= 0 ? '+' : ''}${pt.value} (${pt.value >= 0 ? 'Home' : 'Away'})`;
+      const rect = svgEl('rect', {
+        x: x.toFixed(1),
+        y: y.toFixed(1),
+        width: barW.toFixed(1),
+        height: Math.max(1.5, mag).toFixed(1),
+        fill: pt.value >= 0 ? 'var(--color-positive)' : 'var(--md-sys-color-primary)',
+        opacity: '0.88',
+        rx: '1',
+        tabindex: '0',
+        role: 'button',
+        'aria-label': msg,
+        style: 'cursor:pointer'
+      });
+      rect.addEventListener('mouseenter', () => { detailBox.textContent = msg; });
+      rect.addEventListener('focus', () => { detailBox.textContent = msg; });
+      rect.addEventListener('click', () => { detailBox.textContent = msg; });
+      barsLayer.appendChild(rect);
+    }
+
+    // Incident markers
+    [...incidents].reverse().forEach((inc) => {
+      const m = inc.time ?? 0;
+      const x = xForMin(m);
+      const isHome = Boolean(inc.isHome);
+      const y = isHome ? padT + 10 : padT + H - 10;
+      const minStr = `${m}${inc.addedTime && inc.addedTime !== 999 ? '+' + inc.addedTime : ''}'`;
+      let tag = '?';
+      let color = '#eab308';
+      let detail = '';
+
+      if (inc.incidentType === 'goal') {
+        tag = 'G';
+        color = '#22c55e';
+        const ast = inc.assist1?.name ? ` (assist: ${inc.assist1.name})` : '';
+        detail = `${inc.player?.name || 'Goal'}${ast} -> ${inc.homeScore}-${inc.awayScore}`;
+      } else {
+        tag = inc.incidentClass === 'red' || inc.incidentClass === 'yellowRed' ? 'R' : 'Y';
+        color = tag === 'R' ? '#ef4444' : '#facc15';
+        detail = `${inc.player?.name || inc.playerName || 'Card'}${inc.reason ? ' (' + inc.reason + ')' : ''}`;
+      }
+
+      const msg = `${minStr} [${isHome ? 'Home' : 'Away'}] ${inc.incidentType.toUpperCase()}: ${detail}`;
+      const g = svgEl('g', {
+        tabindex: '0', role: 'button', 'aria-label': msg, style: 'cursor:pointer'
+      });
+      g.addEventListener('mouseenter', () => { detailBox.textContent = msg; });
+      g.addEventListener('focus', () => { detailBox.textContent = msg; });
+      g.addEventListener('click', () => { detailBox.textContent = msg; });
+
+      g.appendChild(svgEl('circle', {
+        cx: x.toFixed(1), cy: y, r: '9', fill: color, stroke: 'var(--md-sys-color-surface-container-lowest)', 'stroke-width': '1.8'
+      }));
+      const txt = svgEl('text', {
+        x: x.toFixed(1), y: y + 3.5, 'text-anchor': 'middle', fill: '#0f172a', 'font-size': '10', 'font-weight': '800'
+      });
+      txt.textContent = tag;
+      g.appendChild(txt);
+      incidentsLayer.appendChild(g);
+
+      const tr = document.createElement('tr');
+      [minStr, isHome ? 'Home' : 'Away', inc.incidentType, detail].forEach((val) => {
+        const td = document.createElement('td');
+        td.textContent = val;
+        tr.appendChild(td);
+      });
+      incidentTableBody.appendChild(tr);
+    });
+  }
+
+  function buildTarget(rawHost, path) {
+    if (rawHost.startsWith('http://') || rawHost.startsWith('https://')) {
+      return { url: rawHost.replace(/\/$/, '') + path, headers: {} };
+    }
+    const key = apiKeyInput.value.trim();
+    return {
+      url: `https://${rawHost}${path}`,
+      headers: {
+        'X-RapidAPI-Host': rawHost,
+        'X-RapidAPI-Key': key || 'YOUR_API_KEY'
+      }
+    };
+  }
+
+  async function apiGet(rawHost, path) {
+    const { url, headers } = buildTarget(rawHost, path);
+    const res = await fetch(url, { headers });
+    if (res.status === 204) return null;
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  }
+
+  async function loadMomentum() {
+    const sport = sportSelect.value;
+    const rawHost = hostInput.value.trim() || 'footapi7.p.rapidapi.com';
+    const matchId = matchIdInput.value.trim();
+    if (!matchId) {
+      statusLine.textContent = 'Enter a Match / Event ID.';
+      return;
+    }
+
+    const basePath = sport === 'football'
+      ? `/api/match/${encodeURIComponent(matchId)}`
+      : sport === 'tennis'
+        ? `/api/tennis/event/${encodeURIComponent(matchId)}`
+        : `/api/${sport}/match/${encodeURIComponent(matchId)}`;
+
+    statusLine.textContent = `Loading ${basePath}/graph...`;
+    try {
+      const [gData, iData] = await Promise.all([
+        apiGet(rawHost, `${basePath}/graph`),
+        apiGet(rawHost, `${basePath}/incidents`).catch(() => null)
+      ]);
+      if (!gData) {
+        currentGraph = { graphPoints: [] };
+        currentIncidents = { incidents: [] };
+        render();
+        statusLine.textContent = 'No momentum graph data (HTTP 204).';
+        return;
+      }
+      currentGraph = gData;
+      currentIncidents = iData || { incidents: [] };
+      render();
+      statusLine.textContent = `Loaded ${(gData.graphPoints || []).length} momentum points for ${matchId}.`;
+    } catch (err) {
+      console.warn('API fetch failed, keeping sample:', err);
+      currentGraph = SAMPLE_GRAPH;
+      currentIncidents = SAMPLE_INCIDENTS;
+      render();
+      statusLine.textContent = `Could not load live data (${err.message}); showing bundled sample.`;
+    }
+  }
+
+  loadBtn.addEventListener('click', loadMomentum);
+  render();
+  statusLine.textContent = 'Showing bundled sample: Brentford 1–1 Arsenal (match 16363679, 92 minutes).';
+</script>
+</body>
+</html>

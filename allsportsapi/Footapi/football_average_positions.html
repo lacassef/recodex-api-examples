@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Football Average Positions</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --md-sys-color-background: #f8f9ff;
+      --md-sys-color-on-background: #191c20;
+      --md-sys-color-surface: #f8f9ff;
+      --md-sys-color-surface-container-lowest: #ffffff;
+      --md-sys-color-surface-container-low: #f2f3fa;
+      --md-sys-color-surface-container: #ecedf4;
+      --md-sys-color-surface-container-high: #e6e8ee;
+      --md-sys-color-surface-container-highest: #e1e2e8;
+      --md-sys-color-on-surface: #191c20;
+      --md-sys-color-on-surface-variant: #43474e;
+      --md-sys-color-outline: #73777f;
+      --md-sys-color-outline-variant: #c3c6cf;
+      --md-sys-color-primary: #0b57d0;
+      --md-sys-color-on-primary: #ffffff;
+      --md-sys-color-primary-container: #d3e3fd;
+      --md-sys-color-on-primary-container: #041e49;
+      --md-sys-color-secondary-container: #dce2f9;
+      --md-sys-color-on-secondary-container: #141b2c;
+      --target-size: 40px;
+      accent-color: var(--md-sys-color-primary);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --md-sys-color-background: #111318;
+        --md-sys-color-on-background: #e2e2e9;
+        --md-sys-color-surface: #111318;
+        --md-sys-color-surface-container-lowest: #0c0e13;
+        --md-sys-color-surface-container-low: #191c20;
+        --md-sys-color-surface-container: #1d2024;
+        --md-sys-color-surface-container-high: #282a2f;
+        --md-sys-color-surface-container-highest: #33353a;
+        --md-sys-color-on-surface: #e2e2e9;
+        --md-sys-color-on-surface-variant: #c3c6cf;
+        --md-sys-color-outline: #8d9199;
+        --md-sys-color-outline-variant: #43474e;
+        --md-sys-color-primary: #a8c7fa;
+        --md-sys-color-on-primary: #062e6f;
+        --md-sys-color-primary-container: #0842a0;
+        --md-sys-color-on-primary-container: #d3e3fd;
+        --md-sys-color-secondary-container: #3e4759;
+        --md-sys-color-on-secondary-container: #dae2f9;
+      }
+    }
+    @media (pointer: coarse) {
+      :root { --target-size: 44px; }
+    }
+    :where(*, *::before, *::after) { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--md-sys-color-background);
+      color: var(--md-sys-color-on-background);
+      line-height: 1.5;
+      overflow-wrap: break-word;
+    }
+    header, main, footer {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 16px 20px;
+    }
+    header {
+      padding-top: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.5rem;
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--md-sys-color-on-surface);
+      text-wrap: balance;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 0.875rem;
+    }
+    .panel {
+      background: var(--md-sys-color-surface-container-low);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-block-size: var(--target-size);
+      font-size: 0.85rem;
+      color: var(--md-sys-color-on-surface);
+      cursor: pointer;
+    }
+    input:not([type="checkbox"]), button {
+      font: inherit;
+      font-size: 0.875rem;
+      min-block-size: var(--target-size);
+      min-inline-size: var(--target-size);
+    }
+    input:not([type="checkbox"]) {
+      border-radius: 8px;
+      border: 1px solid var(--md-sys-color-outline);
+      padding: 8px 12px;
+      background: var(--md-sys-color-surface-container-lowest);
+      color: var(--md-sys-color-on-surface);
+    }
+    input:not([type="checkbox"]):hover { border-color: var(--md-sys-color-on-surface); }
+    button {
+      cursor: pointer;
+      border-radius: 9999px;
+      border: none;
+      padding: 0 22px;
+      background: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      transition: filter 120ms ease, background-color 120ms ease;
+    }
+    button:hover:not(:disabled) { filter: brightness(0.94); }
+    button.btn-toggle {
+      background: transparent;
+      border: 1px solid var(--md-sys-color-outline);
+      color: var(--md-sys-color-on-surface-variant);
+      padding: 0 16px;
+    }
+    button.btn-toggle:hover:not(:disabled) {
+      background: var(--md-sys-color-surface-container-high);
+      filter: none;
+    }
+    button.btn-toggle[aria-pressed="true"] {
+      background: var(--md-sys-color-secondary-container);
+      border-color: transparent;
+      color: var(--md-sys-color-on-secondary-container);
+      font-weight: 600;
+    }
+    :where(button, input, summary, a, [tabindex="0"]):focus-visible {
+      outline: 2px solid var(--md-sys-color-primary);
+      outline-offset: 2px;
+    }
+    .security-note {
+      margin: 12px 0 0;
+      font-size: 0.8rem;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    .status-line {
+      margin: 8px 0 0;
+      font-size: 0.86rem;
+      min-height: 1.3em;
+      color: var(--md-sys-color-on-surface);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    figure {
+      margin: 0;
+      background: var(--md-sys-color-surface-container);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .pitch-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--md-sys-color-on-surface-variant);
+      margin-bottom: 8px;
+    }
+    svg.pitch {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+    }
+    figcaption {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    .detail-box {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--md-sys-color-surface-container);
+      color: var(--md-sys-color-on-surface);
+      font-size: 0.875rem;
+      min-height: 2.75rem;
+    }
+    details {
+      margin-top: 14px;
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 12px;
+      background: var(--md-sys-color-surface-container);
+      padding: 8px 16px;
+    }
+    summary { cursor: pointer; font-weight: 500; padding: 4px 0; }
+    .table-wrap { overflow-x: auto; margin-top: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--md-sys-color-outline-variant);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      color: var(--md-sys-color-on-surface-variant);
+      font-weight: 500;
+    }
+    code {
+      font-size: 0.84em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--md-sys-color-surface-container-high);
+    }
+    footer {
+      border-top: 1px solid var(--md-sys-color-outline-variant);
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 0.8rem;
+    }
+    a {
+      color: var(--md-sys-color-primary);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Football Average Positions</h1>
+  <p class="subtitle">Average player positions and touch counts from <code>/api/match/{id}/average-positions</code>.</p>
+</header>
+
+<main>
+  <section class="panel" aria-label="Average positions API loader">
+    <form id="loaderForm" class="form-grid">
+      <div class="field">
+        <label for="hostInput">API Host or Proxy URL</label>
+        <input id="hostInput" type="text" value="footapi7.p.rapidapi.com" list="hostPresets" autocomplete="off">
+        <datalist id="hostPresets">
+          <option value="footapi7.p.rapidapi.com">
+          <option value="allsportsapi2.p.rapidapi.com">
+          <option value="http://localhost:3000">
+        </datalist>
+      </div>
+      <div class="field">
+        <label for="apiKeyInput">RapidAPI Key (blank if using proxy)</label>
+        <input id="apiKeyInput" type="password" placeholder="Optional with local proxy" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="matchIdInput">Match ID</label>
+        <input id="matchIdInput" type="text" value="16363679" inputmode="numeric">
+      </div>
+      <div class="field">
+        <button id="loadBtn" type="button">Load Positions</button>
+      </div>
+    </form>
+    <p class="security-note">
+      Security: keep your RapidAPI key server-side in production and point Host/Proxy to <code>http://localhost:3000</code>.
+    </p>
+    <p id="statusLine" class="status-line" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" aria-label="Tactical pitch controls">
+    <div class="toolbar">
+      <div class="btn-group" role="group" aria-label="Team view">
+        <button type="button" class="btn-toggle" data-side="both" aria-pressed="true">Both Teams</button>
+        <button type="button" class="btn-toggle" data-side="home" aria-pressed="false">Home Only</button>
+        <button type="button" class="btn-toggle" data-side="away" aria-pressed="false">Away Only</button>
+      </div>
+      <div class="btn-group">
+        <label class="checkbox-label" for="startersOnly">
+          <input id="startersOnly" type="checkbox" checked>
+          Exclude incoming subs
+        </label>
+        <label class="checkbox-label" for="showCentroid">
+          <input id="showCentroid" type="checkbox" checked>
+          Show outfield avg X line
+        </label>
+      </div>
+    </div>
+
+    <figure>
+      <div class="pitch-header">
+        <span id="leftDir">Home defends ←</span>
+        <strong id="centerDir">Home → · ← Away (rotated 180°)</strong>
+        <span id="rightDir">→ Away defends</span>
+      </div>
+      <svg id="pitchSvg" class="pitch" viewBox="0 0 105 68" role="img" aria-label="Football tactical average positions pitch">
+        <title>Football tactical average positions pitch</title>
+        <rect x="0" y="0" width="105" height="68" fill="#1a5e39"/>
+        <rect x="10.5" y="0" width="10.5" height="68" fill="#1f6c42" opacity="0.55"/>
+        <rect x="31.5" y="0" width="10.5" height="68" fill="#1f6c42" opacity="0.55"/>
+        <rect x="52.5" y="0" width="10.5" height="68" fill="#1f6c42" opacity="0.55"/>
+        <rect x="73.5" y="0" width="10.5" height="68" fill="#1f6c42" opacity="0.55"/>
+        <rect x="94.5" y="0" width="10.5" height="68" fill="#1f6c42" opacity="0.55"/>
+        <!-- Pitch markings (105m x 68m) -->
+        <rect x="0.4" y="0.4" width="104.2" height="67.2" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="0.3"/>
+        <line x1="52.5" y1="0.4" x2="52.5" y2="67.6" stroke="rgba(255,255,255,0.75)" stroke-width="0.3"/>
+        <circle cx="52.5" cy="34" r="9.15" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="0.3"/>
+        <rect x="0.4" y="13.84" width="16.5" height="40.32" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="0.3"/>
+        <rect x="88.1" y="13.84" width="16.5" height="40.32" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="0.3"/>
+        <rect x="0.4" y="24.84" width="5.5" height="18.32" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="0.3"/>
+        <rect x="99.1" y="24.84" width="5.5" height="18.32" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="0.3"/>
+        <g id="centroidLayer"></g>
+        <g id="playersLayer"></g>
+      </svg>
+      <figcaption>Token size scales gently with <code>pointsCount</code> (touches). Dashed rings mark substituted players. Red = Home, Blue = Away.</figcaption>
+    </figure>
+
+    <div id="detailBox" class="detail-box" role="status" aria-live="polite">
+      Hover, tap, or focus any player token to inspect average coordinates, touch count, and substitution events.
+    </div>
+
+    <details>
+      <summary>Player positions</summary>
+      <div class="table-wrap" role="region" aria-label="Average positions table" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Side</th>
+              <th scope="col">#</th>
+              <th scope="col">Player</th>
+              <th scope="col">Pos</th>
+              <th scope="col">avgX</th>
+              <th scope="col">avgY</th>
+              <th scope="col">Touches</th>
+            </tr>
+          </thead>
+          <tbody id="posTableBody"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+</main>
+
+<footer>
+  See <a href="README.md">Footapi/README.md</a> for <code>averageX</code> / <code>averageY</code> orientation details.
+</footer>
+
+<script>
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const SAMPLE_DATA = {"home":[{"player":{"id":1106451,"name":"Dango Ouattara","shortName":"D. Ouattara","position":"M","jerseyNumber":"11"},"averageX":68.27,"averageY":45.92,"pointsCount":52},{"player":{"id":1064697,"name":"Mamadou Sangare","shortName":"M. Sangare","position":"M","jerseyNumber":"18"},"averageX":43.1,"averageY":39.31,"pointsCount":51},{"player":{"id":1006387,"name":"Kevin Schade","shortName":"K. Schade","position":"M","jerseyNumber":"7"},"averageX":71.67,"averageY":56.51,"pointsCount":37},{"player":{"id":1031258,"name":"Yehor Yarmoliuk","shortName":"Y. Yarmoliuk","position":"M","jerseyNumber":"6"},"averageX":43.18,"averageY":37.24,"pointsCount":33},{"player":{"id":1137431,"name":"Michael Kayode","shortName":"M. Kayode","position":"D","jerseyNumber":"33"},"averageX":42.08,"averageY":18.04,"pointsCount":64},{"player":{"id":799251,"name":"Mathias Jensen","shortName":"M. Jensen","position":"M","jerseyNumber":"8"},"averageX":62.09,"averageY":41.05,"pointsCount":10},{"player":{"id":1020680,"name":"Jaidon Anthony","shortName":"J. Anthony","position":"M","jerseyNumber":"19"},"averageX":47.51,"averageY":32.18,"pointsCount":58},{"player":{"id":1471764,"name":"El Hadji Malick Diouf","shortName":"E. H. M. Diouf","position":"D","jerseyNumber":"25"},"averageX":31.24,"averageY":84.87,"pointsCount":10},{"player":{"id":991604,"name":"Fabio Carvalho","shortName":"F. Carvalho","position":"F","jerseyNumber":"14"},"averageX":69.3,"averageY":26.9,"pointsCount":4},{"player":{"id":827362,"name":"Caoimhin Kelleher","shortName":"C. Kelleher","position":"G","jerseyNumber":"1"},"averageX":11.95,"averageY":50.19,"pointsCount":76},{"player":{"id":924378,"name":"Sepp van den Berg","shortName":"S. van den Berg","position":"D","jerseyNumber":"4"},"averageX":30.74,"averageY":64.61,"pointsCount":75},{"player":{"id":814873,"name":"Vitaly Janelt","shortName":"V. Janelt","position":"M","jerseyNumber":"27"},"averageX":41.45,"averageY":55.26,"pointsCount":60},{"player":{"id":576384,"name":"Kristoffer Ajer","shortName":"K. Ajer","position":"D","jerseyNumber":"20"},"averageX":33.55,"averageY":36.63,"pointsCount":57},{"player":{"id":907072,"name":"Mikkel Damsgaard","shortName":"M. Damsgaard","position":"M","jerseyNumber":"24"},"averageX":48.0,"averageY":66.31,"pointsCount":92},{"player":{"id":972421,"name":"Keane Lewis-Potter","shortName":"K. Lewis-Potter","position":"D","jerseyNumber":"23"},"averageX":37.98,"averageY":73.98,"pointsCount":64}],"away":[{"player":{"id":804508,"name":"Viktor Gy\u00f6keres","shortName":"V. Gy\u00f6keres","position":"F","jerseyNumber":"14"},"averageX":61.02,"averageY":63.6,"pointsCount":34},{"player":{"id":866469,"name":"Bruno Guimar\u00e3es","shortName":"B. Guimar\u00e3es","position":"M","jerseyNumber":"39"},"averageX":48.48,"averageY":44.85,"pointsCount":64},{"player":{"id":592010,"name":"Mikel Merino","shortName":"M. Merino","position":"M","jerseyNumber":"23"},"averageX":53.4,"averageY":56.73,"pointsCount":60},{"player":{"id":1002837,"name":"Piero Hincapi\u00e9","shortName":"P. Hincapi\u00e9","position":"D","jerseyNumber":"5"},"averageX":48.36,"averageY":81.63,"pointsCount":63},{"player":{"id":958959,"name":"Jurri\u00ebn Timber","shortName":"J. Timber","position":"D","jerseyNumber":"12"},"averageX":41.62,"averageY":22.45,"pointsCount":18},{"player":{"id":856714,"name":"Declan Rice","shortName":"D. Rice","position":"M","jerseyNumber":"41"},"averageX":53.81,"averageY":38.36,"pointsCount":29},{"player":{"id":1423711,"name":"Myles Lewis-Skelly","shortName":"M. Lewis-Skelly","position":"D","jerseyNumber":"49"},"averageX":43.7,"averageY":64.54,"pointsCount":8},{"player":{"id":1031259,"name":"Christos Tzolis","shortName":"C. Tzolis","position":"M","jerseyNumber":"17"},"averageX":77.15,"averageY":24.31,"pointsCount":10},{"player":{"id":547410,"name":"Martin \u00d8degaard","shortName":"M. \u00d8degaard","position":"M","jerseyNumber":"8"},"averageX":61.29,"averageY":44.29,"pointsCount":76},{"player":{"id":581310,"name":"David Raya","shortName":"D. Raya","position":"G","jerseyNumber":"1"},"averageX":11.6,"averageY":50.86,"pointsCount":64},{"player":{"id":864921,"name":"Eberechi Eze","shortName":"E. Eze","position":"M","jerseyNumber":"10"},"averageX":56.63,"averageY":69.58,"pointsCount":52},{"player":{"id":836705,"name":"Kai Havertz","shortName":"K. Havertz","position":"F","jerseyNumber":"29"},"averageX":69.76,"averageY":25.39,"pointsCount":10},{"player":{"id":846036,"name":"Ben White","shortName":"B. White","position":"D","jerseyNumber":"4"},"averageX":53.9,"averageY":18.95,"pointsCount":54},{"player":{"id":966547,"name":"Noni Madueke","shortName":"N. Madueke","position":"F","jerseyNumber":"20"},"averageX":71.19,"averageY":22.65,"pointsCount":50},{"player":{"id":869792,"name":"Gabriel Magalh\u00e3es","shortName":"G. Magalh\u00e3es","position":"D","jerseyNumber":"6"},"averageX":33.59,"averageY":65.66,"pointsCount":69},{"player":{"id":941168,"name":"William Saliba","shortName":"W. Saliba","position":"D","jerseyNumber":"2"},"averageX":35.55,"averageY":31.94,"pointsCount":94}],"substitutions":[{"id":127491105,"time":61,"isHome":false,"playerIn":{"id":856714,"shortName":"D. Rice"},"playerOut":{"id":866469,"shortName":"B. Guimar\u00e3es"}},{"id":127491106,"time":61,"isHome":false,"playerIn":{"id":958959,"shortName":"J. Timber"},"playerOut":{"id":846036,"shortName":"B. White"}},{"id":127491135,"time":65,"isHome":true,"playerIn":{"id":1031258,"shortName":"Y. Yarmoliuk"},"playerOut":{"id":1064697,"shortName":"M. Sangare"}},{"id":127491229,"time":79,"isHome":false,"playerIn":{"id":1423711,"shortName":"M. Lewis-Skelly"},"playerOut":{"id":592010,"shortName":"M. Merino"}},{"id":127491226,"time":79,"isHome":true,"playerIn":{"id":799251,"shortName":"M. Jensen"},"playerOut":{"id":1020680,"shortName":"J. Anthony"}},{"id":127491227,"time":79,"isHome":true,"playerIn":{"id":1471764,"shortName":"E. H. M. Diouf"},"playerOut":{"id":972421,"shortName":"K. Lewis-Potter"}},{"id":127491228,"time":79,"isHome":false,"playerIn":{"id":1031259,"shortName":"C. Tzolis"},"playerOut":{"id":966547,"shortName":"N. Madueke"}},{"id":127491252,"time":85,"isHome":false,"playerIn":{"id":836705,"shortName":"K. Havertz"},"playerOut":{"id":804508,"shortName":"V. Gy\u00f6keres"}},{"id":127491278,"time":88,"isHome":true,"playerIn":{"id":991604,"shortName":"F. Carvalho"},"playerOut":{"id":1137431,"shortName":"M. Kayode"}}]};
+
+  let currentData = SAMPLE_DATA;
+  let currentSide = 'both';
+
+  const hostInput = document.getElementById('hostInput');
+  const apiKeyInput = document.getElementById('apiKeyInput');
+  const matchIdInput = document.getElementById('matchIdInput');
+  const loadBtn = document.getElementById('loadBtn');
+  const statusLine = document.getElementById('statusLine');
+  const startersOnlyInput = document.getElementById('startersOnly');
+  const showCentroidInput = document.getElementById('showCentroid');
+  const sideButtons = Array.from(document.querySelectorAll('button[data-side]'));
+  const centroidLayer = document.getElementById('centroidLayer');
+  const playersLayer = document.getElementById('playersLayer');
+  const detailBox = document.getElementById('detailBox');
+  const posTableBody = document.getElementById('posTableBody');
+  const leftDir = document.getElementById('leftDir');
+  const centerDir = document.getElementById('centerDir');
+  const rightDir = document.getElementById('rightDir');
+
+  function svgEl(tag, attrs) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      el.setAttribute(k, String(v));
+    }
+    return el;
+  }
+
+  function render() {
+    sideButtons.forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(btn.getAttribute('data-side') === currentSide));
+    });
+
+    if (currentSide === 'both') {
+      leftDir.textContent = 'Home defends ←';
+      centerDir.textContent = 'Home → · ← Away (rotated 180°)';
+      rightDir.textContent = '→ Away defends';
+    } else {
+      leftDir.textContent = 'Own goal (x=0)';
+      centerDir.textContent = `${currentSide === 'home' ? 'Home' : 'Away'} Attack →`;
+      rightDir.textContent = 'Opponent goal (x=100)';
+    }
+
+    centroidLayer.replaceChildren();
+    playersLayer.replaceChildren();
+    posTableBody.replaceChildren();
+
+    const subs = currentData?.substitutions || [];
+    const subInIds = new Set(subs.map((s) => s.playerIn?.id).filter(Boolean));
+    const subInfoByPlayer = new Map();
+    for (const s of subs) {
+      if (s.playerIn?.id) subInfoByPlayer.set(s.playerIn.id, `Subbed on ${s.time}' for ${s.playerOut?.shortName || '?'}`);
+      if (s.playerOut?.id) subInfoByPlayer.set(s.playerOut.id, `Subbed off ${s.time}' for ${s.playerIn?.shortName || '?'}`);
+    }
+
+    const sides = currentSide === 'both' ? ['home', 'away'] : [currentSide];
+
+    for (const side of sides) {
+      let rows = currentData?.[side] || [];
+      if (startersOnlyInput.checked) {
+        rows = rows.filter((r) => !subInIds.has(r.player?.id));
+      }
+      const flipAway = currentSide === 'both' && side === 'away';
+      const color = side === 'home' ? '#ef4444' : '#3b82f6';
+
+      if (showCentroidInput.checked) {
+        const outfield = rows.filter((r) => r.player?.position !== 'G');
+        if (outfield.length) {
+          const avgX = outfield.reduce((s, r) => s + r.averageX, 0) / outfield.length;
+          const px = (flipAway ? 100 - avgX : avgX) * 1.05;
+          centroidLayer.appendChild(svgEl('line', {
+            x1: px.toFixed(2), y1: '1', x2: px.toFixed(2), y2: '67',
+            stroke: color, 'stroke-width': '0.5', 'stroke-dasharray': '1.6 1.2', opacity: '0.8'
+          }));
+        }
+      }
+
+      for (const r of rows) {
+        const pl = r.player || {};
+        const px = (flipAway ? 100 - r.averageX : r.averageX) * 1.05;
+        const py = (flipAway ? r.averageY : 100 - r.averageY) * 0.68;
+        const radius = Math.max(2.1, Math.min(3.5, 1.8 + Math.sqrt(r.pointsCount || 10) * 0.16));
+        const subNote = subInfoByPlayer.get(pl.id) || '';
+        const label = `${pl.name || pl.shortName || 'Player'} (${side.toUpperCase()} #${pl.jerseyNumber || '?'}, ${pl.position || '?'}) — avg (${r.averageX.toFixed(1)}, ${r.averageY.toFixed(1)}), ${r.pointsCount} touches${subNote ? ' · ' + subNote : ''}`;
+
+        const g = svgEl('g', {
+          tabindex: '0', role: 'button', 'aria-label': label, style: 'cursor:pointer'
+        });
+        g.addEventListener('mouseenter', () => { detailBox.textContent = label; });
+        g.addEventListener('focus', () => { detailBox.textContent = label; });
+        g.addEventListener('click', () => { detailBox.textContent = label; });
+
+        const circle = svgEl('circle', {
+          cx: px.toFixed(2),
+          cy: py.toFixed(2),
+          r: radius.toFixed(2),
+          fill: color,
+          stroke: '#ffffff',
+          'stroke-width': subNote ? '0.45' : '0.32'
+        });
+        if (subNote) circle.setAttribute('stroke-dasharray', '0.9 0.5');
+        g.appendChild(circle);
+
+        const num = svgEl('text', {
+          x: px.toFixed(2),
+          y: (py + 0.85).toFixed(2),
+          'text-anchor': 'middle',
+          fill: '#ffffff',
+          'font-size': '2.35',
+          'font-weight': '700'
+        });
+        num.textContent = pl.jerseyNumber || '';
+        g.appendChild(num);
+
+        const name = svgEl('text', {
+          x: px.toFixed(2),
+          y: (py + radius + 2.3).toFixed(2),
+          'text-anchor': 'middle',
+          fill: '#f8fafc',
+          'font-size': '2.1',
+          'font-weight': '600'
+        });
+        name.textContent = pl.shortName || pl.name || '';
+        g.appendChild(name);
+
+        playersLayer.appendChild(g);
+
+        const tr = document.createElement('tr');
+        [
+          side.toUpperCase(),
+          pl.jerseyNumber || '—',
+          pl.name || pl.shortName || '—',
+          pl.position || '—',
+          r.averageX.toFixed(1),
+          r.averageY.toFixed(1),
+          String(r.pointsCount ?? 0)
+        ].forEach((val) => {
+          const td = document.createElement('td');
+          td.textContent = val;
+          tr.appendChild(td);
+        });
+        posTableBody.appendChild(tr);
+      }
+    }
+  }
+
+  function buildTarget(rawHost, path) {
+    if (rawHost.startsWith('http://') || rawHost.startsWith('https://')) {
+      return { url: rawHost.replace(/\/$/, '') + path, headers: {} };
+    }
+    const key = apiKeyInput.value.trim();
+    return {
+      url: `https://${rawHost}${path}`,
+      headers: {
+        'X-RapidAPI-Host': rawHost,
+        'X-RapidAPI-Key': key || 'YOUR_API_KEY'
+      }
+    };
+  }
+
+  async function loadPositions() {
+    const rawHost = hostInput.value.trim() || 'footapi7.p.rapidapi.com';
+    const matchId = matchIdInput.value.trim();
+    if (!matchId) {
+      statusLine.textContent = 'Enter a Match ID.';
+      return;
+    }
+    const path = `/api/match/${encodeURIComponent(matchId)}/average-positions`;
+    statusLine.textContent = `Loading ${path}...`;
+    try {
+      const { url, headers } = buildTarget(rawHost, path);
+      const res = await fetch(url, { headers });
+      if (res.status === 204) {
+        currentData = { home: [], away: [], substitutions: [] };
+        render();
+        statusLine.textContent = 'No average positions data (HTTP 204).';
+        return;
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      currentData = await res.json();
+      render();
+      statusLine.textContent = `Loaded average positions for match ${matchId}.`;
+    } catch (err) {
+      console.warn('API fetch failed, keeping sample:', err);
+      currentData = SAMPLE_DATA;
+      render();
+      statusLine.textContent = `Could not load live data (${err.message}); showing bundled sample.`;
+    }
+  }
+
+  sideButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      currentSide = btn.getAttribute('data-side');
+      render();
+    });
+  });
+  startersOnlyInput.addEventListener('change', render);
+  showCentroidInput.addEventListener('change', render);
+  loadBtn.addEventListener('click', loadPositions);
+
+  render();
+  statusLine.textContent = 'Showing bundled sample: Brentford 1–1 Arsenal (match 16363679).';
+</script>
+</body>
+</html>

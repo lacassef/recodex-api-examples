@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Basketball Shotmap</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --md-sys-color-background: #f8f9ff;
+      --md-sys-color-on-background: #191c20;
+      --md-sys-color-surface: #f8f9ff;
+      --md-sys-color-surface-container-lowest: #ffffff;
+      --md-sys-color-surface-container-low: #f2f3fa;
+      --md-sys-color-surface-container: #ecedf4;
+      --md-sys-color-surface-container-high: #e6e8ee;
+      --md-sys-color-surface-container-highest: #e1e2e8;
+      --md-sys-color-on-surface: #191c20;
+      --md-sys-color-on-surface-variant: #43474e;
+      --md-sys-color-outline: #73777f;
+      --md-sys-color-outline-variant: #c3c6cf;
+      --md-sys-color-primary: #0b57d0;
+      --md-sys-color-on-primary: #ffffff;
+      --md-sys-color-primary-container: #d3e3fd;
+      --md-sys-color-on-primary-container: #041e49;
+      --md-sys-color-secondary-container: #dce2f9;
+      --md-sys-color-on-secondary-container: #141b2c;
+      --target-size: 40px;
+      accent-color: var(--md-sys-color-primary);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --md-sys-color-background: #111318;
+        --md-sys-color-on-background: #e2e2e9;
+        --md-sys-color-surface: #111318;
+        --md-sys-color-surface-container-lowest: #0c0e13;
+        --md-sys-color-surface-container-low: #191c20;
+        --md-sys-color-surface-container: #1d2024;
+        --md-sys-color-surface-container-high: #282a2f;
+        --md-sys-color-surface-container-highest: #33353a;
+        --md-sys-color-on-surface: #e2e2e9;
+        --md-sys-color-on-surface-variant: #c3c6cf;
+        --md-sys-color-outline: #8d9199;
+        --md-sys-color-outline-variant: #43474e;
+        --md-sys-color-primary: #a8c7fa;
+        --md-sys-color-on-primary: #062e6f;
+        --md-sys-color-primary-container: #0842a0;
+        --md-sys-color-on-primary-container: #d3e3fd;
+        --md-sys-color-secondary-container: #3e4759;
+        --md-sys-color-on-secondary-container: #dae2f9;
+      }
+    }
+    @media (pointer: coarse) {
+      :root { --target-size: 44px; }
+    }
+    :where(*, *::before, *::after) { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--md-sys-color-background);
+      color: var(--md-sys-color-on-background);
+      line-height: 1.5;
+      overflow-wrap: break-word;
+    }
+    header, main, footer {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 16px 20px;
+    }
+    header {
+      padding-top: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.5rem;
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--md-sys-color-on-surface);
+      text-wrap: balance;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 0.875rem;
+    }
+    .panel {
+      background: var(--md-sys-color-surface-container-low);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    input, select, button {
+      font: inherit;
+      font-size: 0.875rem;
+      min-block-size: var(--target-size);
+      min-inline-size: var(--target-size);
+    }
+    input, select {
+      border-radius: 8px;
+      border: 1px solid var(--md-sys-color-outline);
+      padding: 8px 12px;
+      background: var(--md-sys-color-surface-container-lowest);
+      color: var(--md-sys-color-on-surface);
+    }
+    input:hover, select:hover { border-color: var(--md-sys-color-on-surface); }
+    button {
+      cursor: pointer;
+      border-radius: 9999px;
+      border: none;
+      padding: 0 22px;
+      background: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      transition: filter 120ms ease, background-color 120ms ease;
+    }
+    button:hover:not(:disabled) { filter: brightness(0.94); }
+    button.btn-toggle {
+      background: transparent;
+      border: 1px solid var(--md-sys-color-outline);
+      color: var(--md-sys-color-on-surface-variant);
+      padding: 0 16px;
+    }
+    button.btn-toggle:hover:not(:disabled) {
+      background: var(--md-sys-color-surface-container-high);
+      filter: none;
+    }
+    button.btn-toggle[aria-pressed="true"] {
+      background: var(--md-sys-color-secondary-container);
+      border-color: transparent;
+      color: var(--md-sys-color-on-secondary-container);
+      font-weight: 600;
+    }
+    :where(button, input, select, summary, a, [tabindex="0"]):focus-visible {
+      outline: 2px solid var(--md-sys-color-primary);
+      outline-offset: 2px;
+    }
+    .security-note {
+      margin: 12px 0 0;
+      font-size: 0.8rem;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    .status-line {
+      margin: 8px 0 0;
+      font-size: 0.86rem;
+      min-height: 1.3em;
+      color: var(--md-sys-color-on-surface);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: end;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: var(--md-sys-color-surface-container);
+      border-radius: 12px;
+      padding: 12px 16px;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    .stat-val {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--md-sys-color-on-surface);
+      margin-top: 2px;
+    }
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 800px) {
+      .layout-grid { grid-template-columns: 3fr 2fr; align-items: start; }
+    }
+    figure {
+      margin: 0;
+      background: var(--md-sys-color-surface-container);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    svg.court {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 12px;
+      background: #c68f56;
+    }
+    figcaption {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--md-sys-color-on-surface);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .detail-box {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--md-sys-color-surface-container-low);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      color: var(--md-sys-color-on-surface);
+      font-size: 0.875rem;
+      min-height: 2.75rem;
+    }
+    .zone-card-list {
+      background: var(--md-sys-color-surface-container);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .zone-card-list h2 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--md-sys-color-outline-variant);
+      text-align: left;
+    }
+    th {
+      color: var(--md-sys-color-on-surface-variant);
+      font-weight: 500;
+    }
+    .table-wrap { overflow-x: auto; }
+    code {
+      font-size: 0.84em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--md-sys-color-surface-container-high);
+    }
+    footer {
+      border-top: 1px solid var(--md-sys-color-outline-variant);
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 0.8rem;
+    }
+    a {
+      color: var(--md-sys-color-primary);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Basketball Shotmap</h1>
+  <p class="subtitle">Half-court shots and zone shooting splits from the basketball shotmap endpoints.</p>
+</header>
+
+<main>
+  <section class="panel" aria-label="Basketball shotmap API loader">
+    <form id="loaderForm" class="form-grid">
+      <div class="field">
+        <label for="hostInput">API Host or Proxy URL</label>
+        <input id="hostInput" type="text" value="basketapi1.p.rapidapi.com" list="hostPresets" autocomplete="off">
+        <datalist id="hostPresets">
+          <option value="basketapi1.p.rapidapi.com">
+          <option value="allsportsapi2.p.rapidapi.com">
+          <option value="http://localhost:3000">
+        </datalist>
+      </div>
+      <div class="field">
+        <label for="apiKeyInput">RapidAPI Key (blank if using proxy)</label>
+        <input id="apiKeyInput" type="password" placeholder="Optional with local proxy" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="modeSelect">Endpoint mode</label>
+        <select id="modeSelect">
+          <option value="team">Team Shotmap</option>
+          <option value="player">Player Shotmap</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="matchIdInput">Match ID</label>
+        <input id="matchIdInput" type="text" value="16310427" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label for="entityIdInput" id="entityLabel">Team ID</label>
+        <input id="entityIdInput" type="text" value="3604" inputmode="numeric">
+      </div>
+      <div class="field">
+        <button id="loadBtn" type="button">Load Shotmap</button>
+      </div>
+    </form>
+    <p class="security-note">
+      Security: keep your RapidAPI key on your server in production and point Host/Proxy to <code>http://localhost:3000</code>.
+    </p>
+    <p id="statusLine" class="status-line" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" aria-label="Court filters and visualizations">
+    <div class="toolbar">
+      <div class="field">
+        <label for="presetSelect">Bundled sample</label>
+        <select id="presetSelect">
+          <option value="team">Team sample: Cairns Taipans (60 spots)</option>
+          <option value="player">Player sample: 11 attempts by quarter</option>
+        </select>
+      </div>
+      <div class="btn-group" role="group" aria-label="Display layer">
+        <button type="button" class="btn-toggle" data-view="both" aria-pressed="true">Markers + Zones</button>
+        <button type="button" class="btn-toggle" data-view="shots" aria-pressed="false">Markers only</button>
+        <button type="button" class="btn-toggle" data-view="zones" aria-pressed="false">Zones only</button>
+      </div>
+      <div class="field">
+        <label for="quarterSelect">Quarter filter (player shots)</label>
+        <select id="quarterSelect">
+          <option value="ALL">All quarters</option>
+          <option value="1Q">1Q</option>
+          <option value="2Q">2Q</option>
+          <option value="3Q">3Q</option>
+          <option value="4Q">4Q</option>
+          <option value="OT">OT</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="summary-grid" aria-live="polite">
+      <div class="stat-card"><div class="stat-label">Made / Att</div><div id="statFgm" class="stat-val">0 / 0</div></div>
+      <div class="stat-card"><div class="stat-label">FG%</div><div id="statFgPct" class="stat-val">0.0%</div></div>
+      <div class="stat-card"><div class="stat-label">2PT%</div><div id="stat2Pct" class="stat-val">0.0%</div></div>
+      <div class="stat-card"><div class="stat-label">3PT%</div><div id="stat3Pct" class="stat-val">0.0%</div></div>
+      <div class="stat-card"><div class="stat-label">eFG%</div><div id="statEfg" class="stat-val">0.0%</div></div>
+    </div>
+
+    <div class="layout-grid">
+      <figure>
+        <svg id="courtSvg" class="court" viewBox="-250 -50 500 520" role="img" aria-label="Half-court basketball shotmap">
+          <title>Half-court basketball shotmap and zone overlay</title>
+          <defs>
+            <clipPath id="courtClip">
+              <rect x="-250" y="-47.5" width="500" height="517.5"/>
+            </clipPath>
+          </defs>
+          <rect x="-250" y="-50" width="500" height="520" fill="#c68f56"/>
+          <g id="zonesLayer" clip-path="url(#courtClip)"></g>
+          <!-- Half-court boundary & markings -->
+          <rect x="-250" y="-47.5" width="500" height="517.5" fill="none" stroke="#1e293b" stroke-width="3"/>
+          <rect x="-80" y="-47.5" width="160" height="190" fill="none" stroke="#1e293b" stroke-width="2.5"/>
+          <circle cx="0" cy="142.5" r="60" fill="none" stroke="#1e293b" stroke-width="2.5"/>
+          <path d="M -40 0 A 40 40 0 0 0 40 0" fill="none" stroke="#1e293b" stroke-width="2"/>
+          <!-- Three-point arc (r=238, corner lines at x=+-220 up to y=90.8) -->
+          <line x1="-220" y1="-47.5" x2="-220" y2="90.8" stroke="#1e293b" stroke-width="2.5"/>
+          <line x1="220" y1="-47.5" x2="220" y2="90.8" stroke="#1e293b" stroke-width="2.5"/>
+          <path d="M -220 90.8 A 238 238 0 0 0 220 90.8" fill="none" stroke="#1e293b" stroke-width="2.5"/>
+          <path d="M -60 470 A 60 60 0 0 1 60 470" fill="none" stroke="#1e293b" stroke-width="2.5"/>
+          <!-- Backboard & Hoop at (0, 0) -->
+          <line x1="-30" y1="-7.5" x2="30" y2="-7.5" stroke="#0f172a" stroke-width="4"/>
+          <circle cx="0" cy="0" r="7.5" fill="none" stroke="#ea580c" stroke-width="3"/>
+          <g id="zoneLabelsLayer"></g>
+          <g id="shotsLayer"></g>
+        </svg>
+        <div class="legend" aria-label="Shot marker legend">
+          <span class="legend-item">● Green circle = Made</span>
+          <span class="legend-item">× Red cross = Missed</span>
+          <span class="legend-item">◆ Blue diamond = Saved/Blocked</span>
+        </div>
+        <figcaption>Hoop-centered coordinates: x ∈ [-250, 250], y ∈ [-50, 470], 3PT radius = 238.</figcaption>
+      </figure>
+
+      <div class="zone-card-list">
+        <h2>Zone breakdown</h2>
+        <div class="table-wrap" role="region" aria-label="11-zone shooting table" tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Zone</th>
+                <th scope="col">Type</th>
+                <th scope="col">FGM/FGA</th>
+                <th scope="col">FG%</th>
+              </tr>
+            </thead>
+            <tbody id="zoneTableBody"></tbody>
+          </table>
+        </div>
+        <div id="shotDetail" class="detail-box" role="status" aria-live="polite">
+          Hover, tap, or focus any shot marker to inspect coordinates, zone, and outcome.
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  See <a href="README.md">Basketapi/README.md</a> and <a href="PlayerShotActionAreas.md">PlayerShotActionAreas.md</a> for coordinate thresholds and zone logic.
+</footer>
+
+<script>
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const TEAM_SAMPLE = {"shotmap":[{"x":-225,"y":37,"made":1,"missed":0,"saved":0},{"x":-210,"y":112,"made":0,"missed":1,"saved":0},{"x":-185,"y":178,"made":0,"missed":1,"saved":0},{"x":-175,"y":188,"made":0,"missed":1,"saved":0},{"x":-145,"y":216,"made":0,"missed":1,"saved":0},{"x":-145,"y":225,"made":0,"missed":1,"saved":0},{"x":-125,"y":225,"made":1,"missed":0,"saved":0},{"x":-115,"y":413,"made":0,"missed":1,"saved":0},{"x":-95,"y":141,"made":1,"missed":0,"saved":0},{"x":-75,"y":94,"made":1,"missed":0,"saved":0},{"x":-55,"y":37,"made":1,"missed":0,"saved":0},{"x":-50,"y":122,"made":0,"missed":1,"saved":0},{"x":-40,"y":65,"made":0,"missed":1,"saved":0},{"x":-30,"y":56,"made":1,"missed":0,"saved":0},{"x":-20,"y":0,"made":1,"missed":0,"saved":0},{"x":-20,"y":18,"made":1,"missed":0,"saved":0},{"x":-20,"y":28,"made":1,"missed":0,"saved":0},{"x":-10,"y":9,"made":1,"missed":0,"saved":0},{"x":-5,"y":28,"made":1,"missed":0,"saved":0},{"x":-5,"y":47,"made":1,"missed":0,"saved":0},{"x":-5,"y":56,"made":0,"missed":1,"saved":0},{"x":-5,"y":65,"made":0,"missed":1,"saved":0},{"x":-5,"y":75,"made":0,"missed":1,"saved":0},{"x":-5,"y":122,"made":1,"missed":0,"saved":0},{"x":0,"y":-28,"made":0,"missed":1,"saved":0},{"x":0,"y":0,"made":1,"missed":0,"saved":0},{"x":0,"y":9,"made":1,"missed":0,"saved":0},{"x":0,"y":28,"made":0,"missed":1,"saved":0},{"x":0,"y":56,"made":1,"missed":0,"saved":0},{"x":0,"y":75,"made":1,"missed":0,"saved":0},{"x":0,"y":263,"made":1,"missed":0,"saved":0},{"x":5,"y":18,"made":1,"missed":0,"saved":0},{"x":5,"y":37,"made":1,"missed":0,"saved":0},{"x":5,"y":47,"made":2,"missed":1,"saved":0},{"x":10,"y":94,"made":1,"missed":0,"saved":0},{"x":10,"y":150,"made":1,"missed":0,"saved":0},{"x":15,"y":9,"made":1,"missed":0,"saved":0},{"x":15,"y":65,"made":0,"missed":1,"saved":0},{"x":15,"y":84,"made":0,"missed":1,"saved":0},{"x":20,"y":84,"made":0,"missed":1,"saved":0},{"x":25,"y":75,"made":1,"missed":0,"saved":0},{"x":30,"y":28,"made":1,"missed":0,"saved":0},{"x":40,"y":56,"made":1,"missed":0,"saved":0},{"x":45,"y":94,"made":1,"missed":0,"saved":0},{"x":50,"y":56,"made":0,"missed":1,"saved":0},{"x":60,"y":56,"made":0,"missed":1,"saved":0},{"x":60,"y":65,"made":1,"missed":0,"saved":0},{"x":75,"y":37,"made":1,"missed":0,"saved":0},{"x":100,"y":47,"made":1,"missed":0,"saved":0},{"x":115,"y":244,"made":1,"missed":0,"saved":0},{"x":130,"y":235,"made":0,"missed":1,"saved":0},{"x":155,"y":413,"made":0,"missed":1,"saved":0},{"x":160,"y":206,"made":1,"missed":0,"saved":0},{"x":170,"y":206,"made":1,"missed":0,"saved":0},{"x":175,"y":178,"made":0,"missed":1,"saved":0},{"x":185,"y":28,"made":1,"missed":0,"saved":0},{"x":190,"y":178,"made":0,"missed":1,"saved":0},{"x":205,"y":178,"made":1,"missed":0,"saved":0},{"x":210,"y":178,"made":0,"missed":1,"saved":0},{"x":230,"y":47,"made":1,"missed":0,"saved":0}]};
+  const PLAYER_SAMPLE = {"shotmap":[{"type":1,"x":75,"y":37,"id":22938534,"period":"1Q","typeName":"made"},{"type":1,"x":25,"y":75,"id":22938754,"period":"1Q","typeName":"made"},{"type":1,"x":40,"y":56,"id":22939273,"period":"2Q","typeName":"made"},{"type":0,"x":210,"y":178,"id":22939338,"period":"2Q","typeName":"missed"},{"type":0,"x":-210,"y":112,"id":22939426,"period":"2Q","typeName":"missed"},{"type":0,"x":-115,"y":413,"id":22939584,"period":"2Q","typeName":"missed"},{"type":1,"x":-10,"y":9,"id":22939980,"period":"3Q","typeName":"made"},{"type":0,"x":-175,"y":188,"id":22939996,"period":"3Q","typeName":"missed"},{"type":1,"x":10,"y":150,"id":22940034,"period":"3Q","typeName":"made"},{"type":0,"x":5,"y":47,"id":22940666,"period":"4Q","typeName":"missed"},{"type":1,"x":0,"y":263,"id":22940746,"period":"4Q","typeName":"made"}]};
+
+  const ZONE_META = [
+    { id: 'CENTER_MIDDLE', label: 'Center Middle (Paint)', is3: false, lx: 0, ly: 68, path: 'M -79 -47.5 H 79 V 139 H -79 Z' },
+    { id: 'TOP_LEFT_INSIDE', label: 'Top Left Inside', is3: false, lx: -145, ly: 55, path: 'M -219 -47.5 H -79 V 139 H -193 A 238 238 0 0 1 -219 89 Z' },
+    { id: 'TOP_RIGHT_INSIDE', label: 'Top Right Inside', is3: false, lx: 145, ly: 55, path: 'M 79 -47.5 H 219 V 89 A 238 238 0 0 1 193 139 H 79 Z' },
+    { id: 'BOTTOM_MIDDLE', label: 'Bottom Middle', is3: false, lx: 0, ly: 185, path: 'M -79 139 H 79 V 224.5 A 238 238 0 0 1 -79 224.5 Z' },
+    { id: 'BOTTOM_LEFT', label: 'Bottom Left', is3: false, lx: -142, ly: 175, path: 'M -193 139 H -79 V 224.5 A 238 238 0 0 1 -193 139 Z' },
+    { id: 'BOTTOM_RIGHT', label: 'Bottom Right', is3: false, lx: 142, ly: 175, path: 'M 79 139 H 193 A 238 238 0 0 1 79 224.5 Z' },
+    { id: 'TOP_LEFT_OUTSIDE', label: 'Left Corner 3', is3: true, lx: -234, ly: 20, path: 'M -250 -47.5 H -219 V 89 H -250 Z' },
+    { id: 'TOP_RIGHT_OUTSIDE', label: 'Right Corner 3', is3: true, lx: 234, ly: 20, path: 'M 219 -47.5 H 250 V 89 H 219 Z' },
+    { id: 'LEFT_OUTSIDE', label: 'Left Wing 3', is3: true, lx: -165, ly: 255, path: 'M -250 89 H -219 A 238 238 0 0 0 -83 223 L -83 470 H -250 Z' },
+    { id: 'TOP_MIDDLE', label: 'Top of Key 3', is3: true, lx: 0, ly: 295, path: 'M -83 223 A 238 238 0 0 0 83 223 L 83 470 H -83 Z' },
+    { id: 'RIGHT_OUTSIDE', label: 'Right Wing 3', is3: true, lx: 165, ly: 255, path: 'M 83 223 A 238 238 0 0 0 219 89 H 250 V 470 H 83 Z' }
+  ];
+
+  let currentBody = TEAM_SAMPLE;
+  let currentView = 'both';
+  let currentQuarter = 'ALL';
+
+  const hostInput = document.getElementById('hostInput');
+  const apiKeyInput = document.getElementById('apiKeyInput');
+  const modeSelect = document.getElementById('modeSelect');
+  const matchIdInput = document.getElementById('matchIdInput');
+  const entityLabel = document.getElementById('entityLabel');
+  const entityIdInput = document.getElementById('entityIdInput');
+  const loadBtn = document.getElementById('loadBtn');
+  const statusLine = document.getElementById('statusLine');
+  const presetSelect = document.getElementById('presetSelect');
+  const quarterSelect = document.getElementById('quarterSelect');
+  const viewButtons = Array.from(document.querySelectorAll('button[data-view]'));
+  const zonesLayer = document.getElementById('zonesLayer');
+  const zoneLabelsLayer = document.getElementById('zoneLabelsLayer');
+  const shotsLayer = document.getElementById('shotsLayer');
+  const zoneTableBody = document.getElementById('zoneTableBody');
+  const shotDetail = document.getElementById('shotDetail');
+
+  function classifyShot(x, y) {
+    if (x <= -219 && y < 89) return 'TOP_LEFT_OUTSIDE';
+    if (x >= 219 && y < 89) return 'TOP_RIGHT_OUTSIDE';
+    if (x * x + y * y >= 238 * 238) {
+      if (x <= -83) return 'LEFT_OUTSIDE';
+      if (x < 83) return 'TOP_MIDDLE';
+      return 'RIGHT_OUTSIDE';
+    }
+    if (y <= 139) {
+      if (x < -79) return 'TOP_LEFT_INSIDE';
+      if (x <= 79) return 'CENTER_MIDDLE';
+      return 'TOP_RIGHT_INSIDE';
+    }
+    if (x < -79) return 'BOTTOM_LEFT';
+    if (x <= 79) return 'BOTTOM_MIDDLE';
+    return 'BOTTOM_RIGHT';
+  }
+
+  function shotsFromBody(body) {
+    if (Array.isArray(body)) return body;
+    if (body && Array.isArray(body.shotmap)) return body.shotmap;
+    return [];
+  }
+
+  function normalizeShotCounts(shot) {
+    if ('type' in shot || 'typeName' in shot) {
+      const isMade = shot.typeName === 'made' || shot.type === 1;
+      return { made: isMade ? 1 : 0, missed: isMade ? 0 : 1, saved: 0, isPlayer: true };
+    }
+    return {
+      made: Number(shot.made || 0),
+      missed: Number(shot.missed || 0),
+      saved: Number(shot.saved || 0),
+      isPlayer: false
+    };
+  }
+
+  function svgEl(tag, attrs) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      el.setAttribute(k, String(v));
+    }
+    return el;
+  }
+
+  function zoneFill(made, attempts) {
+    if (!attempts) return 'rgba(15, 23, 42, 0.05)';
+    const pct = made / attempts;
+    if (pct >= 0.5) return 'rgba(34, 197, 94, 0.42)';
+    if (pct >= 0.35) return 'rgba(245, 158, 11, 0.40)';
+    return 'rgba(239, 68, 68, 0.38)';
+  }
+
+  function render() {
+    viewButtons.forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(btn.getAttribute('data-view') === currentView));
+    });
+
+    const rawShots = shotsFromBody(currentBody).filter((s) => {
+      if (currentQuarter === 'ALL' || !s.period) return true;
+      return s.period === currentQuarter;
+    });
+
+    const zoneStats = new Map(ZONE_META.map((z) => [z.id, { ...z, made: 0, att: 0 }]));
+    let totalMade = 0, totalAtt = 0, twoMade = 0, twoAtt = 0, threeMade = 0, threeAtt = 0;
+
+    for (const s of rawShots) {
+      const c = normalizeShotCounts(s);
+      const att = c.made + c.missed + c.saved;
+      const zid = classifyShot(s.x, s.y);
+      const z = zoneStats.get(zid);
+      if (z) {
+        z.made += c.made;
+        z.att += att;
+        if (z.is3) {
+          threeMade += c.made;
+          threeAtt += att;
+        } else {
+          twoMade += c.made;
+          twoAtt += att;
+        }
+      }
+      totalMade += c.made;
+      totalAtt += att;
+    }
+
+    const fmtPct = (m, a) => (a ? `${((m / a) * 100).toFixed(1)}%` : '0.0%');
+    document.getElementById('statFgm').textContent = `${totalMade} / ${totalAtt}`;
+    document.getElementById('statFgPct').textContent = fmtPct(totalMade, totalAtt);
+    document.getElementById('stat2Pct').textContent = fmtPct(twoMade, twoAtt);
+    document.getElementById('stat3Pct').textContent = fmtPct(threeMade, threeAtt);
+    const efg = totalAtt ? (((totalMade + 0.5 * threeMade) / totalAtt) * 100).toFixed(1) + '%' : '0.0%';
+    document.getElementById('statEfg').textContent = efg;
+
+    zonesLayer.replaceChildren();
+    zoneLabelsLayer.replaceChildren();
+    shotsLayer.replaceChildren();
+    zoneTableBody.replaceChildren();
+
+    const showZones = currentView === 'both' || currentView === 'zones';
+    const showShots = currentView === 'both' || currentView === 'shots';
+
+    for (const z of zoneStats.values()) {
+      if (showZones) {
+        zonesLayer.appendChild(svgEl('path', {
+          d: z.path,
+          fill: zoneFill(z.made, z.att),
+          stroke: 'rgba(15, 23, 42, 0.35)',
+          'stroke-width': '1.2'
+        }));
+        if (z.att > 0) {
+          const pctStr = `${Math.round((z.made / z.att) * 100)}%`;
+          const txt = svgEl('text', {
+            x: z.lx,
+            y: z.ly,
+            'text-anchor': 'middle',
+            fill: '#0f172a',
+            'font-size': '13',
+            'font-weight': '700'
+          });
+          txt.textContent = `${z.made}/${z.att} (${pctStr})`;
+          zoneLabelsLayer.appendChild(txt);
+        }
+      }
+
+      const tr = document.createElement('tr');
+      [
+        z.label,
+        z.is3 ? '3PT' : '2PT',
+        `${z.made} / ${z.att}`,
+        fmtPct(z.made, z.att)
+      ].forEach((val) => {
+        const td = document.createElement('td');
+        td.textContent = val;
+        tr.appendChild(td);
+      });
+      zoneTableBody.appendChild(tr);
+    }
+
+    if (showShots) {
+      rawShots.forEach((s) => {
+        const c = normalizeShotCounts(s);
+        const zoneId = classifyShot(s.x, s.y);
+        const label = `(${s.x}, ${s.y}) [${zoneId}]${s.period ? ' ' + s.period : ''}: ${c.made} made, ${c.missed} missed, ${c.saved} saved`;
+
+        const g = svgEl('g', {
+          tabindex: '0',
+          role: 'button',
+          'aria-label': label,
+          style: 'cursor:pointer'
+        });
+        g.addEventListener('mouseenter', () => { shotDetail.textContent = label; });
+        g.addEventListener('focus', () => { shotDetail.textContent = label; });
+        g.addEventListener('click', () => { shotDetail.textContent = label; });
+
+        if (c.made > 0) {
+          g.appendChild(svgEl('circle', {
+            cx: s.x,
+            cy: s.y,
+            r: 7.5,
+            fill: '#16a34a',
+            stroke: '#052e16',
+            'stroke-width': '2'
+          }));
+        }
+        if (c.missed > 0) {
+          const offset = c.made > 0 ? 5 : 0;
+          const x0 = s.x + offset;
+          const y0 = s.y;
+          g.appendChild(svgEl('path', {
+            d: `M ${x0 - 5.5} ${y0 - 5.5} L ${x0 + 5.5} ${y0 + 5.5} M ${x0 + 5.5} ${y0 - 5.5} L ${x0 - 5.5} ${y0 + 5.5}`,
+            stroke: '#dc2626',
+            'stroke-width': '2.6',
+            'stroke-linecap': 'round'
+          }));
+        }
+        if (c.saved > 0) {
+          g.appendChild(svgEl('polygon', {
+            points: `${s.x},${s.y - 7} ${s.x + 7},${s.y} ${s.x},${s.y + 7} ${s.x - 7},${s.y}`,
+            fill: '#2563eb',
+            stroke: '#eff6ff',
+            'stroke-width': '1.5'
+          }));
+        }
+        shotsLayer.appendChild(g);
+      });
+    }
+  }
+
+  function buildTarget(rawHost, path) {
+    if (rawHost.startsWith('http://') || rawHost.startsWith('https://')) {
+      return { url: rawHost.replace(/\/$/, '') + path, headers: {} };
+    }
+    const key = apiKeyInput.value.trim();
+    return {
+      url: `https://${rawHost}${path}`,
+      headers: {
+        'X-RapidAPI-Host': rawHost,
+        'X-RapidAPI-Key': key || 'YOUR_API_KEY'
+      }
+    };
+  }
+
+  async function loadShotmap() {
+    const mode = modeSelect.value;
+    const rawHost = hostInput.value.trim() || 'basketapi1.p.rapidapi.com';
+    const matchId = matchIdInput.value.trim();
+    const entityId = entityIdInput.value.trim();
+    if (!matchId || !entityId) {
+      statusLine.textContent = 'Enter Match ID and Team/Player ID.';
+      return;
+    }
+    const path = mode === 'player'
+      ? `/api/basketball/match/${encodeURIComponent(matchId)}/player/${encodeURIComponent(entityId)}/shotmap`
+      : `/api/basketball/match/${encodeURIComponent(matchId)}/team/${encodeURIComponent(entityId)}/shotmap`;
+
+    statusLine.textContent = `Loading ${path}...`;
+    try {
+      const { url, headers } = buildTarget(rawHost, path);
+      const res = await fetch(url, { headers });
+      if (res.status === 204) {
+        currentBody = { shotmap: [] };
+        render();
+        statusLine.textContent = 'No shotmap data (HTTP 204).';
+        return;
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      currentBody = await res.json();
+      render();
+      statusLine.textContent = `Loaded ${shotsFromBody(currentBody).length} shot records from API.`;
+    } catch (err) {
+      console.warn('API fetch failed, keeping sample:', err);
+      currentBody = presetSelect.value === 'player' ? PLAYER_SAMPLE : TEAM_SAMPLE;
+      render();
+      statusLine.textContent = `Could not load live data (${err.message}); showing bundled sample.`;
+    }
+  }
+
+  presetSelect.addEventListener('change', () => {
+    const isPlayer = presetSelect.value === 'player';
+    currentBody = isPlayer ? PLAYER_SAMPLE : TEAM_SAMPLE;
+    modeSelect.value = isPlayer ? 'player' : 'team';
+    entityLabel.textContent = isPlayer ? 'Player ID' : 'Team ID';
+    entityIdInput.value = isPlayer ? '1145873' : '3604';
+    quarterSelect.value = 'ALL';
+    currentQuarter = 'ALL';
+    render();
+    statusLine.textContent = isPlayer
+      ? 'Showing bundled Player sample (11 attempts, match 16310427).'
+      : 'Showing bundled Team sample (Cairns Taipans, 60 spots, match 16310427).';
+  });
+
+  modeSelect.addEventListener('change', () => {
+    const isPlayer = modeSelect.value === 'player';
+    entityLabel.textContent = isPlayer ? 'Player ID' : 'Team ID';
+    if (isPlayer && entityIdInput.value === '3604') entityIdInput.value = '1145873';
+    if (!isPlayer && entityIdInput.value === '1145873') entityIdInput.value = '3604';
+  });
+
+  viewButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      currentView = btn.getAttribute('data-view');
+      render();
+    });
+  });
+
+  quarterSelect.addEventListener('change', () => {
+    currentQuarter = quarterSelect.value;
+    render();
+  });
+
+  loadBtn.addEventListener('click', loadShotmap);
+  window.classifyShot = classifyShot;
+
+  render();
+  statusLine.textContent = 'Showing bundled Team sample (Cairns Taipans, 60 spots, match 16310427).';
+</script>
+</body>
+</html>
