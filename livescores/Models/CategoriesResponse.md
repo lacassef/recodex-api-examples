@@ -1,14 +1,17 @@
 # CategoriesResponse
 
-Categories for one sport, grouped into sections. `sections[].categories[].id` is the `categoryId` you send on tournament and participant routes.
+Category tree for a sport returned by `GET /api/livescores/sports/{sportId}/categories`. Read `sections[].categories[].id` for `categoryId` on `/sports/{sportId}/categories/{categoryId}/tournaments` and `/participants/{participantId}/matches`.
 
-**Where you'll see it:** `/sports/{sportId}/categories`.
+## Properties
 
-**Related models:** [TournamentResolveResponse](TournamentResolveResponse.md).
+| Field | Type | Description |
+|-------|------|-------------|
+| `sportId` | `number` | Requested sport ID (`1` Soccer, `2` Tennis). |
+| `path` | `string` | Sport slug (`"football"`). |
+| `sections` | `array<object>` | Category sections (`name` e.g. `"Countries"`, `url`, `categories[]`). |
+| `sections[].categories[]` | `array<object>` | Category items: `{ id, name, url, sportId }`. |
 
-### Example
-
-`98` is the category id from the [examples](../guides/examples.md).
+### Verified JSON example (`/sports/1/categories`)
 
 ```json
 {
@@ -16,44 +19,13 @@ Categories for one sport, grouped into sections. `sections[].categories[].id` is
   "path": "football",
   "sections": [
     {
-      "name": "Section",
-      "url": "football",
+      "name": "Countries",
+      "url": "",
       "categories": [
-        { "id": 98, "name": "Category", "url": "football/england", "sportId": 1 }
+        { "id": 198, "name": "England", "url": "/football/england/", "sportId": 1 },
+        { "id": 17, "name": "Albania", "url": "/football/albania/", "sportId": 1 }
       ]
     }
   ]
 }
 ```
-
-## Properties
-
-- **sportId** (`number`):
-    - The sport you asked for.
-
-- **path** (`string`):
-    - The path this catalog was built for.
-
-- **sections** (`array of CategorySection`):
-    - Groups of categories.
-
-- **sections[].name** (`string`):
-    - The section label.
-
-- **sections[].url** (`string`):
-    - The section path.
-
-- **sections[].categories** (`array of CategoryItem`):
-    - The categories in that section.
-
-- **categories[].id** (`number`):
-    - `categoryId`.
-
-- **categories[].name** (`string`):
-    - The category label.
-
-- **categories[].url** (`string`):
-    - The category path.
-
-- **categories[].sportId** (`number`):
-    - The sport id on that category.

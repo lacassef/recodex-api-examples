@@ -1,56 +1,34 @@
 # TournamentResolveResponse
 
-Ids for one tournament path. `tournamentId` and `stageId` open tables, the overview, the list, the draw, top scorers, and seasons. `templateId` opens matches, fixtures, and results.
+Resolved tournament metadata returned by `GET /api/livescores/tournaments/resolve` from either `path=football/england/premier-league` or `sport`, `country`, and `slug` together.
 
-**Where you'll see it:** `/tournaments/resolve`.
+Pass `tournamentId` and `stageId` to `/tournaments/{tournamentId}/overview/{stageId}?tab=1`, `/draw/{stageId}`, and `/top-scorers/{stageId}`, and pass `templateId` (with `sportId` and `categoryId`) to `/matches`, `/fixtures`, and `/results`.
 
-**Related models:** [TournamentArchiveResponse](TournamentArchiveResponse.md). The same `tournamentId` and `stageId` also appear on a match list as `tournament_id` and `sharedindexes_tournament_stage_id`.
+## Properties
 
-### Example
+| Field | Type | Description |
+|-------|------|-------------|
+| `path` | `string` | Normalized path (`"football/england/premier-league"`). |
+| `tournamentId` | `string` | Active season tournament ID (`"SY30SsKF"`). |
+| `stageId` | `string` | Stage ID (`"CfoA8Dmm"`). |
+| `templateId` | `string` | Competition template ID (`"dYlOSQOD"`). |
+| `sportId` | `number` | Sport ID (`1`). |
+| `selectedSeasonId` | `string` | Active season index (`"0"`). |
+| `seasons` | `array<object>` | Historical seasons (`id`, `name`, `path` encoding previous `/standings/{tournamentId}/{stageId}/`). |
+
+### Verified JSON example (`/tournaments/resolve?path=football/england/premier-league`)
 
 ```json
 {
   "path": "football/england/premier-league",
-  "templateId": "COuk57Ci",
+  "tournamentId": "SY30SsKF",
+  "stageId": "CfoA8Dmm",
+  "templateId": "dYlOSQOD",
   "sportId": 1,
-  "tournamentId": "tournament-id",
-  "stageId": "stage-id",
+  "selectedSeasonId": "0",
   "seasons": [
-    { "id": "season-id", "name": "2025/2026", "path": "football/england/premier-league" }
+    { "id": "0", "name": "2026/2027", "path": "/standings/SY30SsKF/CfoA8Dmm/" },
+    { "id": "1", "name": "2025/2026", "path": "/standings/KKay4EE8/OEEq9Yvp/" }
   ]
 }
 ```
-
-`COuk57Ci` is the template id from the [examples](../guides/examples.md), for category `98`. `tournamentId` and `stageId` are the other two ids this object returns. The path form is `{sport}/{country}/{slug}`.
-
-## Properties
-
-- **path** (`string`):
-    - The path you resolved.
-
-- **tournamentId** (`string`):
-    - The tournament id.
-
-- **stageId** (`string`):
-    - The stage id.
-
-- **templateId** (`string`):
-    - The template id.
-
-- **sportId** (`number`):
-    - The sport id.
-
-- **selectedSeasonId** (`string`):
-    - The season selected for this path.
-
-- **seasons** (`array of TournamentSeason`):
-    - Seasons on this competition.
-
-- **seasons[].id** (`string`):
-    - The season id.
-
-- **seasons[].name** (`string`):
-    - The season label.
-
-- **seasons[].path** (`string`):
-    - The path for that season.

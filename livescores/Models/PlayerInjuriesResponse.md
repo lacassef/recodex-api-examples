@@ -1,10 +1,17 @@
 # PlayerInjuriesResponse
 
-Injury rows for one player.
+Recorded absence and injury spells returned by `GET /api/livescores/players/{playerId}/injuries` (returns `204 No Content` with an empty body when no injury table exists for that player).
 
-**Where you'll see it:** `/players/{playerId}/injuries`.
+Supply `path=player/{slug}/{playerId}` or `slug`.
 
-### Example
+## Properties
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `playerId` / `slug` / `path` | `string` | Player identity echoes. |
+| `injuries` | `array<object>` | Injury entries (`from`, `until`, `name`, `hidden`). |
+
+### Example shape (`200 OK`)
 
 ```json
 {
@@ -16,29 +23,3 @@ Injury rows for one player.
   ]
 }
 ```
-
-## Properties
-
-- **playerId** (`string`):
-    - The player id.
-
-- **slug** (`string`):
-    - The slug, when present.
-
-- **path** (`string`):
-    - `player/{slug}/{playerId}`.
-
-- **injuries** (`array of PlayerInjury`):
-    - One row per injury.
-
-- **injuries[].from** (`string`):
-    - The start label.
-
-- **injuries[].until** (`string`):
-    - The end label.
-
-- **injuries[].name** (`string`):
-    - The injury name.
-
-- **injuries[].hidden** (`boolean`):
-    - Whether the row is hidden.

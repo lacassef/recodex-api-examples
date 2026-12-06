@@ -1,30 +1,32 @@
 # PlayerTournamentsWonResponse
 
-Titles for one player, grouped by table type and then by year.
+Career titles grouped by table type and year returned by `GET /api/livescores/players/{playerId}/tournaments-won` (returns `204 No Content` with an empty body when no title history is published).
 
-**Where you'll see it:** `/players/{playerId}/tournaments-won`.
+Supply `path=player/{slug}/{playerId}` or `slug`.
 
-### Example
+## Properties
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `playerId` / `slug` / `path` | `string` | Player identity echoes. |
+| `tables` | `array<object>` | Grouped tables (`type`, `years[]`). |
+| `years[]` | `array<object>` | `{ year, wins[] }` where each win has `tournament`, `url`, `country`, `surface`, and optional `prizeMoney`. |
+
+### Example shape (`200 OK`)
 
 ```json
 {
-  "playerId": "UkhgIFEq",
-  "slug": "alcaraz-garfia-carlos",
-  "path": "player/alcaraz-garfia-carlos/UkhgIFEq",
+  "playerId": "dGbUhw9m",
+  "slug": "zverev-alexander",
+  "path": "player/zverev-alexander/dGbUhw9m",
   "tables": [
     {
       "type": "singles",
       "years": [
         {
-          "year": "2025",
+          "year": "2026",
           "wins": [
-            {
-              "tournament": "Tournament",
-              "url": "tennis/tournament",
-              "country": "Country",
-              "surface": "Hard",
-              "prizeMoney": ""
-            }
+            { "tournament": "ATP Rome", "url": "tennis/atp-singles/rome", "country": "Italy", "surface": "Clay", "prizeMoney": "" }
           ]
         }
       ]
@@ -32,44 +34,3 @@ Titles for one player, grouped by table type and then by year.
   ]
 }
 ```
-
-## Properties
-
-- **playerId** (`string`):
-    - The player id.
-
-- **slug** (`string`):
-    - The slug, when present.
-
-- **path** (`string`):
-    - `player/{slug}/{playerId}`.
-
-- **tables** (`array of TournamentWinTable`):
-    - One table per type.
-
-- **tables[].type** (`string`):
-    - The table type.
-
-- **tables[].years** (`array of TournamentWinYear`):
-    - Years that have at least one win in this table.
-
-- **years[].year** (`string`):
-    - The year label.
-
-- **years[].wins** (`array of TournamentWinEntry`):
-    - The titles in that year.
-
-- **wins[].tournament** (`string`):
-    - The tournament name.
-
-- **wins[].url** (`string`):
-    - The tournament path.
-
-- **wins[].country** (`string`):
-    - The country label.
-
-- **wins[].surface** (`string`):
-    - The surface label.
-
-- **wins[].prizeMoney** (`string`):
-    - The prize cell, when present.

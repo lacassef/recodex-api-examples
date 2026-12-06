@@ -1,28 +1,30 @@
 # ReqResponse
 
-A **ReqResponse** is a navigation payload. The records use the same `fields` object as a [FeedResponse](FeedResponse.md).
-
-**Where you'll see it:** `/req/{req}`.
-
-### Example
-
-```json
-{
-  "req": "m_1_17",
-  "header": {},
-  "records": [
-    { "fields": { "sharedindexes_event_id": "08W6fzLP" } }
-  ]
-}
-```
+Navigation payload returned by `GET /api/livescores/req/{req}` and `GET /api/livescores/navigation/{sportId}/{countryId}`. Uses the same `header` and `records[]` structure as [FeedResponse](FeedResponse.md), keyed by `req`.
 
 ## Properties
 
-- **req** (`string`):
-    - The `req` id you sent.
+| Field | Type | Description |
+|-------|------|-------------|
+| `req` | `string` | Request key (e.g. `"m_1_198"` for Soccer / England). |
+| `header` | `object` | Header metadata (often `{}`). |
+| `records` | `array<object>` | Menu items (`MN` display label, `MU` URL slug, `league_key`, `template_encoded_id`). |
 
-- **header** (`object`):
-    - Decoded header fields.
+### Verified JSON example (`/navigation/1/198`)
 
-- **records** (`array of FeedRecord`):
-    - Rows. See [FeedResponse](FeedResponse.md) for `fields`.
+```json
+{
+  "req": "m_1_198",
+  "header": {},
+  "records": [
+    {
+      "fields": {
+        "MN": "Premier League",
+        "MU": "premier-league",
+        "league_key": "1_198_dYlOSQOD",
+        "template_encoded_id": "dYlOSQOD"
+      }
+    }
+  ]
+}
+```

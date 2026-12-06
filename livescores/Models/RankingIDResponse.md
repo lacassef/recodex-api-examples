@@ -1,36 +1,27 @@
 # RankingIDResponse
 
-The id that opens a ranking table. Call `/rankings/{rankingId}` with `rankingId`.
+Resolved ranking identifier returned by `GET /api/livescores/rankings/resolve` (`path=tennis/rankings/atp` or `sport` + `slug`) and `GET /api/livescores/rankings/{sport}/{slug}/id`.
 
-**Where you'll see it:** `/rankings/resolve` and `/rankings/{sport}/{slug}/id`.
+Pass `rankingId` to `GET /api/livescores/rankings/{rankingId}` (returning a parallel-array [FeedResponse](FeedResponse.md)).
 
-### Example
+## Properties
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `path` | `string` | Resolved path (`"tennis/rankings/atp"`). |
+| `rankingId` | `string` | Ranking ID (`"dSJr14Y8"`). |
+| `feeds` | `object` | Map of variant keys (`"ran"`, `"ral"`) to raw feed names (`"ran_dSJr14Y8_1"`). |
+| `sport` / `slug` | `string` | Optional echoes when queried by separate params. |
+
+### Verified JSON example (`/rankings/resolve?path=tennis/rankings/atp`)
 
 ```json
 {
   "path": "tennis/rankings/atp",
-  "rankingId": "4KeVObqb",
-  "sport": "tennis",
-  "slug": "atp",
-  "feeds": {}
+  "rankingId": "dSJr14Y8",
+  "feeds": {
+    "ral": "ral_dSJr14Y8_1",
+    "ran": "ran_dSJr14Y8_1"
+  }
 }
 ```
-
-`4KeVObqb` belongs to the [examples](../guides/examples.md). `feeds` is a map of string to string when the response includes it.
-
-## Properties
-
-- **path** (`string`):
-    - The path that resolved.
-
-- **rankingId** (`string`):
-    - The id for `/rankings/{rankingId}`.
-
-- **sport** (`string`):
-    - The sport slug, when present.
-
-- **slug** (`string`):
-    - The ranking slug, when present.
-
-- **feeds** (`object`):
-    - String keys to string values, when present.

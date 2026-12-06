@@ -1,29 +1,48 @@
 # ParticipantSquadResponse
 
-The squad sheet for one participant. Sections group the rows. A row can carry a player and a map of cell text.
+Team roster grouped by position sections returned by `GET /api/livescores/participants/{participantId}/squad`. Supply `path=team/{slug}/{participantId}` (where the trailing ID matches `participantId`) or pass `slug` alone.
 
-**Where you'll see it:** `/participants/{participantId}/squad`.
+## Properties
 
-### Example
+| Field | Type | Description |
+|-------|------|-------------|
+| `participantId` | `string` | Club or side ID (`"hA1Zm19f"`). |
+| `slug` | `string` | Team URL slug (`"arsenal"`). |
+| `path` | `string` | Normalized path (`"team/arsenal/hA1Zm19f"`). |
+| `sections` | `array<object>` | Position groups (`"Goalkeepers"`, `"Defenders"`, `"Midfielders"`, `"Forwards"`, `"Coach"`). |
+| `sections[].rows[]` | `array<object>` | Players (`cells` map + `player` identity object). |
+| `rows[].cells` | `object` | Verified football cell keys: `jersey`, `player`, `age`, `matchesPlayed`, `minutesPlayed`, `goal`, `assist`, `yellowCard`, `redCard` (all strings). |
+| `rows[].player` | `object` | `{ id, name, url, country, flagId, absence? }`. |
+
+### Verified JSON example (`/participants/hA1Zm19f/squad?path=team/arsenal/hA1Zm19f`)
 
 ```json
 {
-  "participantId": "lId4TMwf",
-  "slug": "liverpool",
-  "path": "team/liverpool/lId4TMwf",
+  "participantId": "hA1Zm19f",
+  "slug": "arsenal",
+  "path": "team/arsenal/hA1Zm19f",
   "sections": [
     {
       "name": "Goalkeepers",
       "rows": [
         {
-          "cells": { "jersey": "1" },
+          "cells": {
+            "jersey": "13",
+            "player": "Arrizabalaga Kepa",
+            "age": "32",
+            "matchesPlayed": "3",
+            "minutesPlayed": "200",
+            "goal": "0",
+            "assist": "0",
+            "yellowCard": "0",
+            "redCard": "0"
+          },
           "player": {
-            "name": "Player",
-            "id": "player-id",
-            "url": "player/player/player-id",
-            "country": "Country",
-            "flagId": "21",
-            "absence": ""
+            "name": "Arrizabalaga Kepa",
+            "id": "Yq2dyUwN",
+            "url": "/player/arrizabalaga-kepa/Yq2dyUwN/",
+            "country": "Spain",
+            "flagId": "176"
           }
         }
       ]
@@ -31,49 +50,3 @@ The squad sheet for one participant. Sections group the rows. A row can carry a 
   ]
 }
 ```
-
-`lId4TMwf` is the participant id from the [examples](../guides/examples.md). Cell keys depend on the table.
-
-## Properties
-
-- **participantId** (`string`):
-    - The participant id.
-
-- **slug** (`string`):
-    - The slug, when present.
-
-- **path** (`string`):
-    - The team path, `team/{slug}/{participantId}`.
-
-- **sections** (`array of SquadSection`):
-    - Groups such as a position.
-
-- **sections[].name** (`string`):
-    - The section label.
-
-- **sections[].rows** (`array of SquadRow`):
-    - The players in that section.
-
-- **rows[].cells** (`object`):
-    - String keys to string values. The columns of that table.
-
-- **rows[].player** (`SquadPlayer`):
-    - The player on that row, when the row has one.
-
-- **player.name** (`string`):
-    - The player's name.
-
-- **player.id** (`string`):
-    - The player id.
-
-- **player.url** (`string`):
-    - The player path.
-
-- **player.country** (`string`):
-    - The country label.
-
-- **player.flagId** (`string`):
-    - The flag id.
-
-- **player.absence** (`string`):
-    - An absence note, when the row has one.

@@ -1,59 +1,31 @@
 # TournamentArchiveResponse
 
-Past seasons for a tournament path, and the winner of each season when the row has one.
+Past season archive and winners returned by `GET /api/livescores/tournaments/archive` (returns `204 No Content` with an empty body when an archive table is not published for that competition).
 
-**Where you'll see it:** `/tournaments/archive`.
+Accepts the same `path` (or `sport`, `country`, and `slug`) parameters as [TournamentResolveResponse](TournamentResolveResponse.md).
 
-**Related models:** [TournamentResolveResponse](TournamentResolveResponse.md).
+## Properties
 
-### Example
+| Field | Type | Description |
+|-------|------|-------------|
+| `path` | `string` | Tournament path (`"football/england/premier-league"`). |
+| `tournamentId` | `string` | Resolved tournament ID, when present. |
+| `stageId` | `string` | Resolved stage ID, when present. |
+| `seasons` | `array<object>` | Past seasons (`season`, `seasonUrl`, `winner: { name, url, id, logo }`). |
+
+### Example shape (`200 OK`)
 
 ```json
 {
   "path": "football/england/premier-league",
-  "tournamentId": "tournament-id",
-  "stageId": "stage-id",
+  "tournamentId": "SY30SsKF",
+  "stageId": "CfoA8Dmm",
   "seasons": [
     {
-      "season": "2024/2025",
-      "seasonUrl": "football/england/premier-league-2024-2025",
-      "winner": { "name": "Winner", "url": "team/winner/id", "id": "id", "logo": "logo" }
+      "season": "2025/2026",
+      "seasonUrl": "football/england/premier-league-2025-2026",
+      "winner": { "name": "Arsenal", "url": "team/arsenal/hA1Zm19f", "id": "hA1Zm19f", "logo": "logo.png" }
     }
   ]
 }
 ```
-
-## Properties
-
-- **path** (`string`):
-    - The archive path.
-
-- **tournamentId** (`string`):
-    - The tournament id, when present.
-
-- **stageId** (`string`):
-    - The stage id, when present.
-
-- **seasons** (`array of TournamentArchiveSeason`):
-    - One entry per past season.
-
-- **seasons[].season** (`string`):
-    - The season label.
-
-- **seasons[].seasonUrl** (`string`):
-    - The path for that season, when present.
-
-- **seasons[].winner** (`TournamentArchiveWinner`):
-    - The winner, when that season has one.
-
-- **winner.name** (`string`):
-    - The winner's name.
-
-- **winner.url** (`string`):
-    - The winner's path.
-
-- **winner.id** (`string`):
-    - The winner's id.
-
-- **winner.logo** (`string`):
-    - The winner's logo token.
