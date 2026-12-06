@@ -1,75 +1,63 @@
 # Competition
 
-A **Competition** is one league, cup, or tournament.
+A league, cup, or tournament returned in `competitions[]` on `/competition-details`, `/featured-competitions`, `/top-competitions`, `/search`, and lookup envelopes on scores routes.
 
-**Where you'll see it:** featured competitions, top competitions, competition details, and `competitions` on a [ScoresList](ScoresList.md) or a [Search](Search.md).
-
-**Related models:** [Standings](Standings.md), [Bracket](Bracket.md), [History](History.md), [SeasonStats](SeasonStats.md), [Country](Country.md), [Sport](Sport.md).
-
-`id` is `competition` on details, standings, brackets, stats, trends, and best odds. Athlete games and trophy stats call it `competitionId`. A comma-separated list is `competitions`. `currentSeasonNum` is `seasonNum`. `currentStageNum` is `stageNum`.
-
-Featured and top lists name `popularityRank` and, on the top list, `color`. Details name `colors` and add `seasons` when `withSeasons` is set. This page lists both keys. A response includes the ones that route returns.
-
-### Example
-
-`5930` is the competition id in the [examples](../guides/examples.md). `54` is the country id paired with it there. `1` is football.
-
-```json
-{
-  "id": 5930,
-  "countryId": 54,
-  "sportId": 1,
-  "hasStandings": true,
-  "hasBrackets": true,
-  "hasStats": true,
-  "hasTransfers": true,
-  "hasBets": true
-}
-```
+Read `currentSeasonNum` and `currentStageNum` from a `Competition` to query `/competition-standings`. Check boolean flags (`hasStandings`, `hasBrackets`, `hasStats`, `hasTransfers`, `hasHistory`) before rendering tabs.
 
 ## Properties
 
-- **id** (`number`):
-    - Competition id.
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | `number` | Competition ID (`7` Premier League, `11` LaLiga, `572` UEFA Champions League). Send as `competition`, `competitionId`, or `competitions` depending on the route. |
+| `countryId` | `number` | Owning [Country](Country.md) ID. |
+| `sportId` | `number` | Owning [Sport](Sport.md) ID. |
+| `name` | `string` | Full competition title (`"Premier League"`). |
+| `shortName` | `string` | Abbreviated name (`"EPL"`). |
+| `nameForURL` | `string` | URL slug (`"premier-league"`). |
+| `currentSeasonNum` | `number` | Active season number (`132` -> send as `seasonNum` on standings). |
+| `currentStageNum` | `number` | Active stage number (`1` -> send as `stageNum` on standings). |
+| `hasStandings` | `boolean` | Whether league tables exist. |
+| `hasLiveStandings` | `boolean` | Whether live standings updates are supported. |
+| `hasBrackets` | `boolean` | Whether knockout bracket data exists on `/competition-brackets`. |
+| `hasStats` | `boolean` | Whether season player/team leaders exist on `/stats`. |
+| `hasTransfers` | `boolean` | Whether transfer feed data exists on `/transfers`. |
+| `hasHistory` | `boolean` | Whether past winners exist on `/competition-history`. |
+| `hasBets` | `boolean` | Whether betting markets are attached. |
+| `tableName` | `string` | Default standings tab label (`"Standings"`). |
+| `color` | `string` | Hex accent color (`"#075C9C"`). |
+| `popularityRank` | `number` | Relative popularity score. |
+| `competitorsType` | `number` | `1` for clubs/teams; `2` for national teams. |
+| `imageVersion` | `number` | Asset version token for `/img/.../country/{countryId}/competition/{id}/version/{imageVersion}`. |
+| `seasons` | `array<object>` | Included when `withSeasons=true`. Each season has `num`, `name` (`"2026/2027"`), `hasStandings`, and `stages[]` (`num`, `name`, `hasStandings`, `isFinal`, `stageType`). |
 
-- **name** (`string`):
-    - Display name.
+### Verified JSON example (`/competition-details?competition=7&withSeasons=true`)
 
-- **countryId** (`number`):
-    - Country of the competition. On a competition image this is the fallback flag.
-
-- **sportId** (`number`):
-    - Sport id.
-
-- **currentSeasonNum** (`number`):
-    - Season to send as `seasonNum`.
-
-- **currentStageNum** (`number`):
-    - Stage to send as `stageNum`.
-
-- **popularityRank** (`number`):
-    - Rank on featured and top lists.
-
-- **color** (`value`):
-    - Color on the top-competitions list. The description does not pick a JSON type.
-
-- **colors** (`value`):
-    - Colors on competition details.
-
-- **hasStandings** (`boolean`):
-    - The competition has a table.
-
-- **hasBrackets** (`boolean`):
-    - The competition has a draw.
-
-- **hasStats** (`boolean`):
-    - The competition has season stats.
-
-- **hasTransfers** (`boolean`):
-    - The competition has transfers.
-
-- **hasBets** (`boolean`):
-    - The competition has bets.
-
-- **seasons** (`array`):
-    - Present when the request sets `withSeasons`. This page does not name the keys inside a season.
+```json
+{
+  "id": 7,
+  "countryId": 1,
+  "sportId": 1,
+  "name": "Premier League",
+  "shortName": "EPL",
+  "hasStandings": true,
+  "hasBrackets": false,
+  "hasStats": true,
+  "hasTransfers": true,
+  "hasHistory": true,
+  "tableName": "Standings",
+  "currentSeasonNum": 132,
+  "currentStageNum": 1,
+  "color": "#075C9C",
+  "imageVersion": 12,
+  "seasons": [
+    {
+      "num": 132,
+      "name": "2026/2027",
+      "hasStandings": true,
+      "stages": [
+        { "num": 1, "name": "Regular Season", "hasStandings": true, "isFinal": false, "stageType": 1 }
+      ]
+    }
+  ]
+}
+```

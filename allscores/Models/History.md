@@ -1,23 +1,41 @@
 # History
 
-**History** is the past-winners table for a competition.
+Past season champions and summary statistics returned under `table` by `GET /api/allscores/competition-history`.
 
-**Where you'll see it:** `table` on the competition history route.
+Resolve each row's `entityId` against top-level `competitors[]` to get the winning club name. Match `values[].columnNum` against `columns[].num`.
 
-**Related models:** [Competition](Competition.md), [Competitor](Competitor.md). The body also includes the competitors the rows name.
+## Properties (`table`)
 
-A competition without a team-of-the-week selection is a different route. That one returns an empty object and HTTP `200`. It is not this table.
+| Field | Type | Description |
+|-------|------|-------------|
+| `title` | `string` | Table heading. |
+| `isChampionByKnockout` | `boolean` | Whether champions are decided by knockout tie rather than points. |
+| `showColumnIcons` | `boolean` | Whether column icons are enabled. |
+| `rowEntityType` | `number` | Entity type represented by `entityId` (`4` = Competitor). |
+| `columns` | `array<object>` | Column definitions keyed by `num` (`name`, `num`). |
+| `rows` | `array<object>` | One row per past season (`title` e.g. `"2025/2026"`, `seasonNum`, `entityId`, `hasTable`, `hasGroup`, `values[]` `{ columnNum, value }`). |
 
-## Properties
+### Verified JSON example (`/competition-history?competitions=7`)
 
-- **title** (`string`):
-    - Table title.
-
-- **rows** (`array`):
-    - Winner rows. This page does not name the keys inside a row.
-
-- **rowEntityType** (`value`):
-    - Kind of entity a row names.
-
-- **isChampionByKnockout** (`boolean`):
-    - Whether the champion came from the knockout.
+```json
+{
+  "table": {
+    "isChampionByKnockout": false,
+    "rowEntityType": 4,
+    "rows": [
+      {
+        "seasonNum": 131,
+        "entityId": 104,
+        "title": "2025/2026",
+        "hasTable": true,
+        "values": [
+          { "columnNum": 1, "value": "26" },
+          { "columnNum": 2, "value": "7" },
+          { "columnNum": 3, "value": "5" },
+          { "columnNum": 4, "value": "85" }
+        ]
+      }
+    ]
+  }
+}
+```

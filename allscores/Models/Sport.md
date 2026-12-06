@@ -1,33 +1,46 @@
 # Sport
 
-A **Sport** is one entry in the sports catalog.
+A **Sport** entry from `GET /api/allscores/sports` or the denormalized `sports[]` lookup catalog included across score, competition, and athlete responses.
 
-**Where you'll see it:** `/sports`, and `sports` on list bodies that label their rows.
-
-**Related models:** [Country](Country.md), [ScoresList](ScoresList.md). Ids are in [Sport ids](../reference/sport-ids.md).
-
-`withCount` adds per-sport game counts. This page does not name the key that holds those counts. The catalog body also includes `lastUpdateId`, `requestedUpdateId`, and `ttl`.
-
-### Example
-
-`1` is football.
-
-```json
-{
-  "id": 1
-}
-```
+Pass `id` to the next route using whichever parameter name that endpoint defines: `sportId` (`/countries`), `sportType` (`/trends`, `/top-athletes`), or `sport` (most other routes).
 
 ## Properties
 
-- **id** (`number`):
-    - Sport id. The next call names it `sport`, `sportId`, or `sportType`.
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | `number` | Numeric sport ID (`1` Football, `2` Basketball, `3` Tennis, `4` Hockey, `5` Handball, `6` A. Football, `7` Baseball, `9` Rugby). See [sport-ids.md](../reference/sport-ids.md). |
+| `name` | `string` | Display name (`"Football"`, `"Basketball"`). |
+| `nameForURL` | `string` | URL slug (`"football"`). |
+| `imageVersion` | `number` | Asset version token. |
+| `drawSupport` | `boolean` | `true` for sports that allow drawn outcomes (football, rugby, handball); omitted otherwise. |
+| `totalGames` | `number` | Returned when `withCount=true` on `/sports`. |
+| `liveGames` | `number` | Currently live count; returned when `withCount=true`. |
 
-- **name** (`string`):
-    - Display name.
+### Verified JSON example (`/sports?withCount=true`)
 
-- **nameForURL** (`string`):
-    - Name used in a path.
-
-- **imageVersion** (`number`):
-    - Version to put in an image path. See [Image](Image.md).
+```json
+{
+  "lastUpdateId": 5851396610,
+  "requestedUpdateId": -1,
+  "ttl": 600,
+  "sports": [
+    {
+      "id": 1,
+      "name": "Football",
+      "nameForURL": "football",
+      "drawSupport": true,
+      "totalGames": 436,
+      "liveGames": 5,
+      "imageVersion": 2
+    },
+    {
+      "id": 2,
+      "name": "Basketball",
+      "nameForURL": "basketball",
+      "totalGames": 226,
+      "liveGames": 6,
+      "imageVersion": 1
+    }
+  ]
+}
+```

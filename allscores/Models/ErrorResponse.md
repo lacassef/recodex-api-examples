@@ -1,14 +1,21 @@
 # ErrorResponse
 
-The error body on `400`, `500`, `502`, `503`, and `504`. A `400` has `title` `Bad Request` and does not name the parameter.
+Structured error envelope returned on HTTP `400`, `500`, `502`, `503`, and `504`.
 
-**Where you'll see it:** any route that rejects the query or cannot return a payload.
+- A `400` returns `"title": "Bad Request"` without naming which query parameter failed validation — double-check parameter names, date formatting (`dd/MM/yyyy` vs `M/d/yyyy` matching `langId`), and single-encoded `paging` cursors in [request-essentials.md](../guides/request-essentials.md) and [allscores_openapi.yaml](../openapi/allscores_openapi.yaml). Do not retry `400`.
+- `204 No Content` returns an **empty body** (not JSON) when the route is valid but no rows match. Do not call `.json()` on a `204`.
+- `429` and `5xx` should be retried with exponential backoff.
 
-**Related models:** none. A `204` and a `200` with an empty object are not this shape. See [README](README.md).
+## Properties
 
-### Example
+| Field | Type | Description |
+|-------|------|-------------|
+| `error` | `object` | Top-level error wrapper. |
+| `error.status` | `number` | HTTP status code (`400`, `502`, etc.). |
+| `error.title` | `string` | Short summary (`"Bad Request"`). |
+| `error.request_id` | `string` | Trace identifier for support debugging. |
 
-`request_id` here is shape, not a captured id.
+### Example shape
 
 ```json
 {
@@ -19,17 +26,3 @@ The error body on `400`, `500`, `502`, `503`, and `504`. A `400` has `title` `Ba
   }
 }
 ```
-
-## Properties
-
-- **error** (`object`):
-    - The error object.
-
-- **error.status** (`number`):
-    - The HTTP status.
-
-- **error.title** (`string`):
-    - A short title, such as `Bad Request`.
-
-- **error.request_id** (`string`):
-    - The id for this request.

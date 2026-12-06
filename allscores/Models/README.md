@@ -1,80 +1,67 @@
 # Models
 
-Shapes of the JSON you parse, and how those objects link. Paths are in [Routes](Routes.md). Parameters and operation ids are in [openapi/](../openapi/). The same field names are summarized in [Schemas](../reference/schemas.md).
+Shapes of the JSON payloads returned by AllScores (`GET /api/allscores/...`) and how entities link across routes. Endpoint paths and query parameters are listed in [Routes](Routes.md) and defined in [allscores_openapi.yaml](../openapi/allscores_openapi.yaml).
 
-A `200` body is JSON. The spec also lists `204` when the route exists and there is no data. That body is empty: do not parse it as JSON. Some routes still return `200` with an empty object or an empty list. Outrights with no market, and team of the week with no selection, return an empty object. A teaser or a raffle can return `bookmakers` empty. A suggestions call that only sends `sport` can return an empty list. A trends call for a quiet date can return only `lastUpdateId` and `ttl`. Parse those `200` bodies.
+## Response envelope pattern
 
-Image routes return `image/png`. They have no JSON model. Sizes are in [Image](Image.md).
+Most `200` JSON endpoints return one or more primary fields alongside **denormalized lookup arrays** (`sports`, `countries`, `competitions`, `competitors`, `athletes`, `bookmakers`) and polling metadata (`lastUpdateId`, `requestedUpdateId`, `ttl`). Look up referenced IDs (such as `sportId`, `competitionId`, or `competitorId`) inside those companion arrays rather than making extra requests.
 
-Error bodies are in [ErrorResponse](ErrorResponse.md). A `400` has `title` `Bad Request` and does not name the parameter.
+Exceptions to this envelope pattern:
+- `/playbyplay-comments` returns PascalCase keys (`Messages`, `UpdateURL`, `TTL`).
+- `/news` returns `news[]` and `newsSources[]`.
+- `/img/...` returns raw `image/png` bytes (no JSON).
+- `204 No Content` returns an empty body when there is no data — check the status code before parsing JSON.
+- Certain routes return `200` with an empty object (`{}`) or empty lists (for example `/bets-outrights` with no market, `/competition-team-of-the-week` with no selection, `/games-suggestions` with only `sport`, or `/trends` on a quiet date returning only `lastUpdateId` and `ttl`).
 
-A listed field is a key that appears. It is not a promise that every response includes it. A missing key means that fact is not in this response. Extra keys can appear. Ignore the ones you do not use.
+## Core status & sentinel rules
 
-## The data model
+- **`statusGroup` values on games:** `2` = Scheduled, `3` = Live / In Progress, `4` = Ended / Finished.
+- **Pre-match `-1.0` sentinel:** Scheduled games (`statusGroup: 2`) return `homeCompetitor.score: -1.0`, `awayCompetitor.score: -1.0`, and `gameTime: -1.0` (rather than `null`). Treat any negative score or `gameTime < 0` as unplayed (`"—"`).
+- **`isWinner` vs `game.winner`:** On finished games (`statusGroup: 4`), top-level `game.winner` is often `0` even on a decisive result; read `homeCompetitor.isWinner` / `awayCompetitor.isWinner` instead.
+- **`playerId` vs `athleteId`:** Inside `game.events[]` (`/game-details`) and `chartEvents.events[]` (`/game-lineups`), `playerId` references the match roster entry `members[].id`, whereas `members[].athleteId` is the global athlete ID used on `/athlete-details` and `/img/.../athlete/{athleteId}/...`.
+
+## Entity hierarchy
 
 ```
-Sport
-└── Country
-    └── Competition
-        └── Game
-            ├── Competitor
-            │   └── Athlete
-            ├── News card
-            └── Trend / Outright line
+Sport (id -> sport / sportId / sportType)
+└── Country (id -> countries / countryId)
+    └── Competition (id -> competition / competitionId / competitions)
+        ├── Standings / Bracket / History / SeasonStats
+        └── Game (id -> gameId / game / games / sportifiergameid)
+            ├── Competitor (id -> competitorId / competitor / competitorIds / competitors)
+            │   ├── Transfers
+            │   └── Athlete (id -> athleteId / athletes) -> Career / ChartEvents
+            ├── GameStats / Lineup / HeadToHead / PlayByPlay
+            ├── BestOdds / Outright / Trend
+            └── NewsCard
 ```
 
-- [Sport](Sport.md) and [Country](Country.md) are the catalogs. `id` on a sport is `sport`, `sportId`, or `sportType` on the next call, whichever that operation lists.
-- [Competition](Competition.md) `id` is `competition`, `competitionId`, or `competitions`. `currentSeasonNum` and `currentStageNum` are `seasonNum` and `stageNum` on standings.
-- A scores list is a [ScoresList](ScoresList.md). Read the game id from `games` and send it as `gameId`, `game`, `games`, or `sportifiergameid`, whichever the next operation lists.
-- [Competitor](Competitor.md) `id` is `competitorId`, `competitor`, `competitors`, or `competitorIds`.
-- [Athlete](Athlete.md) `id` is `athleteId` or `athletes`.
+## Model catalog
 
-Which call comes next is in [Workflows](../guides/workflows.md).
-
-## Keys at the top of a 200 body
-
-| What you asked for | Key |
-| --- | --- |
-| Sports catalog | each sport's `id`, `name`, `nameForURL`, `imageVersion`, plus `lastUpdateId`, `requestedUpdateId`, `ttl` |
-| Countries | `countries`, plus `sports`, `lastUpdateId`, `requestedUpdateId`, `ttl` |
-| A scores list | `games`, `summary`, and the sports, countries, competitions, and competitors that label the rows |
-| Fixtures or results | `games`, `summary`, `competitionFilters`, `paging` |
-| One competition | the competition fields on [Competition](Competition.md) |
-| A table | `standings` |
-| One competitor | the competitor fields on [Competitor](Competitor.md) |
-| Athletes | the athlete fields on [Athlete](Athlete.md) |
-| News | the cards, plus `newsSources` |
-| Search | competitions, competitors, and athletes, plus sports and countries |
-| Trends | each trend, plus `lastUpdateId` and `ttl` |
-| Best odds | `lines`, `lineTypes`, `bookmakers`, and the games |
-| Play-by-play | `Messages`, `UpdateURL`, `TTL` |
-
-## Entity pages
-
-| Model | What it represents |
-| --- | --- |
-| [ScoresList](ScoresList.md) | Games plus the catalogs that label them. |
-| [Paging](Paging.md) | `nextPage` and `previousPage`. |
-| [Sport](Sport.md) | One sport in the catalog. |
-| [Country](Country.md) | One country in the catalog. |
-| [Competition](Competition.md) | One competition. |
-| [Competitor](Competitor.md) | One team or side. |
-| [Athlete](Athlete.md) | One person. |
-| [Standings](Standings.md) | The table for a season and stage. |
-| [NewsCard](NewsCard.md) | One news card. |
-| [Trend](Trend.md) | One betting trend. |
-| [Outright](Outright.md) | One futures line. |
-| [BestOdds](BestOdds.md) | Lines, line types, and bookmakers. |
-| [PlayByPlay](PlayByPlay.md) | Commentary. |
-| [GameStats](GameStats.md) | Team statistics for a game. |
-| [Lineup](Lineup.md) | Players on the pitch. |
-| [HeadToHead](HeadToHead.md) | Previous meetings. |
-| [Transfer](Transfer.md) | One player move. |
-| [Related](Related.md) | A linked competition, competitor, or athlete. |
-| [SeasonStats](SeasonStats.md) | Leader tables for a competition. |
-| [Career](Career.md) | Career tables and trophy stats. |
-| [Bracket](Bracket.md) | A knockout draw. |
-| [History](History.md) | Past winners. |
-| [Search](Search.md) | The three result lists. |
-| [Image](Image.md) | PNG sizes. There is no JSON body. |
-| [ErrorResponse](ErrorResponse.md) | `error.status`, `error.title`, `error.request_id`. |
+| Model | Primary key(s) | Used on |
+|-------|----------------|---------|
+| [ScoresList](ScoresList.md) | `games`, `game`, `summary` | `/games-scores`, `/featured-games`, `/games-top`, `/fixtures`, `/results`, `/game-details` |
+| [Paging](Paging.md) | `paging.nextPage`, `paging.previousPage` | `/fixtures`, `/results`, `/paging` |
+| [Sport](Sport.md) | `sports[]` | `/sports`, plus lookup catalog on score/profile routes |
+| [Country](Country.md) | `countries[]` | `/countries`, plus lookup catalog |
+| [Competition](Competition.md) | `competitions[]` | `/competition-details`, `/featured-competitions`, `/top-competitions` |
+| [Competitor](Competitor.md) | `competitors[]`, `squads[]` | `/competitor-details`, `/competitor-squads`, `/competitor-recent-form`, `/top-competitors` |
+| [Athlete](Athlete.md) | `athletes[]`, `chartEvents[]` | `/athlete-details`, `/athlete-games`, `/athlete-next-game`, `/athlete-chart-events`, `/top-athletes` |
+| [Standings](Standings.md) | `standings[]` | `/competition-standings`, `/competition-details?type=standings` |
+| [Bracket](Bracket.md) | `brackets[]` | `/competition-brackets` |
+| [History](History.md) | `table` | `/competition-history` |
+| [SeasonStats](SeasonStats.md) | `stats.athletesStats[]`, `stats.competitorsStats[]` | `/stats`, `/competition-details?type=stats` |
+| [Career](Career.md) | `stats.categories[]`, `stats.tables[]`, `stats.legend[]` | `/athlete-career`, `/athlete-trophy-stats` |
+| [GameStats](GameStats.md) | `statistics[]`, `statisticsFilters[]`, `actualGameStatistics` | `/game-stats`, `/stats-pregame` |
+| [Lineup](Lineup.md) | `members[]`, `statsCategories[]`, `chartEvents` | `/game-lineups` |
+| [HeadToHead](HeadToHead.md) | `game.h2hGames[]` | `/h2h` |
+| [PlayByPlay](PlayByPlay.md) | `Messages[]`, `UpdateURL`, `TTL` | `/playbyplay-comments` |
+| [BestOdds](BestOdds.md) | `lines[]`, `lineTypes[]`, `bookmakers[]` | `/best-odds`, `/game-bet-line`, `/bets-proposition`, `/bets-teaser` |
+| [Outright](Outright.md) | `data[].tables[]` | `/bets-outrights`, `/bets-outright-details` |
+| [Trend](Trend.md) | `trends[]`, `bookmakers[]` | `/trends`, `/trend-details` |
+| [NewsCard](NewsCard.md) | `news[]`, `newsSources[]` | `/news` |
+| [Transfer](Transfer.md) | `transfers[]` | `/transfers` |
+| [Related](Related.md) | `sports`, `countries`, `competitions`, `competitors`, `athletes` | `/related-entities` |
+| [Search](Search.md) | `competitions`, `competitors`, `athletes` | `/search` |
+| [Image](Image.md) | Raw `image/png` bytes | `/img/...` |
+| [ErrorResponse](ErrorResponse.md) | `error` | `400`, `5xx` |

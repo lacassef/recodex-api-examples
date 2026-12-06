@@ -1,20 +1,51 @@
 # SeasonStats
 
-**SeasonStats** is the leader table for a competition, or one side's table.
+Season player and competitor leaderboards returned under `stats` by `GET /api/allscores/stats` and `/competition-details?type=stats`.
 
-**Where you'll see it:** `stats` on the competition season-stats route. Send `competition` for the leader table, or `competitorId` for one side.
+## Properties (`stats`)
 
-**Related models:** [Competition](Competition.md), [Competitor](Competitor.md), [Career](Career.md).
+| Field | Type | Description |
+|-------|------|-------------|
+| `athletesStats` | `array<object>` | Leader categories for players (`id`, `name` e.g. `"Goals"`, `competitionId`, `rows[]`). |
+| `competitorsStats` | `array<object>` | Leader categories for teams (`id`, `name`, `competitionId`, `rows[]`). |
+| `athletesInfoText` | `string` | Footnote explaining minimum appearance thresholds when present. |
 
-`stats.athletesStats` and `stats.competitorsStats` are tables. This page does not name the column and row keys inside a table.
+## Leaderboard row shape (`rows[]`)
 
-## Properties
+| Field | Type | Description |
+|-------|------|-------------|
+| `position` | `number` | Leaderboard rank (can start at `0` or share tied rank). |
+| `secondaryStatName` | `string` | Context subtitle (`"Penalties Scored: 1"`). |
+| `entity` | `object` | For `athletesStats`: `{ id, name, shortName, countryId, competitorId, positionName, imageVersion }`. For `competitorsStats`: [Competitor](Competitor.md). |
+| `stats` | `array<object>` | Metric values for that row (`{ typeId, value }`). |
 
-- **stats.athletesStats** (`array`):
-    - Athlete tables. The key path is `athletesStats` on `stats`.
+### Verified JSON example (`/stats?competition=7`)
 
-- **stats.competitorsStats** (`array`):
-    - Competitor tables. The key path is `competitorsStats` on `stats`.
-
-- **seasons** (`array`):
-    - Present when the request sets `withSeasons`.
+```json
+{
+  "stats": {
+    "athletesStats": [
+      {
+        "id": 1,
+        "name": "Goals",
+        "competitionId": 7,
+        "rows": [
+          {
+            "position": 0,
+            "secondaryStatName": "Penalties Scored: 1",
+            "entity": {
+              "id": 65760,
+              "name": "Erling Haaland",
+              "competitorId": 110,
+              "positionName": "Centre Forward"
+            },
+            "stats": [
+              { "typeId": 1, "value": "12" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
+```

@@ -1,18 +1,30 @@
 # Related
 
-A **Related** entity is a competition, competitor, or athlete linked to the ones you asked for.
+Linked competitions, competitors, athletes, sports, and countries returned by `GET /api/allscores/related-entities` for queried `competitions`, `competitors`, or `athletes`.
 
-**Where you'll see it:** the related-entities route.
-
-**Related models:** [Competition](Competition.md), [Competitor](Competitor.md), [Athlete](Athlete.md).
+The payload reuses the standard AllScores catalog arrays (`sports`, `countries`, `competitions`, `competitors`, `athletes`) rather than wrapping items under a separate key.
 
 ## Properties
 
-- **id** (`number`):
-    - Id of the linked entity. Send it with the parameter name the next operation lists.
+| Field | Type | Description |
+|-------|------|-------------|
+| `sports` | `array<Sport>` | Linked [Sport](Sport.md) records. |
+| `countries` | `array<Country>` | Linked [Country](Country.md) records. |
+| `competitions` | `array<Competition>` | Competitions the entity participates in or links to. |
+| `competitors` | `array<Competitor>` | Related clubs or national teams. |
+| `athletes` | `array<Athlete>` | Related players when returned. |
 
-- **name** (`string`):
-    - Display name.
+### Verified JSON example (`/related-entities?competitors=104`)
 
-- **nameForURL** (`string`):
-    - Name used in a path.
+```json
+{
+  "sports": [{ "id": 1, "name": "Football", "nameForURL": "football", "drawSupport": true, "imageVersion": 2 }],
+  "countries": [
+    { "id": 19, "name": "Europe", "nameForURL": "europe", "isInternational": true, "isNotReal": true, "code": "Eur" },
+    { "id": 1, "name": "England", "nameForURL": "england", "isInternational": false, "code": "gb" }
+  ],
+  "competitions": [],
+  "competitors": [],
+  "athletes": []
+}
+```

@@ -1,40 +1,51 @@
 # Country
 
-A **Country** is one entry in the country catalog.
+A **Country** (or international region such as Europe or Africa) returned by `GET /api/allscores/countries` and included in `countries[]` lookup catalogs.
 
-**Where you'll see it:** the countries route, and `countries` on list bodies.
-
-**Related models:** [Sport](Sport.md). The body also includes `sports`, `lastUpdateId`, `requestedUpdateId`, and `ttl`.
-
-### Example
-
-`54` is the country id used with competition `5930` in the [examples](../guides/examples.md).
-
-```json
-{
-  "id": 54
-}
-```
+Use `id` with `/api/allscores/img/flag/country/{countryId}` (no `imageVersion` required) or as the fallback flag on competition image URLs.
 
 ## Properties
 
-- **id** (`number`):
-    - Country id. On a competition image this is the fallback flag.
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | `number` | Country ID (`1` England, `2` Spain, `19` Europe, `54` International). |
+| `name` | `string` | Display name (`"England"`). |
+| `nameForURL` | `string` | URL slug (`"england"`). |
+| `imageVersion` | `number` | Image cache version. |
+| `isNotReal` | `boolean` | `true` for confederation/continental groupings (`Africa`, `Europe`). |
+| `isInternational` | `boolean` | Present (`true`/`false`) on countries returned with international metadata. |
+| `sportTypes` | `array<number>` | Supported sport IDs when included. |
+| `code` | `string` | Short ISO or confederation code (`"gb"`, `"af"`, `"Eur"`). |
+| `totalGames` | `number` | Total games for this country in the requested window. |
+| `liveGames` | `number` | Live games count. |
 
-- **name** (`string`):
-    - Display name.
+### Verified JSON example (`/countries?sportId=1`)
 
-- **nameForURL** (`string`):
-    - Name used in a path.
-
-- **imageVersion** (`number`):
-    - Version for an image path. The flag route does not use it.
-
-- **sportTypes** (`array`):
-    - Sports this country is listed under.
-
-- **totalGames** (`number`):
-    - Game count for the request.
-
-- **liveGames** (`number`):
-    - Live game count for the request.
+```json
+{
+  "lastUpdateId": 5851396621,
+  "requestedUpdateId": -1,
+  "ttl": 60,
+  "countries": [
+    {
+      "id": 1,
+      "name": "England",
+      "totalGames": 8,
+      "liveGames": 0,
+      "nameForURL": "england",
+      "imageVersion": 1,
+      "isNotReal": false
+    },
+    {
+      "id": 19,
+      "name": "Europe",
+      "nameForURL": "europe",
+      "sportTypes": [1, 2, 4, 5, 6],
+      "imageVersion": 1,
+      "isInternational": true,
+      "isNotReal": true,
+      "code": "Eur"
+    }
+  ]
+}
+```

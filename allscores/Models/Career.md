@@ -1,31 +1,46 @@
 # Career
 
-**Career** is the career tables for one athlete, and the trophy table is the same family of object.
+Career competition tables and trophy breakdowns returned under `stats` by `GET /api/allscores/athlete-career` and `GET /api/allscores/athlete-trophy-stats`.
 
-**Where you'll see it:** `stats` on athlete career and on athlete trophy stats. `40557` is the career athlete id in the [examples](../guides/examples.md). `seasonKey` `-1` is every season. Trophy stats in the examples use athlete `817` and competition `7016`.
+Pass `seasonKey=-1` on `/athlete-career` to aggregate across all seasons.
 
-**Related models:** [Athlete](Athlete.md), [SeasonStats](SeasonStats.md).
+## Properties (`stats`)
 
-Career `stats` has categories, tables, and a legend. Rows are competitions. `summary` is the career total.
+| Field | Type | Description |
+|-------|------|-------------|
+| `categories` | `array<object>` | Scope tabs (`id`, `name` e.g. `"Club career"`, `competitorId`). |
+| `tables` | `array<object>` | Stat tables (`rowEntityType`, `showColumnIcons`, `columns[]`, `rows[]`, `summary`). |
+| `rows[]` | `array<object>` | Per-competition or per-season row (`entityId`, `title` e.g. `"Premier League"`, `num`, `values[]` `{ columnNum, value }`). Resolve `columnNum` via `legend[]` or `columns[]`. |
+| `legend` | `array<object>` | Column legend mapping `entity.id` to metric title (`"Appearances"`, `"Lineups"`, `"Goals"`, etc.). |
 
-Trophy `stats` is a table with columns, rows, and the competitor that row belongs to. This page does not name a key for that competitor.
+### Verified JSON example (`/athlete-career?athleteId=65760&seasonKey=-1`)
 
-## Properties
-
-- **stats.categories** (`array`):
-    - Category groups on a career. The key path is `categories` on `stats`.
-
-- **stats.tables** (`array`):
-    - Tables on a career.
-
-- **stats.legend** (`value`):
-    - Legend for the career tables.
-
-- **summary** (`value`):
-    - Career total.
-
-- **columns** (`array`):
-    - Columns on a trophy table.
-
-- **rows** (`array`):
-    - Rows on a trophy table.
+```json
+{
+  "stats": {
+    "categories": [
+      { "id": 1, "name": "Club career", "competitorId": 110 }
+    ],
+    "tables": [
+      {
+        "showColumnIcons": true,
+        "rowEntityType": 2,
+        "rows": [
+          {
+            "entityId": 7,
+            "title": "Premier League",
+            "num": 1,
+            "values": [
+              { "columnNum": 5, "value": "146" },
+              { "columnNum": 1, "value": "124" }
+            ]
+          }
+        ]
+      }
+    ],
+    "legend": [
+      { "title": "Appearances", "icon": true, "entity": { "type": "AthleteStatisticType", "id": 5 } }
+    ]
+  }
+}
+```

@@ -1,93 +1,72 @@
 # Athlete
 
-An **Athlete** is one person.
+A player or athlete returned in `athletes[]` on `/athlete-details`, `/top-athletes`, `/search`, `/competitor-squads`, and lookup arrays. Charted shot events come from `/athlete-chart-events`.
 
-**Where you'll see it:** athlete details, top athletes, athlete games, and the athletes list on [Search](Search.md).
+- Basic `/athlete-details` returns core identity, club, nationality, and position fields.
+- Adding `fullDetails=true` appends `shortBio`, `contractUntil`, `highlightStats[]`, `lastMatches`, `transfers[]`, `trophies`, and `careerStats`.
 
-**Related models:** [Career](Career.md), [Competitor](Competitor.md), [Competition](Competition.md).
+## Properties (`athletes[]`)
 
-Details, games, career, and trophy stats call the id `athleteId`. Next game, chart events, news, and outrights call a list `athletes`. On details, `athleteId` is one id or several separated by commas. `817` and `45579` are the ids in the [examples](../guides/examples.md).
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | `number` | Global athlete ID (`65760` Erling Haaland). |
+| `name` / `shortName` | `string` | Full and short names (`"Erling Haaland"`, `"Haaland"`). |
+| `nameForURL` | `string` | URL slug (`"erling-haaland"`). |
+| `sportId` | `number` | [Sport](Sport.md) ID. |
+| `clubId` | `number` | Current club [Competitor](Competitor.md) ID. |
+| `nationalityId` | `number` | Country ID of nationality. |
+| `nationalityName` | `string` | Country name. |
+| `nationalTeamId` | `number` | National team competitor ID. |
+| `jerseyNum` | `number` | Shirt number (`9`). |
+| `age` | `number` | Age in years. |
+| `height` | `number` | Height in centimeters. |
+| `position` | `object` | Primary position `{ id, name }`. |
+| `formationPosition` | `object` | Role on pitch `{ id, name, order }`. |
+| `contractUntil` | `string` | ISO-8601 contract expiry date (when `fullDetails=true`). |
+| `shortBio` | `string` | Biography text (when `fullDetails=true`). |
+| `highlightStats` | `array<object>` | Season stat groups per competition (`competitionId`, `seasonNum`, `competitionName`, `stats[]` with `name`, `value`, `isTop`). |
+| `lastMatches` | `object` | Recent match log object (`fullDetails=true`). |
+| `transfers` | `array<object>` | Player transfer history (`fullDetails=true`). |
+| `trophies` | `object` | Trophy summary (`fullDetails=true`). |
+| `careerStats` | `object` | Embedded career stats (`fullDetails=true`; standalone route is [Career](Career.md)). |
+| `imageVersion` | `number` | Asset version token for `/img/.../athlete/{id}/version/{imageVersion}`. |
 
-Without `fullDetails`, details name age, position, club, and nationality. `fullDetails=true` adds jersey, contract, injury, `shortBio`, `highlightStats`, `lastMatches`, transfers, trophies, and `careerStats`. The top list names `clubId` and `imageVersion` instead of `club`.
+## Athlete chart events (`/athlete-chart-events`)
 
-`nextGame` is the object on athlete-next-game when a game is scheduled. The description names start time, status, competition, venue, and the home and away competitors on that object. This page does not turn those words into keys.
+Unlike `/game-lineups` (where `chartEvents` is an object `{ events[] }`), `/athlete-chart-events` returns `chartEvents` as an **array**, one item per requested athlete:
 
-`chartEvents` is the plotted-events object. The description names zones, penalty totals, and events with pitch position. This page does not name keys inside that object.
+| Field | Type | Description |
+|-------|------|-------------|
+| `athleteId` | `number` | Athlete ID (`65760`). |
+| `mostCommonGoalZone` | `array<string>` | Top goal zones (e.g. `["Low Right"]`). |
+| `penaltyGoals` | `string` | Converted vs attempted (`"10/11"`). |
+| `penaltyConversions` | `string` | Percentage (`"91 %"`). |
+| `events[]` | `array<object>` | Shot events (`gameId`, `time`, `xg`, `xgot`, `bodyPart`, `goalDescription`, `side`, `line`, `outcome: { id, name, y, z }`). See [Lineup](Lineup.md) for coordinate axes. |
 
-### Example (details, without fullDetails)
-
-Values other than the request id are not shown. `817` is the athlete id you send. The response field that carries it is `id` on a list. Details do not rename it.
+### Verified JSON example (`/athlete-details?athleteId=65760&fullDetails=true`)
 
 ```json
 {
-  "id": 817
+  "id": 65760,
+  "name": "Erling Haaland",
+  "shortName": "Haaland",
+  "age": 26,
+  "jerseyNum": 9,
+  "clubId": 110,
+  "nationalityName": "Norway",
+  "position": { "id": 4, "name": "Forward" },
+  "formationPosition": { "id": 15, "name": "Centre Forward", "order": 15 },
+  "imageVersion": 90,
+  "highlightStats": [
+    {
+      "competitionId": 7,
+      "seasonNum": 132,
+      "competitionName": "Premier League",
+      "stats": [
+        { "type": 5, "value": "14/14", "name": "Appearances", "isTop": true },
+        { "type": 1, "value": "12(1Pk)", "name": "Goals", "isTop": true }
+      ]
+    }
+  ]
 }
 ```
-
-## Properties
-
-- **id** (`number`):
-    - Athlete id on a list or on search.
-
-- **age** (`value`):
-    - Age on details and on the top list.
-
-- **position** (`value`):
-    - Position on details and on the top list.
-
-- **club** (`value`):
-    - Club on details when `fullDetails` is omitted.
-
-- **clubId** (`number`):
-    - Club id on the top list.
-
-- **nationality** (`value`):
-    - Nationality on details and on the top list.
-
-- **imageVersion** (`number`):
-    - Version on the top list. `48583` with version `3` is the athlete image in the examples.
-
-- **jersey** (`value`):
-    - Added when `fullDetails=true`.
-
-- **contract** (`value`):
-    - Added when `fullDetails=true`.
-
-- **injury** (`value`):
-    - Added when `fullDetails=true`.
-
-- **shortBio** (`string`):
-    - Added when `fullDetails=true`.
-
-- **highlightStats** (`value`):
-    - Added when `fullDetails=true`.
-
-- **lastMatches** (`array`):
-    - Added when `fullDetails=true`.
-
-- **transfers** (`array`):
-    - Added when `fullDetails=true`.
-
-- **trophies** (`array`):
-    - Added when `fullDetails=true`.
-
-- **careerStats** (`value`):
-    - Added when `fullDetails=true`.
-
-- **nextGame** (`object`):
-    - The next scheduled game on athlete-next-game.
-
-- **chartEvents** (`object`):
-    - Plotted shots and goals on athlete chart events.
-
-- **played** (`value`):
-    - On one entry of athlete games.
-
-- **hasStats** (`boolean`):
-    - That entry has stats.
-
-- **athleteStats** (`value`):
-    - Stats on that entry.
-
-- **relatedCompetitor** (`object`):
-    - The competitor that entry is tied to.

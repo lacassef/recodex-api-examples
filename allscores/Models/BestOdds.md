@@ -1,23 +1,48 @@
-# BestOdds
+# BestOdds & Game Bet Lines
 
-**BestOdds** is the best available line for the requested games, or for a competition window.
+Betting markets, pre-formatted odds (`decimal`, `fractional`, `american`), opening line movements (`originalRate` vs `rate`), and bookmaker metadata returned by `/best-odds` and `/game-bet-line` (and in `mainOdds` on scores routes with `showOdds=true`).
 
-**Where you'll see it:** the best-odds route. Game bet lines are a separate route and do not use this shape.
+Note: `/bets-teaser` and `/bets-raffle-bookmaker` can return `200` with `bookmakers: []` when no sponsored lines exist for the match or country.
 
-**Related models:** [Outright](Outright.md), [Trend](Trend.md), [ScoresList](ScoresList.md).
+## Top-level envelope
 
-`bookmakers` can be empty on a teaser or a raffle, and the status can still be HTTP `200`. This page does not name the keys inside a bookmaker.
+| Field | Type | Description |
+|-------|------|-------------|
+| `lines` | `array<object>` | Market lines grouped by `lineTypeId` and `bookmakerId`. |
+| `lineTypes` | `array<object>` | Distinct market types referenced by `lines[]` (on `/best-odds`). |
+| `bookmakers` | `array<object>` | Bookmakers referenced by `lines[]`: `id`, `name`, `nameForURL`, `link`, `actionButton: { link, label }`, `color`, `imageVersion`. |
+| `games` | `array<Game>` | Games referenced by `lines[].gameId`. |
+| `lastUpdateId` / `requestedUpdateId` / `ttl` | `number` | Polling cursor and cache lifetime. |
 
-## Properties
+## Line & Option properties (`lines[]`)
 
-- **lines** (`array`):
-    - The lines.
+| Field | Type | Description |
+|-------|------|-------------|
+| `lineId` | `number` | Unique market line ID. |
+| `gameId` | `number` | Game ID. |
+| `bookmakerId` | `number` | Bookmaker ID matching `bookmakers[].id`. |
+| `lineTypeId` / `lineType` | `number` / `object` | Market definition `{ id, name, shortName, title, internalOptionType }` (e.g. `1` `"Full Time Result"` / `"1X2"`). |
+| `options` | `array<object>` | Selectable outcomes: `num`, `name` (`"1"`, `"X"`, `"2"`), `rate`, `oldRate`, `originalRate`, `trend` (`1` shortening / down, `2` flat, `3` drifting / up). |
+| `options[].rate` | `object` | `{ decimal, fractional, american }` — pre-formatted in all three standard odds notations. |
 
-- **lineTypes** (`array`):
-    - Line types for those lines.
+### Verified JSON example (`/game-bet-line?games=4741962`)
 
-- **bookmakers** (`array`):
-    - Bookmakers for those lines. The array can be empty.
-
-- **games** (`array`):
-    - Games those lines belong to.
+```json
+{
+  "lineId": 2495769830,
+  "gameId": 4741962,
+  "bookmakerId": 14,
+  "lineTypeId": 1,
+  "lineType": { "id": 1, "name": "Full Time Result", "shortName": "1X2" },
+  "options": [
+    {
+      "num": 1,
+      "name": "1",
+      "rate": { "decimal": 4.33, "fractional": "7/2", "american": "+333" },
+      "oldRate": { "decimal": 4.1, "fractional": "25/8", "american": "+310" },
+      "originalRate": { "decimal": 4.1, "fractional": "25/8", "american": "+310" },
+      "trend": 3
+    }
+  ]
+}
+```

@@ -1,26 +1,39 @@
 # Search
 
-**Search** returns three lists plus the sports and countries that label them.
+Matching competitions, competitors, and athletes returned by `GET /api/allscores/search?query=...`, accompanied by the `sports` and `countries` catalogs needed to label each hit.
 
-**Where you'll see it:** the search route. `filter=all` returns every result type. `raphinha` with `sport` `1` is the query in the [examples](../guides/examples.md).
-
-**Related models:** [Competition](Competition.md), [Competitor](Competitor.md), [Athlete](Athlete.md), [Sport](Sport.md), [Country](Country.md).
-
-Read `id` from the list you open next. Which parameter name that id uses is in [Parameters](../guides/request-essentials.md). This page does not add keys beyond those objects.
+Each list may be empty (`[]`) when no entity of that category matched the query (or when `filter` restricts the search).
 
 ## Properties
 
-- **competitions** (`array of Competition`):
-    - Matching competitions.
+| Field | Type | Description |
+|-------|------|-------------|
+| `competitions` | `array<Competition>` | Matching leagues or tournaments. Read `id` for `/competition-details` or `/competition-standings`. |
+| `competitors` | `array<Competitor>` | Matching clubs or national teams. Read `id` for `/competitor-details` or `/competitor-squads`. |
+| `athletes` | `array<Athlete>` | Matching players. Read `id` for `/athlete-details`. |
+| `sports` | `array<Sport>` | Sports referenced by the hits. |
+| `countries` | `array<Country>` | Countries referenced by the hits. |
 
-- **competitors** (`array of Competitor`):
-    - Matching competitors.
+### Verified JSON example (`/search?query=arsenal&filter=all&sport=1`)
 
-- **athletes** (`array of Athlete`):
-    - Matching athletes.
-
-- **sports** (`array of Sport`):
-    - Sports for those rows.
-
-- **countries** (`array of Country`):
-    - Countries for those rows.
+```json
+{
+  "sports": [{ "id": 1, "name": "Football", "nameForURL": "football", "imageVersion": 2 }],
+  "countries": [{ "id": 1, "name": "England", "nameForURL": "england", "imageVersion": 1 }],
+  "competitions": [],
+  "competitors": [
+    {
+      "id": 104,
+      "countryId": 1,
+      "sportId": 1,
+      "name": "Arsenal",
+      "longName": "Arsenal FC",
+      "symbolicName": "ARS",
+      "mainCompetitionId": 7,
+      "imageVersion": 8,
+      "color": "#E10000"
+    }
+  ],
+  "athletes": []
+}
+```

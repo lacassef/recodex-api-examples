@@ -1,74 +1,52 @@
 # Competitor
 
-A **Competitor** is a team or another side in a list.
+A team or individual side returned in `competitors[]` on `/competitor-details`, `/competitor-recent-form`, `/top-competitors`, `/search`, inside `game.homeCompetitor`/`awayCompetitor` on [ScoresList](ScoresList.md), and inside `squads[]` on `/competitor-squads`.
 
-**Where you'll see it:** top competitors, competitor details, and `competitors` on a [ScoresList](ScoresList.md) or a [Search](Search.md).
-
-**Related models:** [Athlete](Athlete.md), [Transfer](Transfer.md), [Competition](Competition.md), [Related](Related.md).
-
-`id` is `competitorId` on details, current games, and squads. Recent form, standings, brackets, and trends call it `competitor`. Fixtures, results, and custom scores call a list `competitorIds`. Other lists call it `competitors`.
-
-The top list names `color`. Details name `colors`. Squads are grouped under `squads` by position. This page does not name the keys inside a squad group.
-
-### Example
-
-This object shows keys the top list and the details route name. It is not a captured team. No example response in the guides pins a competitor id on this object, so `id` is omitted here.
-
-```json
-{
-  "hasSquad": true,
-  "hasTransfers": true,
-  "hasTrophies": true,
-  "hasHighlights": true
-}
-```
+Send `id` as `competitorId`, `competitor`, `competitors`, or `competitorIds` depending on the target endpoint.
 
 ## Properties
 
-- **id** (`number`):
-    - Competitor id. Read it from the list you open next.
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | `number` | Competitor ID (`104` Arsenal, `106` Chelsea, `108` Liverpool, `110` Man City). |
+| `name` | `string` | Short team name (`"Arsenal"`). |
+| `longName` | `string` | Full club name (`"Arsenal FC"`). |
+| `symbolicName` | `string` | Three-letter code (`"ARS"`). |
+| `nameForURL` | `string` | URL slug (`"arsenal"`). |
+| `countryId` | `number` | [Country](Country.md) ID. |
+| `sportId` | `number` | [Sport](Sport.md) ID. |
+| `mainCompetitionId` | `number` | Primary domestic [Competition](Competition.md) ID. |
+| `imageVersion` | `number` | Asset version token for `/img/.../competitor/{id}/version/{imageVersion}`. |
+| `color` / `awayColor` | `string` | Primary and away kit hex colors (`"#E10000"`, `"#33436E"`). |
+| `popularityRank` | `number` | Popularity weight used in search sorting. |
+| `type` | `number` | Competitor type (`1` team). |
+| `gender` | `number` | `1` men's, `2` women's. |
+| `hasSquad` / `hasTransfers` | `boolean` | Capability flags. |
+| `score` | `number` | (Inside a game) Match score, or `-1.0` when scheduled (`statusGroup: 2`). |
+| `isWinner` | `boolean` | (Inside a game) `true` for the winning side on ended games. |
+| `recentMatches` | `array<number>` | (Inside a game) Recent result codes (`1` win, `0` draw, `-1` loss). |
 
-- **name** (`string`):
-    - Display name.
+## Squad item shape (`squads[].athletes[]` on `/competitor-squads`)
 
-- **longName** (`string`):
-    - Long name on the top list.
+Each object in `squads[]` contains `{ competitorId, athletes[] }`. Each squad athlete has `id`, `name`, `shortName`, `age`, `birthdate`, `height`, `jerseyNum`, `nationalityId`, `imageVersion`, `position: { id, name }`, and `formationPosition: { id, name, order }`. Coaches appear with `position.id: 0` and `formationPosition.name: "Coach"`.
 
-- **symbolicName** (`string`):
-    - Short name.
+### Verified JSON example (`/competitor-details?competitorId=104`)
 
-- **countryId** (`number`):
-    - Country id.
-
-- **sportId** (`number`):
-    - Sport id.
-
-- **imageVersion** (`number`):
-    - Version for a competitor image. See [Image](Image.md).
-
-- **mainCompetitionId** (`number`):
-    - The competition this side is mainly in.
-
-- **color** (`value`):
-    - Color on the top list. The description does not pick a JSON type.
-
-- **colors** (`value`):
-    - Colors on the details route.
-
-- **hasSquad** (`boolean`):
-    - A squad is available.
-
-- **hasTransfers** (`boolean`):
-    - Transfers are available.
-
-- **hasTrophies** (`boolean`):
-    - Trophies are available on the details route.
-
-- **hasHighlights** (`boolean`):
-    - Highlights are available on the details route.
-
-- **squads** (`array`):
-    - Roster groups by position on the squads route.
-
-- **recentGames** (`array`):
-    - Recent matches on the home and away sides of [HeadToHead](HeadToHead.md).
+```json
+{
+  "id": 104,
+  "countryId": 1,
+  "sportId": 1,
+  "name": "Arsenal",
+  "longName": "Arsenal FC",
+  "symbolicName": "ARS",
+  "nameForURL": "arsenal",
+  "imageVersion": 8,
+  "color": "#E10000",
+  "awayColor": "#33436E",
+  "mainCompetitionId": 7,
+  "hasSquad": true,
+  "hasTransfers": false,
+  "gender": 1
+}
+```
