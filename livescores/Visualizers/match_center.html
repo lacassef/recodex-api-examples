@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Match Center</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --md-sys-color-background: #f8f9ff;
+      --md-sys-color-on-background: #191c20;
+      --md-sys-color-surface: #f8f9ff;
+      --md-sys-color-surface-container-lowest: #ffffff;
+      --md-sys-color-surface-container-low: #f2f3fa;
+      --md-sys-color-surface-container: #ecedf4;
+      --md-sys-color-surface-container-high: #e6e8ee;
+      --md-sys-color-on-surface: #191c20;
+      --md-sys-color-on-surface-variant: #43474e;
+      --md-sys-color-outline: #73777f;
+      --md-sys-color-outline-variant: #c3c6cf;
+      --md-sys-color-primary: #0b57d0;
+      --md-sys-color-on-primary: #ffffff;
+      --md-sys-color-primary-container: #d3e3fd;
+      --md-sys-color-on-primary-container: #041e49;
+      --color-home: #0b57d0;
+      --color-away: #dc2626;
+      --color-good: #15803d;
+      --pitch-bg: #1e6b3a;
+      --target-size: 40px;
+      accent-color: var(--md-sys-color-primary);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --md-sys-color-background: #111318;
+        --md-sys-color-on-background: #e2e2e9;
+        --md-sys-color-surface: #111318;
+        --md-sys-color-surface-container-lowest: #0c0e13;
+        --md-sys-color-surface-container-low: #191c20;
+        --md-sys-color-surface-container: #1d2024;
+        --md-sys-color-surface-container-high: #282a2f;
+        --md-sys-color-on-surface: #e2e2e9;
+        --md-sys-color-on-surface-variant: #c3c6cf;
+        --md-sys-color-outline: #8d9199;
+        --md-sys-color-outline-variant: #43474e;
+        --md-sys-color-primary: #a8c7fa;
+        --md-sys-color-on-primary: #062e6f;
+        --md-sys-color-primary-container: #0842a0;
+        --md-sys-color-on-primary-container: #d3e3fd;
+        --color-home: #60a5fa;
+        --color-away: #f87171;
+        --color-good: #4ade80;
+        --pitch-bg: #154d2b;
+      }
+    }
+    :root[data-theme="dark"] {
+      --md-sys-color-background: #111318;
+      --md-sys-color-on-background: #e2e2e9;
+      --md-sys-color-surface: #111318;
+      --md-sys-color-surface-container-lowest: #0c0e13;
+      --md-sys-color-surface-container-low: #191c20;
+      --md-sys-color-surface-container: #1d2024;
+      --md-sys-color-surface-container-high: #282a2f;
+      --md-sys-color-on-surface: #e2e2e9;
+      --md-sys-color-on-surface-variant: #c3c6cf;
+      --md-sys-color-outline: #8d9199;
+      --md-sys-color-outline-variant: #43474e;
+      --md-sys-color-primary: #a8c7fa;
+      --md-sys-color-on-primary: #062e6f;
+      --md-sys-color-primary-container: #0842a0;
+      --md-sys-color-on-primary-container: #d3e3fd;
+      --color-home: #60a5fa;
+      --color-away: #f87171;
+      --color-good: #4ade80;
+      --pitch-bg: #154d2b;
+    }
+    @media (pointer: coarse) { :root { --target-size: 44px; } }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+    :where(*, *::before, *::after) { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--md-sys-color-background); color: var(--md-sys-color-on-background);
+      line-height: 1.5; overflow-wrap: break-word;
+    }
+    header, main { max-width: 1120px; margin: 0 auto; padding: 16px 20px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    }
+    h1, h2, h3 { margin: 0 0 6px; font-weight: 500; color: var(--md-sys-color-on-surface); text-wrap: balance; }
+    h1 { font-size: 1.5rem; }
+    h2 { font-size: 1.05rem; margin-bottom: 10px; }
+    .subtitle { margin: 0; color: var(--md-sys-color-on-surface-variant); font-size: 0.875rem; }
+    .panel {
+      background: var(--md-sys-color-surface-container-low);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 20px; padding: 20px; margin-bottom: 16px;
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; align-items: end; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    label { font-size: 0.75rem; font-weight: 500; color: var(--md-sys-color-on-surface-variant); }
+    input, select, button {
+      font: inherit; font-size: 0.875rem; min-block-size: var(--target-size); min-inline-size: var(--target-size);
+    }
+    input, select {
+      border-radius: 8px; border: 1px solid var(--md-sys-color-outline); padding: 8px 12px;
+      background: var(--md-sys-color-surface-container-lowest); color: var(--md-sys-color-on-surface);
+    }
+    button {
+      cursor: pointer; border-radius: 9999px; border: none; padding: 0 18px;
+      background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); font-weight: 500;
+    }
+    button.secondary, button.tab-btn {
+      background: var(--md-sys-color-surface-container-high);
+      color: var(--md-sys-color-on-surface);
+      border: 1px solid var(--md-sys-color-outline-variant);
+    }
+    button.tab-btn[aria-selected="true"] {
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+      border-color: var(--md-sys-color-primary);
+    }
+    .status-line { margin-top: 10px; font-size: 0.8125rem; color: var(--md-sys-color-on-surface-variant); }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .table-scroll {
+      overflow-x: auto; border-radius: 12px; border: 1px solid var(--md-sys-color-outline-variant);
+      background: var(--md-sys-color-surface-container-lowest);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+    th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--md-sys-color-outline-variant); white-space: nowrap; }
+    th { background: var(--md-sys-color-surface-container); font-weight: 500; }
+    .scoreboard { display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: center; text-align: center; }
+    .team-box { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .crest-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-inline-size: 56px; min-block-size: 40px; padding: 4px 12px; border-radius: 12px;
+      font-weight: 700; letter-spacing: 0.04em; background: var(--md-sys-color-surface-container-high);
+      border: 2px solid var(--md-sys-color-outline-variant);
+    }
+    .team-name { font-size: 1.15rem; font-weight: 600; }
+    .score-num { font-size: 2.25rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .feed-list { display: flex; flex-direction: column; gap: 8px; max-height: 400px; overflow-y: auto; }
+    .feed-item {
+      display: grid; grid-template-columns: 64px 1fr; gap: 10px; padding: 10px 12px; border-radius: 12px;
+      background: var(--md-sys-color-surface-container-lowest); border: 1px solid var(--md-sys-color-outline-variant);
+      font-size: 0.875rem;
+    }
+    .minute-tag { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--md-sys-color-primary); }
+    .stat-row { margin-bottom: 12px; }
+    .stat-labels { display: flex; justify-content: space-between; font-size: 0.84rem; font-variant-numeric: tabular-nums; margin-bottom: 4px; }
+    .stat-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; height: 8px; }
+    .bar-track { background: var(--md-sys-color-surface-container-high); border-radius: 999px; overflow: hidden; display: flex; }
+    .bar-track.home { justify-content: flex-end; }
+    .bar-fill-home { background: var(--color-home); height: 100%; border-radius: 999px; }
+    .bar-fill-away { background: var(--color-away); height: 100%; border-radius: 999px; }
+    @media (max-width: 600px) { .scoreboard { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Match Center</h1>
+      <p class="subtitle">Scoreboard, match summary incidents, team stats, H2H, and live commentary from LivescoresAPI.</p>
+    </div>
+    <button type="button" class="secondary" id="themeBtn">Toggle Theme</button>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="form-grid">
+        <div class="field">
+          <label for="hostInput">Host / Proxy URL</label>
+          <input id="hostInput" type="text" value="livescoresapi.p.rapidapi.com" placeholder="http://localhost:3000">
+        </div>
+        <div class="field">
+          <label for="keyInput">RapidAPI Key (blank for proxy)</label>
+          <input id="keyInput" type="password" placeholder="Optional for local testing">
+        </div>
+        <div class="field">
+          <label for="eventIdInput">Event ID</label>
+          <input id="eventIdInput" type="text" value="YwsJMXZR">
+        </div>
+        <div class="field"><button type="button" id="loadBtn">Load Match</button></div>
+        <div class="field"><button type="button" class="secondary" id="sampleBtn">Reset Sample</button></div>
+      </div>
+      <p class="status-line" id="statusLine">Showing bundled Premier League sample (Chelsea 3-0 Liverpool, eventId YwsJMXZR).</p>
+    </section>
+
+    <section class="panel"><div class="scoreboard" id="scoreboard"></div></section>
+
+    <section class="two-col">
+      <div class="panel">
+        <div class="toolbar" style="justify-content:space-between;">
+          <h2 style="margin:0;">Team Statistics</h2>
+          <select id="groupSelect" aria-label="Statistics section"></select>
+        </div>
+        <div id="statsBody"></div>
+      </div>
+      <div class="panel">
+        <h2>Match Timeline (/tv/long)</h2>
+        <div class="feed-list" id="eventsList" tabindex="0"></div>
+      </div>
+    </section>
+
+    <section class="two-col">
+      <div class="panel">
+        <h2>Head-to-Head</h2>
+        <div class="table-scroll" tabindex="0">
+          <table>
+            <thead><tr><th>Comp</th><th>Home</th><th>Score</th><th>Away</th></tr></thead>
+            <tbody id="h2hBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Live Commentary</h2>
+        <div class="feed-list" id="commList" tabindex="0"></div>
+      </div>
+    </section>
+  </main>
+
+  <script id="sample-data" type="application/json">{"match":{"eventId":"YwsJMXZR","competition":"ENGLAND: Premier League","homeName":"Chelsea","homeShort":"CHE","homeScore":"3","awayName":"Liverpool","awayShort":"LIV","awayScore":"0","status":"Finished","startUtime":"1796473800"},"incidents":[{"incident_time":"13'","incident_side":"2","incident_type":"1","incident_player_name":"Araujo R.","sub_type_name":"Tripping","commentary_tooltip":"Ronald Araujo (Liverpool) has tested the patience of referee Simon Hooper and goes into the book for a previous late challenge."},{"incident_time":"17'","incident_side":"1","incident_type":["3","8"],"incident_player_name":["Caicedo M.","Neto P."],"incident_home_score":"1","incident_away_score":"0","commentary_tooltip":"The resulting corner is whipped in by Pedro Neto and Moises Caicedo (Chelsea) is left unmarked to plant a precise header into the top of the net. The score is 1:0."},{"incident_time":"27'","incident_side":"1","incident_type":"1","incident_player_name":"Colwill L.","sub_type_name":"Roughing","commentary_tooltip":"Levi Colwill (Chelsea) is booked after bringing down an opponent. Simon Hooper had an easy-decision to make. Liverpool are awarded a free kick on the edge of the box."},{"incident_time":"32'","incident_side":"1","incident_type":"1","incident_player_name":"Palmer C.","sub_type_name":"Unsportsmanlike conduct","commentary_tooltip":"Cole Palmer (Chelsea) is booked for saying more than Simon Hooper was willing to tolerate."},{"incident_time":"33'","incident_side":"2","incident_type":"1","incident_player_name":"Mac Allister A.","sub_type_name":"Roughing, misses next match","commentary_tooltip":"Alexis Mac Allister (Liverpool) is shown a yellow card after a horrible tackle. Chelsea are awarded a free kick near the side line and the players make their way into the box for the inevitable cross."},{"incident_time":"51'","incident_side":"2","incident_type":"1","incident_player_name":"Barcola B.","sub_type_name":"Unsportsmanlike conduct","commentary_tooltip":"The referee is firm and issues Bradley Barcola (Liverpool) a deserved yellow card."},{"incident_time":"60'","incident_side":"2","incident_type":["1","2"],"incident_player_name":["Barcola B.","Barcola B."],"sub_type_name":"Tripping","commentary_tooltip":"RED CARD! Bradley Barcola (Liverpool) makes a bad challenge and receives a second yellow card from Simon Hooper. He can have an early bath. Chelsea are about to take a free kick from a very dangerous position."},{"incident_time":"61'","incident_side":"1","incident_type":["6","7"],"incident_player_name":["Welbeck D.","Emegha E."],"commentary_tooltip":["","Xabi Alonso has decided to substitute Danny Welbeck and he is replaced by Emmanuel Emegha (Chelsea)."]},{"incident_time":"64'","incident_side":"2","incident_type":["6","7"],"incident_player_name":["Mac Allister A.","Nyoni T."],"commentary_tooltip":["","The referee stops play so that a substitution can be made and Alexis Mac Allister leaves the pitch and Trey Nyoni (Liverpool) comes on."]},{"incident_time":"64'","incident_side":"2","incident_type":["6","7"],"incident_player_name":["Isak A.","Koumas L."],"commentary_tooltip":["","Andoni Iraola has decided to introduce fresh legs, with Lewis Koumas (Liverpool) replacing Alexander Isak."]},{"incident_time":"73'","incident_side":"1","incident_type":["6","7"],"incident_player_name":["Palestra M.","Gusto M."],"commentary_tooltip":["","Substitution. Malo Gusto (Chelsea) in, Marco Palestra out."]},{"incident_time":"82'","incident_side":"1","incident_type":"3","incident_player_name":"Emegha E.","incident_home_score":"2","incident_away_score":"0","commentary_tooltip":"Goal! A rebound wrong foots everyone except Emmanuel Emegha (Chelsea), and he slams the ball into the open net from close range. 2:0."},{"incident_time":"83'","incident_side":"2","incident_type":["6","7"],"incident_player_name":["Wirtz F.","Ngumoha R."],"commentary_tooltip":["","The referee stops play so that a substitution can be made and Florian Wirtz trots off the pitch and is replaced by Rio Ngumoha (Liverpool)."]},{"incident_time":"83'","incident_side":"2","incident_type":["6","7"],"incident_player_name":["Araujo R.","Gomez J."],"commentary_tooltip":["","The referee stops play so that a substitution can be made and Ronald Araujo departs the field of play to be replaced by Joe Gomez (Liverpool)."]},{"incident_time":"83'","incident_side":"1","incident_type":["6","7"],"incident_player_name":["Neto P.","Barco V."],"commentary_tooltip":["","Xabi Alonso has decided to make a change. Valentin Barco (Chelsea) replaces Pedro Neto."]},{"incident_time":"83'","incident_side":"1","incident_type":["6","7"],"incident_player_name":["Palmer C.","Est\u00eav\u00e3o"],"commentary_tooltip":["","The referee stops play so that a substitution can be made and Est\u00eav\u00e3o (Chelsea) replaces Cole Palmer."]},{"incident_time":"85'","incident_side":"1","incident_type":"1","incident_player_name":"Martinez E.","sub_type_name":"Delay of game","commentary_tooltip":"Emiliano Martinez (Chelsea) violates the laws of the game and is shown a deserved yellow card by the referee."},{"incident_time":"85'","incident_side":"1","incident_type":"1","incident_player_name":"Emegha E.","sub_type_name":"Delay of game","commentary_tooltip":"Emmanuel Emegha (Chelsea) makes it easy for the referee to show him a yellow card."},{"incident_time":"86'","incident_side":"2","incident_type":"1","incident_player_name":"Munoz V.","sub_type_name":"Diving","commentary_tooltip":"Victor Munoz (Liverpool) is rightly booked by the referee because it could not have been anything other than a yellow card."},{"incident_time":"87'","incident_side":"1","incident_type":["3","8"],"incident_player_name":["Est\u00eav\u00e3o","Caicedo M."],"incident_home_score":"3","incident_away_score":"0","commentary_tooltip":"Est\u00eav\u00e3o (Chelsea) makes a great solo run and pulls the trigger from inside the box, beating Alisson with a strike into the right side of the goal. He makes it 3:0."},{"incident_time":"90+1'","incident_side":"2","incident_type":["6","7"],"incident_player_name":["Szoboszlai D.","McConnell J."],"commentary_tooltip":["","Substitution. Dominik Szoboszlai will be replaced by James McConnell (Liverpool)."]}],"stats":[{"stats_group_title":"Top stats"},{"away_value":"0.65","home_value":"2.77","statistic_name":"Expected goals (xG)","stats_id":"432"},{"away_value":"46%","home_value":"54%","statistic_name":"Ball possession","stats_id":"12"},{"away_value":"9","home_value":"23","statistic_name":"Total shots","stats_id":"34"},{"away_value":"2","home_value":"10","statistic_name":"Shots on target","stats_id":"13"},{"away_value":"1","home_value":"4","statistic_name":"Big chances","stats_id":"459"},{"away_value":"3","home_value":"7","statistic_name":"Corner kicks","stats_id":"16"},{"away_value":"81% (343/426)","home_value":"84% (416/494)","statistic_name":"Passes","stats_id":"342"},{"away_value":"5","home_value":"4","statistic_name":"Yellow cards","stats_id":"23"},{"away_value":"1","home_value":"0","statistic_name":"Red cards","stats_id":"22"},{"stats_group_title":"Shots"},{"away_value":"0.65","home_value":"2.77","statistic_name":"Expected goals (xG)","stats_id":"432"},{"away_value":"0.07","home_value":"2.82","statistic_name":"xG on target (xGOT)","stats_id":"499"},{"away_value":"9","home_value":"23","statistic_name":"Total shots","stats_id":"34"},{"away_value":"2","home_value":"10","statistic_name":"Shots on target","stats_id":"13"},{"away_value":"3","home_value":"7","statistic_name":"Shots off target","stats_id":"14"},{"away_value":"4","home_value":"6","statistic_name":"Blocked shots","stats_id":"158"},{"away_value":"5","home_value":"17","statistic_name":"Shots inside the box","stats_id":"461"},{"away_value":"4","home_value":"6","statistic_name":"Shots outside the box","stats_id":"463"},{"away_value":"0","home_value":"2","statistic_name":"Hit the woodwork","stats_id":"457"},{"away_value":"0","home_value":"1","statistic_name":"Headed goals","stats_id":"465"},{"stats_group_title":"Attack"},{"away_value":"1","home_value":"4","statistic_name":"Big chances","stats_id":"459"},{"away_value":"3","home_value":"7","statistic_name":"Corner kicks","stats_id":"16"},{"away_value":"20","home_value":"48","statistic_name":"Touches in opposition box","stats_id":"471"},{"away_value":"0","home_value":"2","statistic_name":"Accurate through passes","stats_id":"521"},{"away_value":"2","home_value":"1","statistic_name":"Offsides","stats_id":"17"},{"away_value":"13","home_value":"13","statistic_name":"Free kicks","stats_id":"15"},{"stats_group_title":"Passes"},{"away_value":"81% (343/426)","home_value":"84% (416/494)","statistic_name":"Passes","stats_id":"342"},{"away_value":"50% (34/68)","home_value":"41% (21/51)","statistic_name":"Long passes","stats_id":"517"},{"away_value":"66% (59/90)","home_value":"74% (111/150)","statistic_name":"Passes in final third","stats_id":"467"},{"away_value":"56% (5/9)","home_value":"13% (2/15)","statistic_name":"Crosses","stats_id":"433"},{"away_value":"0.42","home_value":"1.20","statistic_name":"Expected assists (xA)","stats_id":"503"},{"away_value":"15","home_value":"16","statistic_name":"Throw ins","stats_id":"18"},{"stats_group_title":"Defense"},{"away_value":"13","home_value":"13","statistic_name":"Fouls","stats_id":"21"},{"away_value":"48% (10/21)","home_value":"35% (6/17)","statistic_name":"Tackles","stats_id":"475"},{"away_value":"57","home_value":"49","statistic_name":"Duels won","stats_id":"513"},{"away_value":"27","home_value":"8","statistic_name":"Clearances","stats_id":"479"},{"away_value":"8","home_value":"10","statistic_name":"Interceptions","stats_id":"434"},{"away_value":"2","home_value":"0","statistic_name":"Errors leading to shot","stats_id":"507"},{"away_value":"0","home_value":"0","statistic_name":"Errors leading to goal","stats_id":"509"},{"stats_group_title":"Goalkeeping"},{"away_value":"7","home_value":"2","statistic_name":"Goalkeeper saves","stats_id":"19"},{"away_value":"2.82","home_value":"0.07","statistic_name":"xGOT faced","stats_id":"501"},{"away_value":"-0.18","home_value":"0.07","statistic_name":"Goals prevented","stats_id":"511"},{"away_value":"11","home_value":"9","statistic_name":"Goal kicks","stats_id":"20"},{"stats_tab_title":"1st Half"},{"stats_group_title":"Top stats"},{"away_value":"0.45","home_value":"0.83","statistic_name":"Expected goals (xG)","stats_id":"432"},{"away_value":"48%","home_value":"52%","statistic_name":"Ball possession","stats_id":"12"},{"away_value":"6","home_value":"13","statistic_name":"Total shots","stats_id":"34"},{"away_value":"1","home_value":"3","statistic_name":"Shots on target","stats_id":"13"},{"away_value":"1","home_value":"1","statistic_name":"Big chances","stats_id":"459"},{"away_value":"2","home_value":"5","statistic_name":"Corner kicks","stats_id":"16"},{"away_value":"79% (157/198)","home_value":"82% (168/206)","statistic_name":"Passes","stats_id":"342"},{"away_value":"2","home_value":"2","statistic_name":"Yellow cards","stats_id":"23"},{"stats_group_title":"Shots"},{"away_value":"0.45","home_value":"0.83","statistic_name":"Expected goals (xG)","stats_id":"432"},{"away_value":"0.06","home_value":"0.69","statistic_name":"xG on target (xGOT)","stats_id":"499"},{"away_value":"6","home_value":"13","statistic_name":"Total shots","stats_id":"34"},{"away_value":"1","home_value":"3","statistic_name":"Shots on target","stats_id":"13"},{"away_value":"2","home_value":"5","statistic_name":"Shots off target","stats_id":"14"},{"away_value":"3","home_value":"5","statistic_name":"Blocked shots","stats_id":"158"},{"away_value":"3","home_value":"10","statistic_name":"Shots inside the box","stats_id":"461"},{"away_value":"3","home_value":"3","statistic_name":"Shots outside the box","stats_id":"463"},{"away_value":"0","home_value":"1","statistic_name":"Hit the woodwork","stats_id":"457"},{"away_value":"0","home_value":"1","statistic_name":"Headed goals","stats_id":"465"},{"stats_group_title":"Attack"},{"away_value":"1","home_value":"1","statistic_name":"Big chances","stats_id":"459"},{"away_value":"2","home_value":"5","statistic_name":"Corner kicks","stats_id":"16"},{"away_value":"11","home_value":"27","statistic_name":"Touches in opposition box","stats_id":"471"},{"away_value":"0","home_value":"0","statistic_name":"Accurate through passes","stats_id":"521"},{"away_value":"1","home_value":"0","statistic_name":"Offsides","stats_id":"17"},{"away_value":"8","home_value":"5","statistic_name":"Free kicks","stats_id":"15"},{"stats_group_title":"Passes"},{"away_value":"79% (157/198)","home_value":"82% (168/206)","statistic_name":"Passes","stats_id":"342"},{"away_value":"44% (15/34)","home_value":"48% (13/27)","statistic_name":"Long passes","stats_id":"517"},{"away_value":"69% (33/48)","home_value":"73% (44/60)","statistic_name":"Passes in final third","stats_id":"467"},{"away_value":"25% (1/4)","home_value":"20% (2/10)","statistic_name":"Crosses","stats_id":"433"},{"away_value":"0.22","home_value":"0.38","statistic_name":"Expected assists (xA)","stats_id":"503"},{"away_value":"8","home_value":"8","statistic_name":"Throw ins","stats_id":"18"},{"stats_group_title":"Defense"},{"away_value":"5","home_value":"8","statistic_name":"Fouls","stats_id":"21"},{"away_value":"60% (6/10)","home_value":"38% (3/8)","statistic_name":"Tackles","stats_id":"475"},{"away_value":"28","home_value":"24","statistic_name":"Duels won","stats_id":"513"},{"away_value":"16","home_value":"6","statistic_name":"Clearances","stats_id":"479"},{"away_value":"4","home_value":"8","statistic_name":"Interceptions","stats_id":"434"},{"away_value":"2","home_value":"0","statistic_name":"Errors leading to shot","stats_id":"507"},{"away_value":"0","home_value":"0","statistic_name":"Errors leading to goal","stats_id":"509"},{"stats_group_title":"Goalkeeping"},{"away_value":"2","home_value":"1","statistic_name":"Goalkeeper saves","stats_id":"19"},{"away_value":"0.69","home_value":"0.06","statistic_name":"xGOT faced","stats_id":"501"},{"away_value":"-0.31","home_value":"0.06","statistic_name":"Goals prevented","stats_id":"511"},{"away_value":"6","home_value":"6","statistic_name":"Goal kicks","stats_id":"20"},{"stats_tab_title":"2nd Half"},{"stats_group_title":"Top stats"},{"away_value":"0.20","home_value":"1.94","statistic_name":"Expected goals (xG)","stats_id":"432"},{"away_value":"44%","home_value":"56%","statistic_name":"Ball possession","stats_id":"12"},{"away_value":"3","home_value":"10","statistic_name":"Total shots","stats_id":"34"},{"away_value":"1","home_value":"7","statistic_name":"Shots on target","stats_id":"13"},{"away_value":"0","home_value":"3","statistic_name":"Big chances","stats_id":"459"},{"away_value":"1","home_value":"2","statistic_name":"Corner kicks","stats_id":"16"},{"away_value":"82% (186/228)","home_value":"86% (248/288)","statistic_name":"Passes","stats_id":"342"},{"away_value":"3","home_value":"2","statistic_name":"Yellow cards","stats_id":"23"},{"away_value":"1","home_value":"0","statistic_name":"Red cards","stats_id":"22"},{"stats_group_title":"Shots"},{"away_value":"0.20","home_value":"1.94","statistic_name":"Expected goals (xG)","stats_id":"432"},{"away_value":"0.01","home_value":"2.13","statistic_name":"xG on target (xGOT)","stats_id":"499"},{"away_value":"3","home_value":"10","statistic_name":"Total shots","stats_id":"34"},{"away_value":"1","home_value":"7","statistic_name":"Shots on target","stats_id":"13"},{"away_value":"1","home_value":"2","statistic_name":"Shots off target","stats_id":"14"},{"away_value":"1","home_value":"1","statistic_name":"Blocked shots","stats_id":"158"},{"away_value":"2","home_value":"7","statistic_name":"Shots inside the box","stats_id":"461"},{"away_value":"1","home_value":"3","statistic_name":"Shots outside the box","stats_id":"463"},{"away_value":"0","home_value":"1","statistic_name":"Hit the woodwork","stats_id":"457"},{"stats_group_title":"Attack"},{"away_value":"0","home_value":"3","statistic_name":"Big chances","stats_id":"459"},{"away_value":"1","home_value":"2","statistic_name":"Corner kicks","stats_id":"16"},{"away_value":"9","home_value":"21","statistic_name":"Touches in opposition box","stats_id":"471"},{"away_value":"0","home_value":"2","statistic_name":"Accurate through passes","stats_id":"521"},{"away_value":"1","home_value":"1","statistic_name":"Offsides","stats_id":"17"},{"away_value":"5","home_value":"8","statistic_name":"Free kicks","stats_id":"15"},{"stats_group_title":"Passes"},{"away_value":"82% (186/228)","home_value":"86% (248/288)","statistic_name":"Passes","stats_id":"342"},{"away_value":"56% (19/34)","home_value":"33% (8/24)","statistic_name":"Long passes","stats_id":"517"},{"away_value":"62% (26/42)","home_value":"74% (67/90)","statistic_name":"Passes in final third","stats_id":"467"},{"away_value":"80% (4/5)","home_value":"0% (0/5)","statistic_name":"Crosses","stats_id":"433"},{"away_value":"0.20","home_value":"0.82","statistic_name":"Expected assists (xA)","stats_id":"503"},{"away_value":"7","home_value":"8","statistic_name":"Throw ins","stats_id":"18"},{"stats_group_title":"Defense"},{"away_value":"8","home_value":"5","statistic_name":"Fouls","stats_id":"21"},{"away_value":"36% (4/11)","home_value":"33% (3/9)","statistic_name":"Tackles","stats_id":"475"},{"away_value":"29","home_value":"25","statistic_name":"Duels won","stats_id":"513"},{"away_value":"11","home_value":"2","statistic_name":"Clearances","stats_id":"479"},{"away_value":"4","home_value":"2","statistic_name":"Interceptions","stats_id":"434"},{"away_value":"0","home_value":"0","statistic_name":"Errors leading to shot","stats_id":"507"},{"away_value":"0","home_value":"0","statistic_name":"Errors leading to goal","stats_id":"509"},{"stats_group_title":"Goalkeeping"},{"away_value":"5","home_value":"1","statistic_name":"Goalkeeper saves","stats_id":"19"},{"away_value":"2.13","home_value":"0.01","statistic_name":"xGOT faced","stats_id":"501"},{"away_value":"0.13","home_value":"0.01","statistic_name":"Goals prevented","stats_id":"511"},{"away_value":"5","home_value":"3","statistic_name":"Goal kicks","stats_id":"20"},{"sharedindexes_feed_signature":[]}],"h2h":[{"KA":"Overall"},{"KB":"Last matches: Chelsea"},{"encoded_id":"YwsJMXZR","date_timestamp":"1796473800","event_acronym":"PL","home_first_name":"Chelsea","away_first_name":"Liverpool","KL":"3:0"},{"encoded_id":"WQYaD8uH","date_timestamp":"1796239800","event_acronym":"PL","home_first_name":"Chelsea","away_first_name":"Crystal Palace","KL":"2:1"},{"encoded_id":"lnwD2iRb","date_timestamp":"1795809600","event_acronym":"PL","home_first_name":"Nottingham","away_first_name":"Chelsea","KL":"3:2"},{"encoded_id":"KhjmspaL","date_timestamp":"1795273200","event_acronym":"PL","home_first_name":"Chelsea","away_first_name":"Leeds","KL":"1:4"},{"encoded_id":"2ZAFSppS","date_timestamp":"1794146400","event_acronym":"PL","home_first_name":"Sunderland","away_first_name":"Chelsea","KL":"1:0"},{"encoded_id":"OWc65atm","date_timestamp":"1793449800","event_acronym":"PL","home_first_name":"Chelsea","away_first_name":"Manchester Utd","KL":"2:0"},{"encoded_id":"jwOcsVYQ","date_timestamp":"1793217600","event_acronym":"EFL","home_first_name":"Liverpool","away_first_name":"Chelsea","KL":"2:1"},{"encoded_id":"GKNFEr23","date_timestamp":"1792859400","event_acronym":"PL","home_first_name":"Chelsea","away_first_name":"Tottenham","KL":"0:2"},{"encoded_id":"2wo3m634","date_timestamp":"1792236600","event_acronym":"PL","home_first_name":"Everton","away_first_name":"Chelsea","KL":"0:2"},{"encoded_id":"8I6zQB5t","date_timestamp":"1791640800","event_acronym":"PL","home_first_name":"Chelsea","away_first_name":"Bournemouth","KL":"5:1"},{"encoded_id":"ObA4gvV1","date_timestamp":"1789758000","event_acronym":"PL","home_first_name":"Brentford","away_first_name":"Chelsea","KL":"3:0"},{"encoded_id":"G8yViRgc","date_timestamp":"1789221600","event_acronym":"PL","home_first_name":"Chelsea","away_first_name":"Hull","KL":"2:2"},{"encoded_id":"K2DLaNQF","date_timestamp":"1788980400","event_acronym":"EFL","home_first_name":"Chelsea","away_first_name":"Leeds","KL":"6:3"},{"encoded_id":"Glagw7N6","date_timestamp":"1788708600","event_acronym":"PL","home_first_name":"Arsenal","away_first_name":"Chelsea","KL":"2:1"},{"encoded_id":"849SZXGE","date_timestamp":"1788094800","event_acronym":"PL","home_first_name":"Chelsea","away_first_name":"Brighton","KL":"4:3"},{"encoded_id":"6w0mFqW1","date_timestamp":"1787855400","event_acronym":"EFL","home_first_name":"Chelsea","away_first_name":"Luton","KL":"2:0"},{"encoded_id":"C2Nfvg77","date_timestamp":"1787598000","event_acronym":"PL","home_first_name":"Fulham","away_first_name":"Chelsea","KL":"2:3"},{"encoded_id":"GGqOCZio","date_timestamp":"1786798800","event_acronym":"CF","home_first_name":"Chelsea","away_first_name":"Real Sociedad","KL":"3:1"},{"encoded_id":"lUNuiVHU","date_timestamp":"1786276800","event_acronym":"CF","home_first_name":"Johor DT","away_first_name":"Chelsea","KL":"3:3"},{"encoded_id":"Sfuy5q4D","date_timestamp":"1786190400","event_acronym":"CF","home_first_name":"Chelsea","away_first_name":"AC Milan","KL":"3:0"},{"encoded_id":"8UhDah7T","date_timestamp":"1785929400","event_acronym":"CF","home_first_name":"Chelsea","away_first_name":"Juventus","KL":"0:1"},{"encoded_id":"SKg88Q3T","date_timestamp":"1785577500","event_acronym":"CF","home_first_name":"Chelsea","away_first_name":"Tottenham","KL":"1:2"},{"encoded_id":"KEhTuK7d","date_timestamp":"1785231900","event_acronym":"CF","home_first_name":"Chelsea","away_first_name":"WS Wanderers","KL":"6:4"},{"encoded_id":"40PohCS7","date_timestamp":"1779634800","event_acronym":"PL","home_first_name":"Sunderland","away_first_name":"Chelsea","KL":"2:1"},{"encoded_id":"Uu6uknGb","date_timestamp":"1779218100","event_acronym":"PL","home_first_name":"Chelsea","away_first_name":"Tottenham","KL":"2:1"},{"encoded_id":"6uTuOILk","date_timestamp":"1778940000","event_acronym":"FAC","home_first_name":"Chelsea","away_first_name":"Manchester City","KL":"0:1"},{"encoded_id":"8j1NPVnm","date_timestamp":"1778326200","event_acronym":"PL","home_first_name":"Liverpool","away_first_name":"Chelsea","KL":"1:1"},{"encoded_id":"n1pZG14F","date_timestamp":"1777903200","event_acronym":"PL","home_first_name":"Chelsea","away_first_name":"Nottingham","KL":"1:3"},{"encoded_id":"Yq4Gr64S","date_timestamp":"1777212000","event_acronym":"FAC","home_first_name":"Chelsea","away_first_name":"Leeds","KL":"1:0"},{"encoded_id":"jubPoemo","date_timestamp":"1776798000","event_acronym":"PL","home_first_name":"Brighton","away_first_name":"Chelsea","KL":"3:0"},{"encoded_id":"42nywR4D","date_timestamp":"1776538800","event_acronym":"PL","home_first_name":"Chelsea","away_first_name":"Manchester Utd","KL":"0:1"},{"encoded_id":"bLP5yET8","date_timestamp":"1776007800","event_acronym":"PL","home_first_name":"Chelsea","away_first_name":"Manchester City","KL":"0:3"},{"encoded_id":"nHVoqg0K","date_timestamp":"1775319300","event_acronym":"FAC","home_first_name":"Chelsea","away_first_name":"Port Vale","KL":"7:0"},{"encoded_id":"0lduPqvn","date_timestamp":"1774114200","event_acronym":"PL","home_first_name":"Everton","away_first_name":"Chelsea","KL":"3:0"},{"encoded_id":"na24mP0f","date_timestamp":"1773777600","event_acronym":"CL","home_first_name":"Chelsea","away_first_name":"PSG","KL":"0:3"},{"encoded_id":"juf03THP","date_timestamp":"1773509400","event_acronym":"PL","home_first_name":"Chelsea","away_first_name":"Newcastle","KL":"0:1"},{"encoded_id":"vZbdkoWs","date_timestamp":"1773259200","event_acronym":"CL","home_first_name":"PSG","away_first_name":"Chelsea","KL":"5:2"},{"encoded_id":"fJMRtkrC","date_timestamp":"1772905500","event_acronym":"FAC","home_first_name":"Wrexham","away_first_name":"Chelsea","KL":"2:4"},{"encoded_id":"Y1fIjVGM","date_timestamp":"1772652600","event_acronym":"PL","home_first_name":"Aston Villa","away_first_name":"Chelsea","KL":"1:4"},{"encoded_id":"CE2gREmB","date_timestamp":"1772382600","event_acronym":"PL","home_first_name":"Arsenal","away_first_name":"Chelsea","KL":"2:1"},{"encoded_id":"IXIjB2cD","date_timestamp":"1771686000","event_acronym":"PL","home_first_name":"Chelsea","away_first_name":"Burnley","KL":"1:1"},{"encoded_id":"GU556NXG","date_timestamp":"1771011900","event_acronym":"FAC","home_first_name":"Hull","away_first_name":"Chelsea","KL":"0:4"},{"encoded_id":"dpRRonU1","date_timestamp":"1770751800","event_acronym":"PL","home_first_name":"Chelsea","away_first_name":"Leeds","KL":"2:2"}],"commentary":[{"matchball":"90+6'","MD":"There will be no more action in this match as the referee signals full time.","match_comments":"whistle","MK":"90:00 +5:13"},{"matchball":"90+3'","MD":"What a big chance! Joe Gomez (Liverpool) picks up an inch-perfect pass inside the box and fires the ball a whisker wide of the right post. The ball is off of the pitch and it's a goal kick for Chelsea.","match_comments":[],"MK":"90:00 +2:51"},{"matchball":"90+1'","MD":"Substitution. Dominik Szoboszlai will be replaced by James McConnell (Liverpool).","match_comments":"substitution","MK":"90:00 +0:04"},{"matchball":"90'","MD":"5 additional min. will be played.","match_comments":"time","MK":"90:00"},{"matchball":"90'","MD":"Half-chance! Morgan Rogers (Chelsea) plays a pass into the box, but Alisson reacts well to snuff out the attack.","match_comments":[],"MK":"89:30"},{"matchball":"87'","MD":"Est\u00eav\u00e3o (Chelsea) makes a great solo run and pulls the trigger from inside the box, beating Alisson with a strike into the right side of the goal. He makes it 3:0.","match_comments":"soccer-ball","MK":"86:47"},{"matchball":"86'","MD":"Victor Munoz (Liverpool) is rightly booked by the referee because it could not have been anything other than a yellow card.","match_comments":"y-card","MK":"85:50"},{"matchball":"85'","MD":"Emmanuel Emegha (Chelsea) makes it easy for the referee to show him a yellow card.","match_comments":"y-card","MK":"84:55"},{"matchball":"85'","MD":"Emiliano Martinez (Chelsea) violates the laws of the game and is shown a deserved yellow card by the referee.","match_comments":"y-card","MK":"84:38"},{"matchball":"83'","MD":"The referee stops play so that a substitution can be made and Est\u00eav\u00e3o (Chelsea) replaces Cole Palmer.","match_comments":"substitution","MK":"82:59"},{"matchball":"83'","MD":"The referee stops play so that a substitution can be made and Ronald Araujo departs the field of play to be replaced by Joe Gomez (Liverpool).","match_comments":"substitution","MK":"82:58"},{"matchball":"83'","MD":"Xabi Alonso has decided to make a change. Valentin Barco (Chelsea) replaces Pedro Neto.","match_comments":"substitution","MK":"82:58"},{"matchball":"83'","MD":"The referee stops play so that a substitution can be made and Florian Wirtz trots off the pitch and is replaced by Rio Ngumoha (Liverpool).","match_comments":"substitution","MK":"82:57"},{"matchball":"82'","MD":"Goal! A rebound wrong foots everyone except Emmanuel Emegha (Chelsea), and he slams the ball into the open net from close range. 2:0.","match_comments":"soccer-ball","MK":"81:26"},{"matchball":"82'","MD":"What a great touch by Cole Palmer (Chelsea) after latching on to a precise pass on the edge of the box! He finds some space and rips a shot close to the left post. The goalkeeper makes an astonishing save, knocking the ball onto the post.","match_comments":[],"MK":"81:20"},{"matchball":"81'","MD":"Josh Acheampong (Chelsea) creates a yard of space for himself and tries an effort from the edge of the box, but it goes just wide of the left post. The ball goes out of play and Liverpool will have a goal kick.","match_comments":[],"MK":"80:25"},{"matchball":"80'","MD":"Chelsea string together a series of short passes.","match_comments":[],"MK":"79:08"},{"matchball":"78'","MD":"Emmanuel Emegha (Chelsea) came close to scoring. He connected with a pass inside the box and perhaps should have done better than direct his shot straight at Alisson.","match_comments":[],"MK":"77:16"},{"matchball":"77'","MD":"Dominik Szoboszlai (Liverpool) tries to latch onto a through ball, but it's too long.","match_comments":[],"MK":"76:50"},{"matchball":"75'","MD":"Dominik Szoboszlai (Liverpool) was in a good shooting position just outside the box and unleashed a first-time shot low towards the middle of the target, but the goalkeeper made a decent save to thwart his effort.","match_comments":[],"MK":"74:52"},{"matchball":"75'","MD":"Ronald Araujo (Liverpool) sees an unmarked teammate and attempts to send him a low pass. However, one of the defenders reads the game perfectly and averts the danger.","match_comments":[],"MK":"74:13"},{"matchball":"73'","MD":"Substitution. Malo Gusto (Chelsea) in, Marco Palestra out.","match_comments":"substitution","MK":"72:52"},{"matchball":"73'","MD":"A great solo run by Morgan Rogers (Chelsea) took him deep inside the box, but his weak effort towards the left side of the goal was easily caught by Alisson.","match_comments":[],"MK":"72:13"},{"matchball":"71'","MD":"Chelsea have a chance to score from a corner kick, but the ball is cleared by a defender.","match_comments":"corner","MK":"70:29"},{"matchball":"71'","MD":"Josh Acheampong (Chelsea) gets on the end of a pass and takes a shot from the edge of the box, but it's blocked by one of the defending players. The ball goes out of play and Chelsea have been awarded a corner kick.","match_comments":[],"MK":"70:18"},{"matchball":"68'","MD":"The assistant referee raises his flag and the referee blows his whistle. Emmanuel Emegha (Chelsea) puts the ball into the net, but he is flagged for offside.","match_comments":[],"MK":"67:27"},{"matchball":"66'","MD":"Marco Palestra (Chelsea) strikes the ball towards goal from the middle of the penalty area, but his shot goes straight into the gloves of the goalkeeper.","match_comments":[],"MK":"65:54"},{"matchball":"64'","MD":"Andoni Iraola has decided to introduce fresh legs, with Lewis Koumas (Liverpool) replacing Alexander Isak.","match_comments":"substitution","MK":"63:29"},{"matchball":"64'","MD":"The referee stops play so that a substitution can be made and Alexis Mac Allister leaves the pitch and Trey Nyoni (Liverpool) comes on.","match_comments":"substitution","MK":"63:24"},{"matchball":"63'","MD":"Emmanuel Emegha (Chelsea) latches on to an accurate pass inside the box and immediately unleashes a shot towards goal, but it goes high over the crossbar. The ball is off of the pitch and it's a goal kick for Liverpool.","match_comments":[],"MK":"62:59"}]}</script>
+  <script>
+    const SAMPLE = JSON.parse(document.getElementById('sample-data').textContent);
+    let state = structuredClone(SAMPLE);
+
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      const root = document.documentElement;
+      const darkPref = matchMedia('(prefers-color-scheme: dark)').matches;
+      const cur = root.getAttribute('data-theme') || (darkPref ? 'dark' : 'light');
+      root.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+    });
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    async function apiFetch(hostInput, key, path) {
+      const base = hostInput.startsWith('http') ? hostInput.replace(/\/$/, '') : `https://${hostInput}`;
+      const headers = {};
+      if (key) headers['X-RapidAPI-Key'] = key;
+      if (!hostInput.startsWith('http')) headers['X-RapidAPI-Host'] = hostInput;
+      const res = await fetch(`${base}${path}`, { headers, signal: AbortSignal.timeout(25000) });
+      if (res.status === 204) return null;
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    function renderScoreboard() {
+      const m = state.match || {};
+      document.getElementById('scoreboard').innerHTML = `
+        <div class="team-box">
+          <span class="crest-pill" style="border-color:var(--color-home)">${esc(m.homeShort || 'HOME')}</span>
+          <div class="team-name">${esc(m.homeName || 'Home')}</div>
+        </div>
+        <div>
+          <div class="subtitle">${esc(m.competition || m.eventId || '')}</div>
+          <div class="score-num">${esc(m.homeScore ?? '-')} : ${esc(m.awayScore ?? '-')}</div>
+          <div class="subtitle">${esc(m.status || '')}</div>
+        </div>
+        <div class="team-box">
+          <span class="crest-pill" style="border-color:var(--color-away)">${esc(m.awayShort || 'AWAY')}</span>
+          <div class="team-name">${esc(m.awayName || 'Away')}</div>
+        </div>
+      `;
+    }
+
+    function parseNum(v) {
+      const n = parseFloat(String(v || '0').replace('%', ''));
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function renderStats() {
+      const groups = [];
+      let cur = { title: 'Top stats', rows: [] };
+      for (const f of state.stats || []) {
+        if (f.stats_group_title) {
+          if (cur.rows.length) groups.push(cur);
+          cur = { title: f.stats_group_title, rows: [] };
+        } else if (f.statistic_name) {
+          cur.rows.push(f);
+        }
+      }
+      if (cur.rows.length) groups.push(cur);
+
+      const sel = document.getElementById('groupSelect');
+      if (!groups.length) {
+        sel.innerHTML = '';
+        document.getElementById('statsBody').innerHTML = '<p class="subtitle">No stats returned.</p>';
+        return;
+      }
+      if (!sel.dataset.bound || sel.options.length !== groups.length) {
+        sel.innerHTML = groups.map((g, i) => `<option value="${i}">${esc(g.title)}</option>`).join('');
+        sel.onchange = renderStats;
+        sel.dataset.bound = '1';
+      }
+      const chosen = groups[Number(sel.value) || 0] || groups[0];
+      document.getElementById('statsBody').innerHTML = chosen.rows.map((r) => {
+        const hv = parseNum(r.home_value);
+        const av = parseNum(r.away_value);
+        const sum = hv + av || 1;
+        return `
+          <div class="stat-row">
+            <div class="stat-labels"><strong>${esc(r.home_value)}</strong><span>${esc(r.statistic_name)}</span><strong>${esc(r.away_value)}</strong></div>
+            <div class="stat-bars">
+              <div class="bar-track home"><div class="bar-fill-home" style="width:${Math.round((hv / sum) * 100)}%"></div></div>
+              <div class="bar-track"><div class="bar-fill-away" style="width:${Math.round((av / sum) * 100)}%"></div></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderIncidents() {
+      const m = state.match || {};
+      document.getElementById('eventsList').innerHTML = (state.incidents || []).map((ev) => {
+        const side = ev.incident_side === '1' ? m.homeShort || 'HOME' : m.awayShort || 'AWAY';
+        const player = Array.isArray(ev.incident_player_name) ? ev.incident_player_name.join(' · Assist: ') : ev.incident_player_name || '?';
+        const sc = ev.incident_home_score && ev.incident_away_score ? `<strong>[${esc(ev.incident_home_score)}:${esc(ev.incident_away_score)}]</strong> ` : '';
+        return `
+          <div class="feed-item">
+            <div class="minute-tag">${esc(ev.incident_time)}</div>
+            <div>
+              ${sc}<strong>${esc(side)}</strong> · ${esc(player)}
+              ${ev.commentary_tooltip ? `<div class="subtitle">${esc(ev.commentary_tooltip)}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('') || '<p class="subtitle">No key timeline incidents reported.</p>';
+    }
+
+    function renderH2H() {
+      const rows = (state.h2h || []).filter((r) => r.encoded_id);
+      document.getElementById('h2hBody').innerHTML = rows.slice(0, 15).map((r) => `
+        <tr>
+          <td>${esc(r.event_acronym || '')}</td>
+          <td>${esc(r.home_first_name || '')}</td>
+          <td><strong>${esc(r.KL || '-:-')}</strong></td>
+          <td>${esc(r.away_first_name || '')}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="4">No H2H matches returned.</td></tr>';
+    }
+
+    function renderCommentary() {
+      document.getElementById('commList').innerHTML = (state.commentary || []).map((c) => `
+        <div class="feed-item">
+          <div class="minute-tag">${esc(c.matchball || '—')}</div>
+          <div>${esc(c.MD)}</div>
+        </div>
+      `).join('') || '<p class="subtitle">No commentary returned.</p>';
+    }
+
+    function renderAll() {
+      document.getElementById('groupSelect').dataset.bound = '';
+      renderScoreboard();
+      renderStats();
+      renderIncidents();
+      renderH2H();
+      renderCommentary();
+    }
+
+    async function loadLive() {
+      const host = document.getElementById('hostInput').value.trim();
+      const key = document.getElementById('keyInput').value.trim();
+      const eventId = document.getElementById('eventIdInput').value.trim();
+      const statusEl = document.getElementById('statusLine');
+      if (!host.startsWith('http') && !key) {
+        statusEl.textContent = 'Enter a RapidAPI key or point Host / Proxy URL at http://localhost:3000. Showing sample.';
+        return;
+      }
+      statusEl.textContent = `Loading eventId=${eventId}...`;
+      try {
+        const [stageRes, sumRes, stRes, h2hRes, commRes] = await Promise.all([
+          apiFetch(host, key, `/api/livescores/matches/${eventId}/stage`),
+          apiFetch(host, key, `/api/livescores/matches/${eventId}/tv/long`),
+          apiFetch(host, key, `/api/livescores/matches/${eventId}/stats`),
+          apiFetch(host, key, `/api/livescores/matches/${eventId}/h2h`),
+          apiFetch(host, key, `/api/livescores/matches/${eventId}/commentary`),
+        ]);
+        const eps = stageRes?.data?.findEventById?.eventParticipants || [];
+        const hEp = eps.find((e) => e.type?.side === 'HOME') || eps[0] || {};
+        const aEp = eps.find((e) => e.type?.side === 'AWAY') || eps[1] || {};
+        state = {
+          match: {
+            eventId,
+            competition: `Event ${eventId}`,
+            homeName: hEp.name || 'Home',
+            homeShort: hEp.participants?.[0]?.participant?.threeCharName || 'HOME',
+            homeScore: sumRes?.header?.home_points ?? '—',
+            awayName: aEp.name || 'Away',
+            awayShort: aEp.participants?.[0]?.participant?.threeCharName || 'AWAY',
+            awayScore: sumRes?.header?.away_points ?? '—',
+            status: 'Loaded',
+          },
+          incidents: (sumRes?.records || []).map((r) => r.fields || {}).filter((f) => f.incident_time),
+          stats: (stRes?.records || []).map((r) => r.fields || {}),
+          h2h: (h2hRes?.records || []).map((r) => r.fields || {}),
+          commentary: (commRes?.records || []).map((r) => r.fields || {}).filter((f) => f.MD),
+        };
+        renderAll();
+        statusEl.textContent = `Loaded ${state.match.homeName} vs ${state.match.awayName} (${eventId}).`;
+      } catch (err) {
+        state = structuredClone(SAMPLE);
+        renderAll();
+        statusEl.textContent = `Live request failed (${err.message}); restored bundled sample.`;
+      }
+    }
+
+    document.getElementById('loadBtn').addEventListener('click', loadLive);
+    document.getElementById('sampleBtn').addEventListener('click', () => {
+      state = structuredClone(SAMPLE);
+      renderAll();
+      document.getElementById('statusLine').textContent = 'Restored bundled Chelsea 3-0 Liverpool sample (YwsJMXZR).';
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

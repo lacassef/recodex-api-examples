@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Standings &amp; Rankings</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --md-sys-color-background: #f8f9ff;
+      --md-sys-color-on-background: #191c20;
+      --md-sys-color-surface: #f8f9ff;
+      --md-sys-color-surface-container-lowest: #ffffff;
+      --md-sys-color-surface-container-low: #f2f3fa;
+      --md-sys-color-surface-container: #ecedf4;
+      --md-sys-color-surface-container-high: #e6e8ee;
+      --md-sys-color-on-surface: #191c20;
+      --md-sys-color-on-surface-variant: #43474e;
+      --md-sys-color-outline: #73777f;
+      --md-sys-color-outline-variant: #c3c6cf;
+      --md-sys-color-primary: #0b57d0;
+      --md-sys-color-on-primary: #ffffff;
+      --md-sys-color-primary-container: #d3e3fd;
+      --md-sys-color-on-primary-container: #041e49;
+      --color-home: #0b57d0;
+      --color-away: #dc2626;
+      --color-good: #15803d;
+      --pitch-bg: #1e6b3a;
+      --target-size: 40px;
+      accent-color: var(--md-sys-color-primary);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --md-sys-color-background: #111318;
+        --md-sys-color-on-background: #e2e2e9;
+        --md-sys-color-surface: #111318;
+        --md-sys-color-surface-container-lowest: #0c0e13;
+        --md-sys-color-surface-container-low: #191c20;
+        --md-sys-color-surface-container: #1d2024;
+        --md-sys-color-surface-container-high: #282a2f;
+        --md-sys-color-on-surface: #e2e2e9;
+        --md-sys-color-on-surface-variant: #c3c6cf;
+        --md-sys-color-outline: #8d9199;
+        --md-sys-color-outline-variant: #43474e;
+        --md-sys-color-primary: #a8c7fa;
+        --md-sys-color-on-primary: #062e6f;
+        --md-sys-color-primary-container: #0842a0;
+        --md-sys-color-on-primary-container: #d3e3fd;
+        --color-home: #60a5fa;
+        --color-away: #f87171;
+        --color-good: #4ade80;
+        --pitch-bg: #154d2b;
+      }
+    }
+    :root[data-theme="dark"] {
+      --md-sys-color-background: #111318;
+      --md-sys-color-on-background: #e2e2e9;
+      --md-sys-color-surface: #111318;
+      --md-sys-color-surface-container-lowest: #0c0e13;
+      --md-sys-color-surface-container-low: #191c20;
+      --md-sys-color-surface-container: #1d2024;
+      --md-sys-color-surface-container-high: #282a2f;
+      --md-sys-color-on-surface: #e2e2e9;
+      --md-sys-color-on-surface-variant: #c3c6cf;
+      --md-sys-color-outline: #8d9199;
+      --md-sys-color-outline-variant: #43474e;
+      --md-sys-color-primary: #a8c7fa;
+      --md-sys-color-on-primary: #062e6f;
+      --md-sys-color-primary-container: #0842a0;
+      --md-sys-color-on-primary-container: #d3e3fd;
+      --color-home: #60a5fa;
+      --color-away: #f87171;
+      --color-good: #4ade80;
+      --pitch-bg: #154d2b;
+    }
+    @media (pointer: coarse) { :root { --target-size: 44px; } }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+    :where(*, *::before, *::after) { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--md-sys-color-background); color: var(--md-sys-color-on-background);
+      line-height: 1.5; overflow-wrap: break-word;
+    }
+    header, main { max-width: 1120px; margin: 0 auto; padding: 16px 20px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    }
+    h1, h2, h3 { margin: 0 0 6px; font-weight: 500; color: var(--md-sys-color-on-surface); text-wrap: balance; }
+    h1 { font-size: 1.5rem; }
+    h2 { font-size: 1.05rem; margin-bottom: 10px; }
+    .subtitle { margin: 0; color: var(--md-sys-color-on-surface-variant); font-size: 0.875rem; }
+    .panel {
+      background: var(--md-sys-color-surface-container-low);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 20px; padding: 20px; margin-bottom: 16px;
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; align-items: end; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    label { font-size: 0.75rem; font-weight: 500; color: var(--md-sys-color-on-surface-variant); }
+    input, select, button {
+      font: inherit; font-size: 0.875rem; min-block-size: var(--target-size); min-inline-size: var(--target-size);
+    }
+    input, select {
+      border-radius: 8px; border: 1px solid var(--md-sys-color-outline); padding: 8px 12px;
+      background: var(--md-sys-color-surface-container-lowest); color: var(--md-sys-color-on-surface);
+    }
+    button {
+      cursor: pointer; border-radius: 9999px; border: none; padding: 0 18px;
+      background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); font-weight: 500;
+    }
+    button.secondary, button.tab-btn {
+      background: var(--md-sys-color-surface-container-high);
+      color: var(--md-sys-color-on-surface);
+      border: 1px solid var(--md-sys-color-outline-variant);
+    }
+    button.tab-btn[aria-selected="true"] {
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+      border-color: var(--md-sys-color-primary);
+    }
+    .status-line { margin-top: 10px; font-size: 0.8125rem; color: var(--md-sys-color-on-surface-variant); }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .table-scroll {
+      overflow-x: auto; border-radius: 12px; border: 1px solid var(--md-sys-color-outline-variant);
+      background: var(--md-sys-color-surface-container-lowest);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+    th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--md-sys-color-outline-variant); white-space: nowrap; }
+    th { background: var(--md-sys-color-surface-container); font-weight: 500; }
+    .zone-bar { display: inline-block; width: 4px; height: 18px; border-radius: 999px; vertical-align: middle; margin-right: 8px; }
+    .fp { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; color: #fff; margin-right: 3px; }
+    .fp.w { background: #15803d; }
+    .fp.d { background: #64748b; }
+    .fp.l { background: #dc2626; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 12px 0; font-size: 0.8rem; color: var(--md-sys-color-on-surface-variant); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Standings &amp; Rankings</h1>
+      <p class="subtitle">Football standings &amp; top scorers (/overview + /top-scorers) and ATP rankings (/rankings).</p>
+    </div>
+    <button type="button" class="secondary" id="themeBtn">Toggle Theme</button>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="form-grid">
+        <div class="field">
+          <label for="hostInput">Host / Proxy URL</label>
+          <input id="hostInput" type="text" value="livescoresapi.p.rapidapi.com" placeholder="http://localhost:3000">
+        </div>
+        <div class="field">
+          <label for="keyInput">RapidAPI Key (blank for proxy)</label>
+          <input id="keyInput" type="password" placeholder="Optional for local testing">
+        </div>
+        <div class="field">
+          <label for="pathInput">Tournament or Ranking Path</label>
+          <input id="pathInput" type="text" value="football/england/premier-league" placeholder="tennis/rankings/atp">
+        </div>
+        <div class="field"><button type="button" id="loadBtn">Load Path</button></div>
+        <div class="field"><button type="button" class="secondary" id="sampleBtn">Reset Samples</button></div>
+      </div>
+      <p class="status-line" id="statusLine">Showing bundled Premier League table/scorers and ATP Singles Top 30.</p>
+    </section>
+
+    <section class="panel">
+      <div class="toolbar" style="justify-content:space-between;">
+        <div class="toolbar" style="margin:0;" role="tablist" aria-label="View mode">
+          <button type="button" class="tab-btn" id="tabStandings" role="tab" aria-selected="true">League Standings &amp; Scorers</button>
+          <button type="button" class="tab-btn" id="tabRankings" role="tab" aria-selected="false">Rankings</button>
+        </div>
+        <div class="field" style="min-width:190px;">
+          <input id="searchInput" type="search" placeholder="Filter team or player...">
+        </div>
+      </div>
+
+      <div id="standingsView">
+        <h2 id="standingsTitle">Standings</h2>
+        <div class="table-scroll" tabindex="0">
+          <table>
+            <thead><tr><th>#</th><th>Team</th><th>MP</th><th>W</th><th>D</th><th>L</th><th>F:A</th><th>GD</th><th>PTS</th><th>Form</th></tr></thead>
+            <tbody id="standingsBody"></tbody>
+          </table>
+        </div>
+        <div class="legend" id="zonesLegend"></div>
+
+        <h2 style="margin-top:20px;">Top Scorers</h2>
+        <div class="table-scroll" tabindex="0">
+          <table>
+            <thead><tr><th>#</th><th>Player</th><th>Team</th><th>Goals</th><th>Assists</th></tr></thead>
+            <tbody id="scorersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="rankingsView" hidden>
+        <h2 id="rankingsTitle">Rankings</h2>
+        <div class="table-scroll" tabindex="0">
+          <table>
+            <thead><tr><th>Rank</th><th>Prev</th><th>Player</th><th>Country</th><th>Points</th><th>Tourn.</th></tr></thead>
+            <tbody id="rankingsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script id="sample-data" type="application/json">{"tournament":"Premier League (football/england/premier-league)","rows":[{"rank":"1","team":"Arsenal","id":"hA1Zm19f","mp":"13","w":"9","d":"3","l":"1","fa":"20:10","gd":"10","pts":"30","rankKey":"q1","rankColor":"004682","form":["upcoming","d","d","d","w","w"]},{"rank":"2","team":"Manchester City","id":"Wtn9Stg0","mp":"14","w":"8","d":"3","l":"3","fa":"27:17","gd":"10","pts":"27","rankKey":"q1","rankColor":"004682","form":["upcoming","d","w","d","d","l"]},{"rank":"3","team":"Liverpool","id":"lId4TMwf","mp":"14","w":"7","d":"4","l":"3","fa":"21:15","gd":"6","pts":"25","rankKey":"q1","rankColor":"004682","form":["upcoming","l","w","d","w","w"]},{"rank":"4","team":"Brighton","id":"2XrRecc3","mp":"14","w":"7","d":"3","l":"4","fa":"26:10","gd":"16","pts":"24","rankKey":"q1","rankColor":"004682","form":["upcoming","d","d","l","l","w"]},{"rank":"5","team":"Leeds","id":"tUxUbLR2","mp":"14","w":"6","d":"5","l":"3","fa":"19:12","gd":"7","pts":"23","rankKey":"q3","rankColor":"7F0029","form":["upcoming","w","l","w","w","w"]},{"rank":"6","team":"Brentford","id":"xYe7DwID","mp":"14","w":"5","d":"7","l":"2","fa":"26:13","gd":"13","pts":"22","rankKey":"","rankColor":"","form":["upcoming","d","d","w","w","l"]},{"rank":"7","team":"Chelsea","id":"4fGZN2oK","mp":"14","w":"7","d":"1","l":"6","fa":"27:24","gd":"3","pts":"22","rankKey":"","rankColor":"","form":["upcoming","w","w","l","l","l"]},{"rank":"8","team":"Bournemouth","id":"OtpNdwrc","mp":"14","w":"6","d":"4","l":"4","fa":"20:17","gd":"3","pts":"22","rankKey":"","rankColor":"","form":["upcoming","l","d","w","w","w"]},{"rank":"9","team":"Hull","id":"S66R0t75","mp":"14","w":"5","d":"6","l":"3","fa":"19:14","gd":"5","pts":"21","rankKey":"","rankColor":"","form":["upcoming","w","d","w","w","l"]},{"rank":"10","team":"Tottenham","id":"UDg08Ohm","mp":"13","w":"5","d":"4","l":"4","fa":"15:12","gd":"3","pts":"19","rankKey":"","rankColor":"","form":["upcoming","d","w","w","l","w"]},{"rank":"11","team":"Newcastle","id":"p6ahwuwJ","mp":"13","w":"5","d":"4","l":"4","fa":"18:19","gd":"-1","pts":"19","rankKey":"","rankColor":"","form":["upcoming","w","w","d","d","l"]},{"rank":"12","team":"Aston Villa","id":"W00wmLO0","mp":"14","w":"4","d":"7","l":"3","fa":"21:23","gd":"-2","pts":"19","rankKey":"","rankColor":"","form":["upcoming","d","w","d","d","d"]},{"rank":"13","team":"Everton","id":"KluSTr9s","mp":"13","w":"4","d":"5","l":"4","fa":"14:17","gd":"-3","pts":"17","rankKey":"","rankColor":"","form":["upcoming","l","d","l","w","w"]},{"rank":"14","team":"Coventry","id":"GOvB22xg","mp":"14","w":"5","d":"0","l":"9","fa":"16:27","gd":"-11","pts":"15","rankKey":"","rankColor":"","form":["upcoming","l","w","l","w","l"]},{"rank":"15","team":"Nottingham","id":"UsushcZr","mp":"14","w":"3","d":"5","l":"6","fa":"13:18","gd":"-5","pts":"14","rankKey":"","rankColor":"","form":["upcoming","d","d","w","l","w"]},{"rank":"16","team":"Fulham","id":"69ZiU2Om","mp":"13","w":"2","d":"6","l":"5","fa":"13:16","gd":"-3","pts":"12","rankKey":"","rankColor":"","form":["upcoming","d","l","d","d","d"]},{"rank":"17","team":"Ipswich","id":"thqhB2MB","mp":"14","w":"3","d":"3","l":"8","fa":"18:28","gd":"-10","pts":"12","rankKey":"","rankColor":"","form":["upcoming","l","l","d","l","l"]},{"rank":"18","team":"Manchester Utd","id":"ppjDR086","mp":"14","w":"2","d":"5","l":"7","fa":"18:30","gd":"-12","pts":"11","rankKey":"r1","rankColor":"BD0000","form":["upcoming","w","l","l","l","d"]},{"rank":"19","team":"Sunderland","id":"WSzc94ws","mp":"13","w":"2","d":"3","l":"8","fa":"9:21","gd":"-12","pts":"9","rankKey":"r1","rankColor":"BD0000","form":["upcoming","l","l","d","w","l"]},{"rank":"20","team":"Crystal Palace","id":"AovF1Mia","mp":"14","w":"2","d":"2","l":"10","fa":"18:35","gd":"-17","pts":"8","rankKey":"r1","rankColor":"BD0000","form":["upcoming","d","l","l","l","l"]}],"zones":[{"key":"q1","label":"Promotion - Champions League (League phase)","color":"004682"},{"key":"q3","label":"Promotion - Europa League (League phase)","color":"7F0029"},{"key":"r1","label":"Relegation - Championship","color":"BD0000"}],"scorers":[{"UA":"1","final":"Haaland E.","team_name":"Manchester City","goals":"12","assists":"0"},{"UA":"2","final":"Calvert-Lewin D.","team_name":"Leeds","goals":"8","assists":"1"},{"UA":"3","final":"Isak A.","team_name":"Liverpool","goals":"7","assists":"0"},{"UA":"4","final":"Evanilson","team_name":"Bournemouth","goals":"6","assists":"5"},{"UA":"5","final":"McBurnie O.","team_name":"Hull","goals":"6","assists":"3"},{"UA":"6","final":"Barnes H.","team_name":"Newcastle","goals":"6","assists":"2"},{"UA":"6","final":"Barry T.","team_name":"Everton","goals":"6","assists":"2"},{"UA":"8","final":"Jackson N.","team_name":"Aston Villa","goals":"6","assists":"1"},{"UA":"8","final":"Tavernier M.","team_name":"Bournemouth","goals":"6","assists":"1"},{"UA":"10","final":"Fernandes B.","team_name":"Manchester Utd","goals":"5","assists":"4"},{"UA":"11","final":"Joao Pedro","team_name":"Chelsea","goals":"5","assists":"3"},{"UA":"12","final":"Cherki R.","team_name":"Manchester City","goals":"5","assists":"2"},{"UA":"12","final":"Rogers M.","team_name":"Chelsea","goals":"5","assists":"2"},{"UA":"14","final":"Gross P.","team_name":"Brighton","goals":"4","assists":"4"},{"UA":"15","final":"Belloumi M.","team_name":"Hull","goals":"4","assists":"3"},{"UA":"15","final":"Rudoni J.","team_name":"Coventry","goals":"4","assists":"3"},{"UA":"17","final":"Havertz K.","team_name":"Arsenal","goals":"4","assists":"1"},{"UA":"17","final":"Lewis-Potter K.","team_name":"Brentford","goals":"4","assists":"1"},{"UA":"17","final":"Mbeumo B.","team_name":"Manchester Utd","goals":"4","assists":"1"},{"UA":"20","final":"Alysson","team_name":"Aston Villa","goals":"4","assists":"0"}],"rankingTitle":"ATP Singles Rankings (tennis/rankings/atp)","rankings":[{"RA":"1","RAP":"1","PN":"Zverev Alexander","CN":"Germany","PO":"10350","TP":"20"},{"RA":"2","RAP":"2","PN":"Sinner Jannik","CN":"Italy","PO":"7950","TP":"16"},{"RA":"3","RAP":"3","PN":"Alcaraz Carlos","CN":"Spain","PO":"7600","TP":"18"},{"RA":"4","RAP":"4","PN":"Shelton Ben","CN":"USA","PO":"5570","TP":"22"},{"RA":"5","RAP":"5","PN":"Medvedev Daniil","CN":"World","PO":"4220","TP":"25"},{"RA":"6","RAP":"6","PN":"Fils Arthur","CN":"France","PO":"3825","TP":"21"},{"RA":"7","RAP":"7","PN":"Cobolli Flavio","CN":"Italy","PO":"3680","TP":"26"},{"RA":"8","RAP":"8","PN":"Tiafoe Frances","CN":"USA","PO":"3590","TP":"24"},{"RA":"9","RAP":"9","PN":"Fritz Taylor","CN":"USA","PO":"3300","TP":"23"},{"RA":"10","RAP":"10","PN":"Jodar Rafael","CN":"Spain","PO":"3234","TP":"22"},{"RA":"11","RAP":"11","PN":"De Minaur Alex","CN":"Australia","PO":"3170","TP":"23"},{"RA":"12","RAP":"12","PN":"Djokovic Novak","CN":"Serbia","PO":"2940","TP":"15"},{"RA":"13","RAP":"13","PN":"Paul Tommy","CN":"USA","PO":"2925","TP":"23"},{"RA":"14","RAP":"14","PN":"Lehecka Jiri","CN":"Czech Republic","PO":"2540","TP":"22"},{"RA":"15","RAP":"15","PN":"Mensik Jakub","CN":"Czech Republic","PO":"2500","TP":"21"},{"RA":"16","RAP":"16","PN":"Davidovich Fokina Alejandro","CN":"Spain","PO":"2500","TP":"23"},{"RA":"17","RAP":"17","PN":"Auger-Aliassime Felix","CN":"Canada","PO":"2465","TP":"20"},{"RA":"18","RAP":"18","PN":"Ruud Casper","CN":"Norway","PO":"2435","TP":"22"},{"RA":"19","RAP":"19","PN":"Nakashima Brandon","CN":"USA","PO":"2360","TP":"23"},{"RA":"20","RAP":"20","PN":"Cerundolo Francisco","CN":"Argentina","PO":"2220","TP":"24"},{"RA":"21","RAP":"21","PN":"Darderi Luciano","CN":"Italy","PO":"2160","TP":"28"},{"RA":"22","RAP":"22","PN":"Tien Learner","CN":"USA","PO":"2145","TP":"21"},{"RA":"23","RAP":"23","PN":"Rublev Andrey","CN":"World","PO":"2085","TP":"24"},{"RA":"24","RAP":"24","PN":"Khachanov Karen","CN":"World","PO":"1980","TP":"24"},{"RA":"25","RAP":"25","PN":"Bublik Alexander","CN":"Kazakhstan","PO":"1885","TP":"24"},{"RA":"26","RAP":"26","PN":"Vacherot Valentin","CN":"Monaco","PO":"1790","TP":"23"},{"RA":"27","RAP":"27","PN":"Musetti Lorenzo","CN":"Italy","PO":"1785","TP":"19"},{"RA":"28","RAP":"28","PN":"Blockx Alexander","CN":"Belgium","PO":"1640","TP":"20"},{"RA":"29","RAP":"29","PN":"Etcheverry Tomas Martin","CN":"Argentina","PO":"1640","TP":"30"},{"RA":"30","RAP":"30","PN":"Hurkacz Hubert","CN":"Poland","PO":"1625","TP":"25"}]}</script>
+  <script>
+    const SAMPLE = JSON.parse(document.getElementById('sample-data').textContent);
+    let state = structuredClone(SAMPLE);
+    let activeTab = 'standings';
+
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      const root = document.documentElement;
+      const darkPref = matchMedia('(prefers-color-scheme: dark)').matches;
+      const cur = root.getAttribute('data-theme') || (darkPref ? 'dark' : 'light');
+      root.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+    });
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    async function apiFetch(hostInput, key, path, params = {}) {
+      const base = hostInput.startsWith('http') ? hostInput.replace(/\/$/, '') : `https://${hostInput}`;
+      const url = new URL(`${base}${path}`);
+      for (const [k, v] of Object.entries(params)) {
+        if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v));
+      }
+      const headers = {};
+      if (key) headers['X-RapidAPI-Key'] = key;
+      if (!hostInput.startsWith('http')) headers['X-RapidAPI-Host'] = hostInput;
+      const res = await fetch(url, { headers, signal: AbortSignal.timeout(25000) });
+      if (res.status === 204) return null;
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    function renderStandings() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      document.getElementById('standingsTitle').textContent = state.tournament || 'League Standings';
+      const rows = (state.rows || []).filter((r) => !q || (r.team || '').toLowerCase().includes(q));
+      document.getElementById('standingsBody').innerHTML = rows.map((r) => {
+        const bar = `<span class="zone-bar" style="background:#${esc(r.rankColor || 'transparent')}"></span>`;
+        const pills = (r.form || []).filter((f) => ['w', 'd', 'l'].includes(f)).slice(0, 5)
+          .map((f) => `<span class="fp ${f}">${f.toUpperCase()}</span>`).join('');
+        return `
+          <tr>
+            <td>${bar}${esc(r.rank)}</td>
+            <td><strong>${esc(r.team)}</strong></td>
+            <td>${esc(r.mp)}</td>
+            <td>${esc(r.w)}</td>
+            <td>${esc(r.d)}</td>
+            <td>${esc(r.l)}</td>
+            <td>${esc(r.fa)}</td>
+            <td>${Number(r.gd) >= 0 ? '+' : ''}${esc(r.gd)}</td>
+            <td><strong>${esc(r.pts)}</strong></td>
+            <td>${pills}</td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="10">No standings rows available.</td></tr>';
+
+      document.getElementById('zonesLegend').innerHTML = (state.zones || []).map((z) => `
+        <span><span class="zone-bar" style="width:12px;height:12px;background:#${esc(z.color)}"></span>${esc(z.label)}</span>
+      `).join('');
+
+      document.getElementById('scorersBody').innerHTML = (state.scorers || []).map((s) => `
+        <tr>
+          <td>${esc(s.UA)}</td>
+          <td><strong>${esc(s.final)}</strong></td>
+          <td>${esc(s.team_name)}</td>
+          <td><strong>${esc(s.goals)}</strong></td>
+          <td>${esc(s.assists || '0')}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="5">No top scorers returned.</td></tr>';
+    }
+
+    function renderRankings() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      document.getElementById('rankingsTitle').textContent = state.rankingTitle || 'Rankings';
+      const rows = (state.rankings || []).filter((p) => !q || (p.PN || '').toLowerCase().includes(q));
+      document.getElementById('rankingsBody').innerHTML = rows.map((p) => `
+        <tr>
+          <td><strong>${esc(p.RA)}</strong></td>
+          <td>${esc(p.RAP || '—')}</td>
+          <td><strong>${esc(p.PN)}</strong></td>
+          <td>${esc(p.CN)}</td>
+          <td>${esc(p.PO)}</td>
+          <td>${esc(p.TP)}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="6">No rankings rows returned.</td></tr>';
+    }
+
+    function setTab(mode) {
+      activeTab = mode;
+      document.getElementById('tabStandings').setAttribute('aria-selected', String(mode === 'standings'));
+      document.getElementById('tabRankings').setAttribute('aria-selected', String(mode === 'rankings'));
+      document.getElementById('standingsView').hidden = mode !== 'standings';
+      document.getElementById('rankingsView').hidden = mode !== 'rankings';
+    }
+
+    document.getElementById('tabStandings').addEventListener('click', () => setTab('standings'));
+    document.getElementById('tabRankings').addEventListener('click', () => setTab('rankings'));
+    document.getElementById('searchInput').addEventListener('input', () => {
+      renderStandings();
+      renderRankings();
+    });
+
+    async function loadLive() {
+      const host = document.getElementById('hostInput').value.trim();
+      const key = document.getElementById('keyInput').value.trim();
+      const pathVal = document.getElementById('pathInput').value.trim();
+      const statusEl = document.getElementById('statusLine');
+      if (!host.startsWith('http') && !key) {
+        statusEl.textContent = 'Enter a RapidAPI key or point Host / Proxy URL at http://localhost:3000. Showing bundled samples.';
+        return;
+      }
+      statusEl.textContent = `Resolving ${pathVal}...`;
+      try {
+        if (pathVal.includes('/rankings/')) {
+          const res = await apiFetch(host, key, '/api/livescores/rankings/resolve', { path: pathVal });
+          if (!res?.rankingId) throw new Error('Ranking not found');
+          const rk = await apiFetch(host, key, `/api/livescores/rankings/${res.rankingId}`, { variant: 'ran', tab: 1 });
+          const players = [];
+          let cur = null;
+          for (const rec of rk?.records || []) {
+            const f = rec.fields || {};
+            const pt = f.property_type || [];
+            const pv = f.property_value || [];
+            for (let i = 0; i < Math.min(pt.length, pv.length); i++) {
+              if (pt[i] === 'ID') {
+                if (cur) players.push(cur);
+                cur = {};
+              }
+              if (!cur) cur = {};
+              cur[pt[i]] = pv[i];
+            }
+          }
+          if (cur) players.push(cur);
+          state.rankingTitle = pathVal;
+          state.rankings = players;
+          renderRankings();
+          setTab('rankings');
+          statusEl.textContent = `Loaded ${players.length} entries for ${pathVal}.`;
+        } else {
+          const res = await apiFetch(host, key, '/api/livescores/tournaments/resolve', { path: pathVal });
+          if (!res?.tournamentId || !res?.stageId) throw new Error('Tournament not found');
+          const [ov, ts] = await Promise.all([
+            apiFetch(host, key, `/api/livescores/tournaments/${res.tournamentId}/overview/${res.stageId}`, { tab: 1 }),
+            apiFetch(host, key, `/api/livescores/tournaments/${res.tournamentId}/top-scorers/${res.stageId}`),
+          ]);
+          const rows = [];
+          const zones = [];
+          let curRow = null;
+          for (const r of ov?.records || []) {
+            const f = r.fields || {};
+            if (f.TR) {
+              curRow = {
+                rank: f.TR, team: f.participant_team_name, mp: f.cricket_wins_with_abandoned || '0',
+                w: f.wins || '0', d: f.draws || '0', l: f.losses || '0',
+                fa: f.cricket_net_run_rate || '0:0', gd: f.goals_for_against_diff || '0',
+                pts: f.tourn_played || '0', rankColor: f.rank_color || '', form: [],
+              };
+              rows.push(curRow);
+            } else if (curRow && f.last_match_type) {
+              curRow.form.push(f.last_match_type);
+            } else if (Array.isArray(f.legend_color)) {
+              for (let i = 0; i + 2 < f.legend_color.length; i += 3) {
+                zones.push({ key: f.legend_color[i], label: f.legend_color[i + 1], color: f.legend_color[i + 2] });
+              }
+            }
+          }
+          state.tournament = pathVal;
+          state.rows = rows;
+          state.zones = zones;
+          state.scorers = (ts?.records || []).map((r) => r.fields || {}).filter((f) => f.UA).slice(0, 20);
+          renderStandings();
+          setTab('standings');
+          statusEl.textContent = `Loaded ${rows.length} teams for ${pathVal}.`;
+        }
+      } catch (err) {
+        state = structuredClone(SAMPLE);
+        renderStandings();
+        renderRankings();
+        statusEl.textContent = `Live request failed (${err.message}); restored bundled samples.`;
+      }
+    }
+
+    document.getElementById('loadBtn').addEventListener('click', loadLive);
+    document.getElementById('sampleBtn').addEventListener('click', () => {
+      state = structuredClone(SAMPLE);
+      document.getElementById('searchInput').value = '';
+      renderStandings();
+      renderRankings();
+      document.getElementById('statusLine').textContent = 'Restored bundled Premier League & ATP Singles samples.';
+    });
+
+    renderStandings();
+    renderRankings();
+  </script>
+</body>
+</html>
