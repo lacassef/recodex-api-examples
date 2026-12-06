@@ -34,7 +34,27 @@ Omit `showOdds` when you do not want odds. Send it when you want odds on a route
 
 ## Does paging take langId?
 
-No. Send `paging` from `paging.nextPage` or `paging.previousPage`. The cursor already carries the list. You can still send `publisherId`, `campaign`, and `userCountryId` on that request.
+No. Send `paging` from `paging.nextPage` or `paging.previousPage`. The cursor already carries the filters (`langId`, `competitions`, `aftergame`, etc.). Decode once (`unquote` / `decodeURIComponent`) before passing it to `params` / `URLSearchParams` so `%3D` and `%26` are not double-encoded into `%253D`. You can still send `publisherId`, `campaign`, and `userCountryId`.
+
+## Why are pre-match scores and gameTime -1.0?
+
+Scheduled games (`statusGroup: 2`) use `-1.0` as the sentinel for unplayed `homeCompetitor.score`, `awayCompetitor.score`, and `gameTime` instead of `null`. Display any negative value as `"-"` or `"vs"`.
+
+## Why is game.winner 0 on a finished match?
+
+On ended matches (`statusGroup: 4`), `game.winner` is often `0` even when one team won outright. Check `homeCompetitor.isWinner` / `awayCompetitor.isWinner` to identify the winner reliably.
+
+## Where does fixtureid come from for play-by-play?
+
+Call `/game-details` first and read `game.playByPlay.feedURL`. Its query string contains `fixtureid=...`, which you pass alongside `sportifiergameid` and `lang` to `/playbyplay-comments`.
+
+## Why does playerId not match athleteId in game events or shotmaps?
+
+Inside `game.events[]` (`/game-details`) and `chartEvents.events[]` (`/game-lineups`), `playerId` references the match roster entry `members[].id`. Read `members[].athleteId` for the global ID accepted by `/athlete-details` and `/img/.../athlete/{athleteId}/...`.
+
+## Why do /img/ URLs fail directly in browser img tags?
+
+All `/api/allscores/img/...` routes require both `X-RapidAPI-Key` and `X-RapidAPI-Host`. Fetch PNG bytes on your server via a proxy ([Examples/server_proxy_flask.py](../Examples/server_proxy_flask.py)), and keep third-party crests/photos out of commercial apps.
 
 ## Why are there two competition parameters on athlete details?
 

@@ -22,11 +22,13 @@ You already have `gameId`. Pick the block. Do not call every game route up front
 
 1. Stats are `/game-stats`. Put the game id in `games`. `onlyIsMajor` keeps the headline stats. Read a `statisticsFilters` id and send it as `filterId` when you want that tab.
 2. Pre-game comparison is `/stats-pregame`. That route calls the game id `game`.
-3. Lineups are `/game-lineups` with `gameId`. Send `athleteId` when you want one player on that sheet. `matchWeekKey` selects a week.
-4. Head to head is `/h2h` with `gameId` or `matchupId`. `addMainOdds` attaches the main line.
-5. Highlights are `/game-highlights` with `competitors` or `competitions`. `numberOfGames` caps the list.
-6. Point by point is `/point-by-point` with `gameId`, for a game that publishes that sequence, such as tennis or volleyball.
-7. Commentary is `/playbyplay-comments`. Put the game id in `sportifiergameid`. Put the provider fixture key in `fixtureid`. `lang` is the numeric language id. This route does not take `langId`.
+2. Lineups are `/game-lineups` with `gameId`. Send `athleteId` when you want one player on that sheet. `matchWeekKey` selects a week. Inside `game.events[]` and `chartEvents.events[]`, `playerId` matches `members[].id` (roster ID), while `members[].athleteId` is the global player ID.
+3. Head to head is `/h2h` with `gameId` or `matchupId`. `addMainOdds` attaches the main line.
+4. Highlights are `/game-highlights` with `competitors` or `competitions`. `numberOfGames` caps the list.
+5. Point by point is `/point-by-point` with `gameId`, for a game that publishes that sequence, such as tennis or volleyball.
+6. Commentary is `/playbyplay-comments`. Put the game id in `sportifiergameid`, read `fixtureid` from the query string of `game.playByPlay.feedURL` (returned by `/game-details`), and pass `lang` as the numeric language id (this route does not take `langId`).
+
+Runnable script: [Examples/match_center.py](../Examples/match_center.py) / [match_center.js](../Examples/match_center.js). Visualizer: [Visualizers/match_center.html](../Visualizers/match_center.html) & [lineups_and_shotmap.html](../Visualizers/lineups_and_shotmap.html).
 
 Send `lastUpdateId` from the previous response when you are refreshing that block.
 

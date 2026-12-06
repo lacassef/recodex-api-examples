@@ -35,7 +35,7 @@ Sport numbers are in the [sport list](../reference/sport-ids.md).
 | Several competitors, on the other list routes | `competitors` |
 | One game, on details, head to head, lineups, point by point, proposition, and teaser | `gameId` |
 | One game, on pre-game stats | `game` |
-| One game, on play-by-play | `sportifiergameid`, plus `fixtureid` when you have the provider fixture key |
+| One game, on play-by-play | `sportifiergameid`, plus `fixtureid` extracted from `game.playByPlay.feedURL` on `/game-details` |
 | Several games, or one game on a route that asks for a list | `games` |
 | Home, away, and competition, and no game id | `matchupId` as `homeId-awayId-competitionId` |
 | One athlete, on details, games, career, and trophy stats | `athleteId` |

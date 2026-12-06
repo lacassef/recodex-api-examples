@@ -1,6 +1,6 @@
 # Schemas
 
-The body is JSON except the image routes, which are `image/png`. Field names below are the ones the route descriptions name. A list route also returns the sports, countries, competitions, and competitors needed to label the rows.
+The body is JSON except `/img/...` routes, which return `image/png`. Full field tables and live JSON examples live in [Models/](../Models/README.md). A list route also returns the `sports`, `countries`, `competitions`, and `competitors` catalogs needed to label the rows.
 
 ## Polling
 
@@ -8,11 +8,11 @@ The body is JSON except the image routes, which are `image/png`. Field names bel
 
 ## Paging
 
-Fixtures and results include `paging.nextPage` and `paging.previousPage`. Pass that string unchanged as `paging` on `/paging`.
+Fixtures and results include `paging.nextPage` and `paging.previousPage` (already percent-encoded). Decode once (`unquote` / `decodeURIComponent`) before passing via `params` / `URLSearchParams` on `/paging` so `%3D` and `%26` are not double-encoded.
 
 ## Games
 
-A scores list has `games` with status, start time, and home and away scores, plus `summary`. Odds are present when the route accepts `showOdds` and you set it. Read the game id from `games` and send it as `gameId`, or as `games` when the next route asks for a list.
+A scores list has `games` with `statusGroup`, `startTime`, and `homeCompetitor`/`awayCompetitor` scores (`-1.0` before kickoff). On ended games (`statusGroup: 4`), check `isWinner` on each competitor rather than `game.winner`. Read the game id from `games` and send it as `gameId`, `game`, `games`, or `sportifiergameid` depending on the target route.
 
 `matchupId` is `homeId-awayId-competitionId` on the routes that list that parameter.
 
@@ -20,30 +20,30 @@ A scores list has `games` with status, start time, and home and away scores, plu
 
 A competition has `id`, `name`, `countryId`, `sportId`, `currentSeasonNum`, `currentStageNum`, and flags such as `hasStandings`, `hasBrackets`, `hasStats`, `hasTransfers`, and `hasBets`. `withSeasons` adds `seasons`.
 
-A competitor has `id`, `name`, `longName`, `symbolicName`, `countryId`, `sportId`, `imageVersion`, and `mainCompetitionId`.
+A competitor has `id`, `name`, `longName`, `symbolicName`, `countryId`, `sportId`, `imageVersion`, `color`, `awayColor`, and `mainCompetitionId`.
 
-Standings include `displayName`, groups, columns, rows, destinations, `filterTypes`, and `competitionRules`.
+Standings tables under `standings[]` include `displayName`, `headers` (not `columns`), `rows`, `destinations`, `filterTypes`, and optional `groups`.
 
 ## Athletes
 
-Without `fullDetails`, an athlete has age, position, club, and nationality. `fullDetails=true` adds jersey, contract, injury, `shortBio`, `highlightStats`, `lastMatches`, transfers, trophies, and `careerStats`.
+Without `fullDetails`, an athlete has `age`, `position`, `clubId`, and `nationalityName`. `fullDetails=true` adds `jerseyNum`, `contractUntil`, `shortBio`, `highlightStats`, `lastMatches`, `transfers`, `trophies`, and `careerStats`.
 
-Career `stats` has categories, tables, and a legend. Trophy `stats` is a table with columns and rows.
+Career `stats` has `categories`, `tables`, and `legend`. Trophy `stats` is a table with `columns` and `rows`.
 
 ## News and search
 
 A news card has `id`, `title`, `publishDate`, `image`, `url`, `sourceId`, and `isMagazine`. The body also has `newsSources`.
 
-Search returns competitions, competitors, and athletes, plus the sports and countries that label them.
+Search returns `competitions`, `competitors`, and `athletes`, plus the `sports` and `countries` catalogs that label them.
 
 ## Bets
 
-A trend has `id`, `text`, `betCTA`, `divId`, `lineTypeTitle`, and `gameId`. Send `trend.id` as `trendId`.
+A trend has `id`, `text`, `cause`, `betCTA`, `lineTypeId`, `percentage`, `odds`, and `gameId`. Send `trend.id` as `trendId`.
 
-An outright line has `lineId`, `lineTypeId`, `bookmakerId`, and `odds`. Send `lineId` to outright details. `entityType` `4` on that details route is the competitor.
+Outrights return `data[].tables[]` (`columns`, `rows[].columnValues`, and `detailsRequest.lineId`). Send `lineId` to `/bets-outright-details`. `entityType` `4` is Competitor.
 
-Best odds returns `lines`, `lineTypes`, `bookmakers`, and the games those lines belong to.
+Best odds returns `lines`, `lineTypes`, `bookmakers`, and `games`, with pre-formatted `decimal`, `fractional`, and `american` prices.
 
 ## Commentary
 
-Play-by-play returns `Messages`, `UpdateURL`, and `TTL`.
+Play-by-play returns PascalCase keys `Messages`, `UpdateURL`, and `TTL`. Extract `fixtureid` from `game.playByPlay.feedURL` returned by `/game-details`.

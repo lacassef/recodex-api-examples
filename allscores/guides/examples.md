@@ -1,16 +1,25 @@
 # Examples
 
-Host is `allscores.p.rapidapi.com`. Send `X-RapidAPI-Key` and `X-RapidAPI-Host` with it. The names are the OpenAPI names. Ids in these curls belong to these examples. Another game, competition, or athlete has another id.
+Host is `allscores.p.rapidapi.com`. Send `X-RapidAPI-Key` and `X-RapidAPI-Host: allscores.p.rapidapi.com` with every request (illustrated on the first command below; pass the same headers on every other request). The names are the OpenAPI names. Ids in these curls belong to these examples. Another game, competition, or athlete has another id.
+
+Full runnable Python and Node.js 18+ scripts are in [Examples/](../Examples/README.md).
 
 ## Catalog and scores
 
 ```sh
-curl "https://allscores.p.rapidapi.com/api/allscores/sports"
-curl "https://allscores.p.rapidapi.com/api/allscores/sports?withCount=true&langId=31"
-curl "https://allscores.p.rapidapi.com/api/allscores/countries?sportId=1&langId=31&timezone=Africa/Maputo"
-curl "https://allscores.p.rapidapi.com/api/allscores/games-scores?sport=1&startDate=30/09/2026&endDate=30/09/2026&langId=31&timezone=Africa/Maputo"
-curl "https://allscores.p.rapidapi.com/api/allscores/featured-games?sport=1&context=1&numberOfGames=4&showOdds=true"
-curl "https://allscores.p.rapidapi.com/api/allscores/games-top?sport=1&context=1&showOdds=true&numberOfGames=4"
+curl "https://allscores.p.rapidapi.com/api/allscores/sports" \
+  -H "X-RapidAPI-Key: $RAPIDAPI_KEY" \
+  -H "X-RapidAPI-Host: allscores.p.rapidapi.com"
+curl "https://allscores.p.rapidapi.com/api/allscores/sports?withCount=true&langId=31" \
+  -H "X-RapidAPI-Key: $RAPIDAPI_KEY" -H "X-RapidAPI-Host: allscores.p.rapidapi.com"
+curl "https://allscores.p.rapidapi.com/api/allscores/countries?sportId=1&langId=31&timezone=Africa/Maputo" \
+  -H "X-RapidAPI-Key: $RAPIDAPI_KEY" -H "X-RapidAPI-Host: allscores.p.rapidapi.com"
+curl "https://allscores.p.rapidapi.com/api/allscores/games-scores?sport=1&startDate=30/09/2026&endDate=30/09/2026&langId=31&timezone=Africa/Maputo" \
+  -H "X-RapidAPI-Key: $RAPIDAPI_KEY" -H "X-RapidAPI-Host: allscores.p.rapidapi.com"
+curl "https://allscores.p.rapidapi.com/api/allscores/featured-games?sport=1&context=1&numberOfGames=4&showOdds=true" \
+  -H "X-RapidAPI-Key: $RAPIDAPI_KEY" -H "X-RapidAPI-Host: allscores.p.rapidapi.com"
+curl "https://allscores.p.rapidapi.com/api/allscores/games-top?sport=1&context=1&showOdds=true&numberOfGames=4" \
+  -H "X-RapidAPI-Key: $RAPIDAPI_KEY" -H "X-RapidAPI-Host: allscores.p.rapidapi.com"
 ```
 
 ## One game

@@ -116,6 +116,8 @@ Runnable clients and a server-side proxy: [allsportsapi/Examples](allsportsapi/E
 
 Sport-specific visualizers: [football shotmap / heatmap / lineups / momentum / average positions](allsportsapi/Footapi/), [basketball shotmap / lineups & box score](allsportsapi/Basketapi/), [tennis & cup-tree bracket](allsportsapi/Tennisapi/).
 
+AllScores examples & visualizers: [Python & JavaScript clients](allscores/Examples/README.md) (daily scores, match center, standings & leaders, odds & trends, search & profiles) and [HTML visualizers](allscores/Visualizers/README.md) (match center, lineups & shotmap, standings & bracket).
+
 Financial examples & visualizers (SKAlpha): [Python & JavaScript clients](skalpha/Examples/README.md) (live quotes, symbol overview, price charts, financials & estimates, options chains, earnings calendar, news & SEC filings) and [HTML visualizers](skalpha/Visualizers/README.md) (price chart, symbol fundamentals, options chain).
 
 ## OpenAPI specs
@@ -136,6 +138,9 @@ Import into Swagger UI, Postman, Insomnia, or a client generator.
 - [Response models](allsportsapi/Models/README.md) — Event, Team, Player, Tournament, odds, statistics
 - [Daily matches](allsportsapi/DailyMatches.md) — how to assemble a day's schedule
 - [AllScores](allscores/README.md) — scores, games, competitions, athletes, odds
+  - [AllScores workflows](allscores/guides/workflows.md) & [FAQ](allscores/guides/faq.md)
+  - [AllScores response models](allscores/Models/README.md) — ScoresList, Lineup & Shotmap, Standings, Bracket, Odds
+  - [AllScores Python/JS examples](allscores/Examples/README.md) & [HTML visualizers](allscores/Visualizers/README.md)
 - [LivescoresAPI](livescores/README.md) — scoreboards, feeds, matches, rankings
 - [SKAlpha](skalpha/README.md) — quotes, charts, options chains, financials, grades, news, screeners
   - [SKAlpha workflows](skalpha/docs/guides/workflows.md) & [FAQ](skalpha/docs/guides/faq.md)
