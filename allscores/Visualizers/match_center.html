@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Match Center</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --md-sys-color-background: #f8f9ff;
+      --md-sys-color-on-background: #191c20;
+      --md-sys-color-surface: #f8f9ff;
+      --md-sys-color-surface-container-lowest: #ffffff;
+      --md-sys-color-surface-container-low: #f2f3fa;
+      --md-sys-color-surface-container: #ecedf4;
+      --md-sys-color-surface-container-high: #e6e8ee;
+      --md-sys-color-on-surface: #191c20;
+      --md-sys-color-on-surface-variant: #43474e;
+      --md-sys-color-outline: #73777f;
+      --md-sys-color-outline-variant: #c3c6cf;
+      --md-sys-color-primary: #0b57d0;
+      --md-sys-color-on-primary: #ffffff;
+      --md-sys-color-primary-container: #d3e3fd;
+      --md-sys-color-on-primary-container: #041e49;
+      --color-home: #0b57d0;
+      --color-away: #dc2626;
+      --color-good: #15803d;
+      --target-size: 40px;
+      accent-color: var(--md-sys-color-primary);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --md-sys-color-background: #111318;
+        --md-sys-color-on-background: #e2e2e9;
+        --md-sys-color-surface: #111318;
+        --md-sys-color-surface-container-lowest: #0c0e13;
+        --md-sys-color-surface-container-low: #191c20;
+        --md-sys-color-surface-container: #1d2024;
+        --md-sys-color-surface-container-high: #282a2f;
+        --md-sys-color-on-surface: #e2e2e9;
+        --md-sys-color-on-surface-variant: #c3c6cf;
+        --md-sys-color-outline: #8d9199;
+        --md-sys-color-outline-variant: #43474e;
+        --md-sys-color-primary: #a8c7fa;
+        --md-sys-color-on-primary: #062e6f;
+        --md-sys-color-primary-container: #0842a0;
+        --md-sys-color-on-primary-container: #d3e3fd;
+        --color-home: #60a5fa;
+        --color-away: #f87171;
+        --color-good: #4ade80;
+      }
+    }
+    :root[data-theme="dark"] {
+      --md-sys-color-background: #111318;
+      --md-sys-color-on-background: #e2e2e9;
+      --md-sys-color-surface: #111318;
+      --md-sys-color-surface-container-lowest: #0c0e13;
+      --md-sys-color-surface-container-low: #191c20;
+      --md-sys-color-surface-container: #1d2024;
+      --md-sys-color-surface-container-high: #282a2f;
+      --md-sys-color-on-surface: #e2e2e9;
+      --md-sys-color-on-surface-variant: #c3c6cf;
+      --md-sys-color-outline: #8d9199;
+      --md-sys-color-outline-variant: #43474e;
+      --md-sys-color-primary: #a8c7fa;
+      --md-sys-color-on-primary: #062e6f;
+      --md-sys-color-primary-container: #0842a0;
+      --md-sys-color-on-primary-container: #d3e3fd;
+      --color-home: #60a5fa;
+      --color-away: #f87171;
+      --color-good: #4ade80;
+    }
+    @media (pointer: coarse) {
+      :root { --target-size: 44px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+    :where(*, *::before, *::after) { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--md-sys-color-background);
+      color: var(--md-sys-color-on-background);
+      line-height: 1.5;
+      overflow-wrap: break-word;
+    }
+    header, main { max-width: 1120px; margin: 0 auto; padding: 16px 20px; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    }
+    h1, h2, h3 {
+      margin: 0 0 6px;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface);
+      text-wrap: balance;
+    }
+    h1 { font-size: 1.5rem; line-height: 1.25; }
+    h2 { font-size: 1.05rem; margin-bottom: 12px; }
+    .subtitle { margin: 0; color: var(--md-sys-color-on-surface-variant); font-size: 0.875rem; }
+    .panel {
+      background: var(--md-sys-color-surface-container-low);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    label { font-size: 0.75rem; font-weight: 500; color: var(--md-sys-color-on-surface-variant); }
+    input, select, button {
+      font: inherit;
+      font-size: 0.875rem;
+      min-block-size: var(--target-size);
+      min-inline-size: var(--target-size);
+    }
+    input, select {
+      border-radius: 8px;
+      border: 1px solid var(--md-sys-color-outline);
+      padding: 8px 12px;
+      background: var(--md-sys-color-surface-container-lowest);
+      color: var(--md-sys-color-on-surface);
+    }
+    button {
+      cursor: pointer;
+      border-radius: 9999px;
+      border: none;
+      padding: 0 18px;
+      background: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+      font-weight: 500;
+    }
+    button.secondary {
+      background: var(--md-sys-color-surface-container-high);
+      color: var(--md-sys-color-on-surface);
+      border: 1px solid var(--md-sys-color-outline-variant);
+    }
+    button.tab-btn {
+      background: var(--md-sys-color-surface-container);
+      color: var(--md-sys-color-on-surface);
+      border: 1px solid var(--md-sys-color-outline-variant);
+    }
+    button.tab-btn[aria-selected="true"] {
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+      border-color: var(--md-sys-color-primary);
+    }
+    .status-line { margin-top: 10px; font-size: 0.8125rem; color: var(--md-sys-color-on-surface-variant); }
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 16px;
+      align-items: center;
+      text-align: center;
+    }
+    .team-box { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .crest-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: 56px;
+      min-block-size: 40px;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      background: var(--md-sys-color-surface-container-highest, var(--md-sys-color-surface-container-high));
+      border: 2px solid var(--md-sys-color-outline-variant);
+    }
+    .team-name { font-size: 1.15rem; font-weight: 600; }
+    .team-meta { font-size: 0.78rem; color: var(--md-sys-color-on-surface-variant); }
+    .score-center { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .score-num { font-size: 2.25rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .winner-mark { color: var(--color-good); font-size: 0.75rem; font-weight: 600; }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+    .stat-row { margin-bottom: 12px; }
+    .stat-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 4px;
+    }
+    .stat-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; height: 8px; }
+    .bar-track { background: var(--md-sys-color-surface-container-high); border-radius: 999px; overflow: hidden; display: flex; }
+    .bar-track.home { justify-content: flex-end; }
+    .bar-fill-home { background: var(--color-home); height: 100%; border-radius: 999px; }
+    .bar-fill-away { background: var(--color-away); height: 100%; border-radius: 999px; }
+    .feed-list { display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow-y: auto; }
+    .feed-item {
+      display: grid;
+      grid-template-columns: 62px 1fr;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--md-sys-color-surface-container-lowest);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      font-size: 0.875rem;
+    }
+    .minute-tag {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--md-sys-color-primary);
+    }
+    .table-scroll {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--md-sys-color-outline-variant);
+      background: var(--md-sys-color-surface-container-lowest);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+    th { background: var(--md-sys-color-surface-container); font-weight: 500; }
+    @media (max-width: 600px) {
+      .scoreboard { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Match Center</h1>
+      <p class="subtitle">Scoreboard, timeline events, match stats, head-to-head, and commentary from AllScores.</p>
+    </div>
+    <button type="button" class="secondary" id="themeBtn">Toggle Theme</button>
+  </header>
+
+  <main>
+    <section class="panel" aria-label="Match loader">
+      <div class="form-grid">
+        <div class="field">
+          <label for="hostInput">Host / Proxy URL</label>
+          <input id="hostInput" type="text" value="allscores.p.rapidapi.com" placeholder="http://localhost:3000">
+        </div>
+        <div class="field">
+          <label for="keyInput">RapidAPI Key (leave blank for proxy)</label>
+          <input id="keyInput" type="password" placeholder="Optional for local testing">
+        </div>
+        <div class="field">
+          <label for="gameIdInput">Game ID</label>
+          <input id="gameIdInput" type="number" value="4741968">
+        </div>
+        <div class="field">
+          <button type="button" id="loadBtn">Load Match</button>
+        </div>
+        <div class="field">
+          <button type="button" class="secondary" id="sampleBtn">Reset Sample</button>
+        </div>
+      </div>
+      <p class="status-line" id="statusLine">Showing bundled Premier League sample (Chelsea 3-0 Liverpool, gameId 4741968).</p>
+    </section>
+
+    <section class="panel" aria-label="Scoreboard">
+      <div class="scoreboard" id="scoreboard"></div>
+    </section>
+
+    <section class="two-col">
+      <div class="panel">
+        <div class="toolbar" style="justify-content: space-between;">
+          <h2 style="margin:0;">Team Statistics</h2>
+          <div class="toolbar" id="filterTabs" role="tablist" aria-label="Period filter" style="margin:0;"></div>
+        </div>
+        <div id="statsBody"></div>
+        <div id="actualTimeBox" class="status-line"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Match Timeline</h2>
+        <div class="feed-list" id="eventsList" tabindex="0"></div>
+      </div>
+    </section>
+
+    <section class="two-col">
+      <div class="panel">
+        <h2>Head-to-Head</h2>
+        <div class="table-scroll" tabindex="0">
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Competition</th><th>Match</th><th>Score</th></tr>
+            </thead>
+            <tbody id="h2hBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Play-by-Play Commentary</h2>
+        <div class="feed-list" id="pbpList" tabindex="0"></div>
+      </div>
+    </section>
+  </main>
+
+  <script id="sample-data" type="application/json">{"game":{"id":4741968,"competitionDisplayName":"England, Premier League","roundNum":14,"startTime":"2026-12-05T12:30:00+00:00","statusGroup":4,"statusText":"Ended","gameTime":90.0,"venue":{"id":2031,"name":"Stamford Bridge","shortName":"stamford-bridge","capacity":40044,"attendance":39619,"googlePlaceId":"ChIJPW-XS4YPdkgR-GWlHng4qkg","country":1,"countryCode":"gb"},"officials":[{"name":"Simon Hooper"}],"homeCompetitor":{"id":106,"name":"Chelsea","score":3.0,"isWinner":true,"color":"#1532C1","formation":"4-2-3-1"},"awayCompetitor":{"id":108,"name":"Liverpool","score":0.0,"isWinner":false,"color":"#E41E2C","formation":"4-2-3-1"},"events":[{"competitorId":108,"statusId":6,"stageId":7,"order":1,"num":1,"gameTime":13.0,"addedTime":0,"gameTimeDisplay":"13'","gameTimeAndStatusDisplayType":2,"playerId":3344160,"isMajor":false,"eventType":{"id":2,"name":"Yellow Card","subTypeId":-1}},{"competitorId":106,"statusId":6,"stageId":7,"order":2,"num":1,"gameTime":17.0,"addedTime":0,"gameTimeDisplay":"17'","gameTimeAndStatusDisplayType":2,"playerId":39270918,"extraPlayers":[2558704],"isMajor":true,"eventType":{"id":1,"name":"Goal","subTypeId":1,"subTypeName":"Field Goal"}},{"competitorId":106,"statusId":6,"stageId":7,"order":3,"num":2,"gameTime":27.0,"addedTime":0,"gameTimeDisplay":"27'","gameTimeAndStatusDisplayType":2,"playerId":60927957,"isMajor":false,"eventType":{"id":2,"name":"Yellow Card","subTypeId":-1}},{"competitorId":106,"statusId":6,"stageId":7,"order":4,"num":1,"gameTime":32.0,"addedTime":0,"gameTimeDisplay":"32'","gameTimeAndStatusDisplayType":2,"playerId":49733543,"isMajor":false,"eventType":{"id":12,"name":"Woodwork","subTypeId":-1}},{"competitorId":106,"statusId":6,"stageId":7,"order":5,"num":3,"gameTime":32.0,"addedTime":0,"gameTimeDisplay":"32'","gameTimeAndStatusDisplayType":2,"playerId":49733543,"isMajor":false,"eventType":{"id":2,"name":"Yellow Card","subTypeId":-1}},{"competitorId":108,"statusId":6,"stageId":7,"order":6,"num":4,"gameTime":33.0,"addedTime":0,"gameTimeDisplay":"33'","gameTimeAndStatusDisplayType":2,"playerId":3886928,"isMajor":false,"eventType":{"id":2,"name":"Yellow Card","subTypeId":-1}},{"competitorId":108,"statusId":8,"stageId":9,"order":7,"num":5,"gameTime":52.0,"addedTime":0,"gameTimeDisplay":"52'","gameTimeAndStatusDisplayType":2,"playerId":60909490,"isMajor":false,"eventType":{"id":2,"name":"Yellow Card","subTypeId":-1}},{"competitorId":108,"statusId":8,"stageId":9,"order":8,"num":1,"gameTime":60.0,"addedTime":0,"gameTimeDisplay":"60'","gameTimeAndStatusDisplayType":2,"playerId":60909490,"isMajor":true,"eventType":{"id":3,"name":"Red Card","subTypeId":21,"subTypeName":"Second Yellow Card"}},{"competitorId":106,"statusId":8,"stageId":9,"order":9,"num":9,"gameTime":61.0,"addedTime":0,"gameTimeDisplay":"61'","gameTimeAndStatusDisplayType":2,"playerId":50497605,"extraPlayers":[82050],"isMajor":false,"eventType":{"id":1000,"name":"Substitution","subTypeId":-1}},{"competitorId":108,"statusId":8,"stageId":9,"order":10,"num":10,"gameTime":64.0,"addedTime":0,"gameTimeDisplay":"64'","gameTimeAndStatusDisplayType":2,"playerId":70789335,"extraPlayers":[1286508],"isMajor":false,"eventType":{"id":1000,"name":"Substitution","subTypeId":-1}},{"competitorId":108,"statusId":8,"stageId":9,"order":11,"num":11,"gameTime":64.0,"addedTime":0,"gameTimeDisplay":"64'","gameTimeAndStatusDisplayType":2,"playerId":70986024,"extraPlayers":[3886928],"isMajor":false,"eventType":{"id":1000,"name":"Substitution","subTypeId":-1}},{"competitorId":106,"statusId":8,"stageId":9,"order":12,"num":12,"gameTime":73.0,"addedTime":0,"gameTimeDisplay":"73'","gameTimeAndStatusDisplayType":2,"playerId":52332926,"extraPlayers":[67989376],"isMajor":false,"eventType":{"id":1000,"name":"Substitution","subTypeId":-1}},{"competitorId":106,"statusId":8,"stageId":9,"order":13,"num":2,"gameTime":81.0,"addedTime":0,"gameTimeDisplay":"81'","gameTimeAndStatusDisplayType":2,"playerId":49733543,"isMajor":false,"eventType":{"id":12,"name":"Woodwork","subTypeId":-1}},{"competitorId":106,"statusId":8,"stageId":9,"order":14,"num":2,"gameTime":82.0,"addedTime":0,"gameTimeDisplay":"82'","gameTimeAndStatusDisplayType":2,"playerId":50497605,"isMajor":true,"eventType":{"id":1,"name":"Goal","subTypeId":1,"subTypeName":"Field Goal"}},{"competitorId":106,"statusId":8,"stageId":9,"order":15,"num":15,"gameTime":83.0,"addedTime":0,"gameTimeDisplay":"83'","gameTimeAndStatusDisplayType":2,"playerId":60697827,"extraPlayers":[2558704],"isMajor":false,"eventType":{"id":1000,"name":"Substitution","subTypeId":-1}},{"competitorId":106,"statusId":8,"stageId":9,"order":16,"num":16,"gameTime":83.0,"addedTime":0,"gameTimeDisplay":"83'","gameTimeAndStatusDisplayType":2,"playerId":67122760,"extraPlayers":[49733543],"isMajor":false,"eventType":{"id":1000,"name":"Substitution","subTypeId":-1}},{"competitorId":108,"statusId":8,"stageId":9,"order":17,"num":17,"gameTime":83.0,"addedTime":0,"gameTimeDisplay":"83'","gameTimeAndStatusDisplayType":2,"playerId":392021,"extraPlayers":[3344160],"isMajor":false,"eventType":{"id":1000,"name":"Substitution","subTypeId":-1}},{"competitorId":108,"statusId":8,"stageId":9,"order":18,"num":18,"gameTime":83.0,"addedTime":0,"gameTimeDisplay":"83'","gameTimeAndStatusDisplayType":2,"playerId":75529942,"extraPlayers":[49449655],"isMajor":false,"eventType":{"id":1000,"name":"Substitution","subTypeId":-1}},{"competitorId":106,"statusId":8,"stageId":9,"order":19,"num":6,"gameTime":85.0,"addedTime":0,"gameTimeDisplay":"85'","gameTimeAndStatusDisplayType":2,"playerId":407632,"isMajor":false,"eventType":{"id":2,"name":"Yellow Card","subTypeId":-1}},{"competitorId":106,"statusId":8,"stageId":9,"order":20,"num":7,"gameTime":85.0,"addedTime":0,"gameTimeDisplay":"85'","gameTimeAndStatusDisplayType":2,"playerId":50497605,"isMajor":false,"eventType":{"id":2,"name":"Yellow Card","subTypeId":-1}},{"competitorId":108,"statusId":8,"stageId":9,"order":21,"num":8,"gameTime":86.0,"addedTime":0,"gameTimeDisplay":"86'","gameTimeAndStatusDisplayType":2,"playerId":70896126,"isMajor":false,"eventType":{"id":2,"name":"Yellow Card","subTypeId":-1}},{"competitorId":106,"statusId":8,"stageId":9,"order":22,"num":3,"gameTime":87.0,"addedTime":0,"gameTimeDisplay":"87'","gameTimeAndStatusDisplayType":2,"playerId":67122760,"extraPlayers":[39270918],"isMajor":true,"eventType":{"id":1,"name":"Goal","subTypeId":1,"subTypeName":"Field Goal"}},{"competitorId":108,"statusId":8,"stageId":9,"order":23,"num":23,"gameTime":90.0,"addedTime":1,"gameTimeDisplay":"90'","gameTimeAndStatusDisplayType":2,"playerId":67907211,"extraPlayers":[3374464],"isMajor":false,"eventType":{"id":1000,"name":"Substitution","subTypeId":-1}}],"members":[{"id":407632,"name":"Martinez","jerseyNumber":1,"competitorNum":null},{"id":51281702,"name":"Chavarr\u00eda","jerseyNumber":29,"competitorNum":null},{"id":60927957,"name":"Colwill","jerseyNumber":6,"competitorNum":null},{"id":71073935,"name":"Acheampong","jerseyNumber":34,"competitorNum":null},{"id":67989376,"name":"Palestra","jerseyNumber":2,"competitorNum":null},{"id":54943579,"name":"Lavia","jerseyNumber":45,"competitorNum":null},{"id":39270918,"name":"Caicedo","jerseyNumber":25,"competitorNum":null},{"id":2558704,"name":"Neto","jerseyNumber":7,"competitorNum":null},{"id":54701553,"name":"Rogers","jerseyNumber":17,"competitorNum":null},{"id":49733543,"name":"Palmer","jerseyNumber":10,"competitorNum":null},{"id":82050,"name":"Welbeck","jerseyNumber":18,"competitorNum":null},{"id":52332926,"name":"Gusto","jerseyNumber":27,"competitorNum":null},{"id":60697827,"name":"Barco","jerseyNumber":4,"competitorNum":null},{"id":67122760,"name":"Est\u00eav\u00e3o","jerseyNumber":41,"competitorNum":null},{"id":50497605,"name":"Emegha","jerseyNumber":22,"competitorNum":null},{"id":67747139,"name":"Penders","jerseyNumber":39,"competitorNum":null},{"id":17018827,"name":"Fofana","jerseyNumber":3,"competitorNum":null},{"id":126125,"name":"Henderson","jerseyNumber":14,"competitorNum":null},{"id":71682582,"name":"Quenda","jerseyNumber":23,"competitorNum":null},{"id":60973782,"name":"J. Gittens","jerseyNumber":11,"competitorNum":null},{"id":558151,"name":"Alisson","jerseyNumber":1,"competitorNum":null},{"id":60734154,"name":"Kerkez","jerseyNumber":6,"competitorNum":null},{"id":220953,"name":"van Dijk","jerseyNumber":4,"competitorNum":null},{"id":67987366,"name":"J. Jacquet","jerseyNumber":5,"competitorNum":null},{"id":3344160,"name":"Araujo","jerseyNumber":33,"competitorNum":null},{"id":3374464,"name":"Szoboszlai","jerseyNumber":8,"competitorNum":null},{"id":3886928,"name":"MacAllister","jerseyNumber":10,"competitorNum":null},{"id":60909490,"name":"Barcola","jerseyNumber":29,"competitorNum":null},{"id":49449655,"name":"Wirtz","jerseyNumber":7,"competitorNum":null},{"id":70896126,"name":"Mu\u00f1oz","jerseyNumber":23,"competitorNum":null},{"id":1286508,"name":"Isak","jerseyNumber":9,"competitorNum":null},{"id":392021,"name":"Gomez","jerseyNumber":2,"competitorNum":null},{"id":67907211,"name":"J. McConnell","jerseyNumber":53,"competitorNum":null},{"id":70986024,"name":"Nyoni","jerseyNumber":42,"competitorNum":null},{"id":70789335,"name":"L. Koumas","jerseyNumber":67,"competitorNum":null},{"id":75529942,"name":"R. Ngumoha","jerseyNumber":73,"competitorNum":null},{"id":50950007,"name":"Mamardashvili","jerseyNumber":25,"competitorNum":null},{"id":65961047,"name":"Chambers","jerseyNumber":44,"competitorNum":null},{"id":886827,"name":"Tsimikas","jerseyNumber":21,"competitorNum":null},{"id":3124144,"name":"Chiesa","jerseyNumber":14,"competitorNum":null},{"id":12774012,"name":"Pedro","jerseyNumber":9,"competitorNum":null},{"id":50800163,"name":"Lacroix","jerseyNumber":5,"competitorNum":null},{"id":66692825,"name":"Hato","jerseyNumber":21,"competitorNum":null},{"id":399777,"name":"James","jerseyNumber":24,"competitorNum":null},{"id":68049365,"name":"Anselmino","jerseyNumber":30,"competitorNum":null},{"id":3172767,"name":"Gakpo","jerseyNumber":18,"competitorNum":null},{"id":39079546,"name":"Frimpong","jerseyNumber":30,"competitorNum":null},{"id":39077601,"name":"Gravenberch","jerseyNumber":38,"competitorNum":null},{"id":59352262,"name":"C. Bradley","jerseyNumber":12,"competitorNum":null},{"id":71391825,"name":"Leoni","jerseyNumber":15,"competitorNum":null},{"id":52282035,"name":"Ekitike","jerseyNumber":22,"competitorNum":null},{"id":78005,"name":"Alonso","jerseyNumber":-1,"competitorNum":null},{"id":95120,"name":"Iraola","jerseyNumber":-1,"competitorNum":null}]},"statisticsFilters":[{"filterId":-1,"name":"Match"},{"filterId":6,"name":"1st Half"},{"filterId":8,"name":"2nd Half"}],"statistics":[{"id":10,"name":"Possession","competitorId":106,"isMajor":true,"value":"54%","valuePercentage":0.54,"markedTeam":1,"order":0},{"id":76,"name":"Expected Goals","competitorId":106,"isMajor":true,"value":"2.76","valuePercentage":0.81,"markedTeam":1,"order":1},{"id":3,"name":"Total Shots","competitorId":106,"isMajor":true,"value":"23","valuePercentage":0.72,"markedTeam":1,"order":2},{"id":4,"name":"Shots On Target","competitorId":106,"isMajor":true,"value":"10","valuePercentage":0.83,"markedTeam":1,"order":3},{"id":24,"name":"Big Chances Created","competitorId":106,"value":"4","valuePercentage":0.8,"markedTeam":1,"order":4},{"id":8,"name":"Corners","competitorId":106,"value":"7","valuePercentage":0.7,"markedTeam":1,"order":5},{"id":9,"name":"Offsides","competitorId":106,"value":"1","valuePercentage":0.33,"markedTeam":1,"order":7},{"id":19,"name":"Passes Completed","competitorId":106,"value":"416","valuePercentage":0.55,"markedTeam":1,"order":8},{"id":2,"name":"Red Cards","competitorId":106,"value":"0","valuePercentage":0.0,"markedTeam":1,"order":9},{"id":11,"name":"Attacks","competitorId":106,"value":"92","valuePercentage":0.56,"markedTeam":1,"order":10},{"id":5,"name":"Shots Off Target","competitorId":106,"value":"7","valuePercentage":0.7,"markedTeam":1,"order":11},{"id":6,"name":"Shots Blocked","competitorId":106,"value":"6","valuePercentage":0.6,"markedTeam":1,"order":12},{"id":25,"name":"Hit Woodwork","competitorId":106,"value":"2","valuePercentage":1.0,"markedTeam":1,"order":13},{"id":79,"name":"Expected Goals On Target","competitorId":106,"value":"2.82","valuePercentage":0.98,"markedTeam":1,"order":14},{"id":13,"name":"Free Kicks","competitorId":106,"value":"12","valuePercentage":0.48,"order":15},{"id":146,"name":"Shots Inside The Box","competitorId":106,"value":"17","valuePercentage":0.77,"markedTeam":1,"order":15},{"id":21,"name":"Total Passes","competitorId":106,"value":"494","valuePercentage":0.54,"order":16},{"id":147,"name":"Shots Outside The Box","competitorId":106,"value":"6","valuePercentage":0.6,"markedTeam":1,"order":16},{"id":36,"name":"Big Chances Missed","competitorId":106,"value":"3","valuePercentage":0.75,"markedTeam":2,"order":17},{"id":78,"name":"Expected Assists","competitorId":106,"value":"1.2","valuePercentage":0.74,"markedTeam":1,"order":31},{"id":52,"name":"Crosses Completed","competitorId":106,"value":"2/15 (13%)","valuePercentage":0.19,"markedTeam":2,"order":32},{"id":148,"name":"Passes Own Half","competitorId":106,"value":"216","valuePercentage":0.51,"markedTeam":1,"order":34},{"id":149,"name":"Passes Opposition Half","competitorId":106,"value":"293","valuePercentage":0.57,"markedTeam":1,"order":35},{"id":53,"name":"Long Passes Completed","competitorId":106,"value":"20/50 (40%)","valuePercentage":0.44,"markedTeam":2,"order":36},{"id":15,"name":"Throw-Ins","competitorId":106,"value":"16","valuePercentage":0.52,"markedTeam":1,"order":38},{"id":46,"name":"Key Passes","competitorId":106,"value":"13","valuePercentage":0.68,"markedTeam":1,"order":39},{"id":80,"name":"Passes Into Final Third","competitorId":106,"value":"111","valuePercentage":0.64,"markedTeam":1,"order":40},{"id":81,"name":"Backward Passes","competitorId":106,"value":"85","valuePercentage":0.59,"markedTeam":1,"order":41},{"id":14,"name":"Goal Kicks","competitorId":106,"value":"9","valuePercentage":0.45,"markedTeam":2,"order":42},{"id":41,"name":"Interceptions","competitorId":106,"value":"10","valuePercentage":0.56,"markedTeam":1,"order":42},{"id":77,"name":"Expected Goals Conceded","competitorId":106,"value":"0.65","valuePercentage":0.19,"markedTeam":1,"order":51},{"id":23,"name":"Goalkeeper Saves","competitorId":106,"value":"2","valuePercentage":0.22,"markedTeam":2,"order":52},{"id":51,"name":"Tackles Won","competitorId":106,"value":"6/17 (35%)","valuePercentage":0.42,"markedTeam":2,"order":53},{"id":40,"name":"Clearances","competitorId":106,"value":"8","valuePercentage":0.23,"markedTeam":2,"order":56},{"id":150,"name":"Duels Won","competitorId":106,"value":"49","valuePercentage":0.46,"markedTeam":2,"order":71},{"id":56,"name":"Aerial Duels Won","competitorId":106,"value":"8/16 (50%)","valuePercentage":0.5,"order":72},{"id":55,"name":"Ground Duels Won","competitorId":106,"value":"41/91 (45%)","valuePercentage":0.45,"markedTeam":2,"order":73},{"id":37,"name":"Was Fouled","competitorId":106,"value":"12","valuePercentage":0.48,"markedTeam":2,"order":75},{"id":54,"name":"Successful Dribbles","competitorId":106,"value":"12/23 (52%)","valuePercentage":0.44,"markedTeam":2,"order":76},{"id":60,"name":"Was Dribbled Past","competitorId":106,"value":"11","valuePercentage":0.58,"markedTeam":2,"order":76},{"id":84,"name":"Final Third Possession Won","competitorId":106,"value":"3","valuePercentage":0.6,"markedTeam":1,"order":77},{"id":73,"name":"Possession Lost","competitorId":106,"value":"135","valuePercentage":0.52,"markedTeam":2,"order":78},{"id":12,"name":"Fouls","competitorId":106,"value":"13","valuePercentage":0.5,"order":91},{"id":1,"name":"Yellow Cards","competitorId":106,"value":"4","valuePercentage":0.5,"order":92},{"id":29,"name":"Substitutions","competitorId":106,"value":"4","valuePercentage":0.44,"order":99},{"id":10,"name":"Possession","competitorId":108,"isMajor":true,"value":"46%","valuePercentage":0.46,"markedTeam":1,"order":0},{"id":76,"name":"Expected Goals","competitorId":108,"isMajor":true,"value":"0.65","valuePercentage":0.19,"markedTeam":1,"order":1},{"id":3,"name":"Total Shots","competitorId":108,"isMajor":true,"value":"9","valuePercentage":0.28,"markedTeam":1,"order":2},{"id":4,"name":"Shots On Target","competitorId":108,"isMajor":true,"value":"2","valuePercentage":0.17,"markedTeam":1,"order":3},{"id":24,"name":"Big Chances Created","competitorId":108,"value":"1","valuePercentage":0.2,"markedTeam":1,"order":4},{"id":8,"name":"Corners","competitorId":108,"value":"3","valuePercentage":0.3,"markedTeam":1,"order":5},{"id":9,"name":"Offsides","competitorId":108,"value":"2","valuePercentage":0.67,"markedTeam":1,"order":7},{"id":19,"name":"Passes Completed","competitorId":108,"value":"343","valuePercentage":0.45,"markedTeam":1,"order":8},{"id":2,"name":"Red Cards","competitorId":108,"value":"1","valuePercentage":1.0,"markedTeam":1,"order":9},{"id":11,"name":"Attacks","competitorId":108,"value":"71","valuePercentage":0.44,"markedTeam":1,"order":10},{"id":5,"name":"Shots Off Target","competitorId":108,"value":"3","valuePercentage":0.3,"markedTeam":1,"order":11},{"id":6,"name":"Shots Blocked","competitorId":108,"value":"4","valuePercentage":0.4,"markedTeam":1,"order":12},{"id":25,"name":"Hit Woodwork","competitorId":108,"value":"0","valuePercentage":0.0,"markedTeam":1,"order":13},{"id":79,"name":"Expected Goals On Target","competitorId":108,"value":"0.07","valuePercentage":0.02,"markedTeam":1,"order":14},{"id":13,"name":"Free Kicks","competitorId":108,"value":"13","valuePercentage":0.52,"order":15},{"id":146,"name":"Shots Inside The Box","competitorId":108,"value":"5","valuePercentage":0.23,"markedTeam":1,"order":15},{"id":21,"name":"Total Passes","competitorId":108,"value":"426","valuePercentage":0.46,"order":16},{"id":147,"name":"Shots Outside The Box","competitorId":108,"value":"4","valuePercentage":0.4,"markedTeam":1,"order":16},{"id":36,"name":"Big Chances Missed","competitorId":108,"value":"1","valuePercentage":0.25,"markedTeam":2,"order":17},{"id":78,"name":"Expected Assists","competitorId":108,"value":"0.42","valuePercentage":0.26,"markedTeam":1,"order":31},{"id":52,"name":"Crosses Completed","competitorId":108,"value":"5/9 (56%)","valuePercentage":0.81,"markedTeam":2,"order":32},{"id":148,"name":"Passes Own Half","competitorId":108,"value":"210","valuePercentage":0.49,"markedTeam":1,"order":34},{"id":149,"name":"Passes Opposition Half","competitorId":108,"value":"225","valuePercentage":0.43,"markedTeam":1,"order":35},{"id":53,"name":"Long Passes Completed","competitorId":108,"value":"34/68 (50%)","valuePercentage":0.56,"markedTeam":2,"order":36},{"id":15,"name":"Throw-Ins","competitorId":108,"value":"15","valuePercentage":0.48,"markedTeam":1,"order":38},{"id":46,"name":"Key Passes","competitorId":108,"value":"6","valuePercentage":0.32,"markedTeam":1,"order":39},{"id":80,"name":"Passes Into Final Third","competitorId":108,"value":"63","valuePercentage":0.36,"markedTeam":1,"order":40},{"id":81,"name":"Backward Passes","competitorId":108,"value":"60","valuePercentage":0.41,"markedTeam":1,"order":41},{"id":14,"name":"Goal Kicks","competitorId":108,"value":"11","valuePercentage":0.55,"markedTeam":2,"order":42},{"id":41,"name":"Interceptions","competitorId":108,"value":"8","valuePercentage":0.44,"markedTeam":1,"order":42},{"id":77,"name":"Expected Goals Conceded","competitorId":108,"value":"2.76","valuePercentage":0.81,"markedTeam":1,"order":51},{"id":23,"name":"Goalkeeper Saves","competitorId":108,"value":"7","valuePercentage":0.78,"markedTeam":2,"order":52},{"id":51,"name":"Tackles Won","competitorId":108,"value":"10/21 (48%)","valuePercentage":0.58,"markedTeam":2,"order":53},{"id":40,"name":"Clearances","competitorId":108,"value":"27","valuePercentage":0.77,"markedTeam":2,"order":56},{"id":150,"name":"Duels Won","competitorId":108,"value":"58","valuePercentage":0.54,"markedTeam":2,"order":71},{"id":56,"name":"Aerial Duels Won","competitorId":108,"value":"8/16 (50%)","valuePercentage":0.5,"order":72},{"id":55,"name":"Ground Duels Won","competitorId":108,"value":"50/91 (55%)","valuePercentage":0.55,"markedTeam":2,"order":73},{"id":37,"name":"Was Fouled","competitorId":108,"value":"13","valuePercentage":0.52,"markedTeam":2,"order":75},{"id":54,"name":"Successful Dribbles","competitorId":108,"value":"16/24 (67%)","valuePercentage":0.56,"markedTeam":2,"order":76},{"id":60,"name":"Was Dribbled Past","competitorId":108,"value":"8","valuePercentage":0.42,"markedTeam":2,"order":76},{"id":84,"name":"Final Third Possession Won","competitorId":108,"value":"2","valuePercentage":0.4,"markedTeam":1,"order":77},{"id":73,"name":"Possession Lost","competitorId":108,"value":"124","valuePercentage":0.48,"markedTeam":2,"order":78},{"id":12,"name":"Fouls","competitorId":108,"value":"13","valuePercentage":0.5,"order":91},{"id":1,"name":"Yellow Cards","competitorId":108,"value":"4","valuePercentage":0.5,"order":92},{"id":29,"name":"Substitutions","competitorId":108,"value":"5","valuePercentage":0.56,"order":99}],"actualGameStatistics":{"filterId":-1,"actualPlayTime":{"title":"Actual Play Time","actualTime":{"name":"Actual 55:40","progress":0.62},"totalTime":{"name":"Total 99:17","progress":1.1}},"general":[{"name":"Game Stops","value":"96"},{"name":"Longest In-Play","value":"03:34"}],"addedTime":{"title":"Added Time","stats":[{"name":"Announced","value":"09:00"},{"name":"Actual Added","value":"09:17"},{"name":"Played","value":"06:10"}]},"wastedTime":{"title":"Time Wasted On","stats":[{"id":101,"name":"Goal Kicks","competitorId":106,"isMajor":false,"value":"03:40","valuePercentage":0.43,"isPrimary":false,"isTop":false},{"id":115,"name":"Free Kicks","competitorId":106,"isMajor":false,"value":"10:22","valuePercentage":0.67,"isPrimary":false,"isTop":false},{"id":89,"name":"Throw Ins","competitorId":106,"isMajor":false,"value":"03:43","valuePercentage":0.6,"isPrimary":false,"isTop":false},{"id":104,"name":"Corners","competitorId":106,"isMajor":false,"value":"04:40","valuePercentage":0.77,"isPrimary":false,"isTop":false},{"id":117,"name":"Other","competitorId":106,"isMajor":false,"value":"00:00","valuePercentage":0.0,"isPrimary":false,"isTop":false},{"id":118,"name":"Total","competitorId":106,"isMajor":false,"value":"22:25","valuePercentage":0.52,"isPrimary":false,"isTop":false},{"id":101,"name":"Goal Kicks","competitorId":108,"isMajor":false,"value":"04:49","valuePercentage":0.57,"isPrimary":false,"isTop":false},{"id":115,"name":"Free Kicks","competitorId":108,"isMajor":false,"value":"05:13","valuePercentage":0.33,"isPrimary":false,"isTop":false},{"id":89,"name":"Throw Ins","competitorId":108,"isMajor":false,"value":"02:31","valuePercentage":0.4,"isPrimary":false,"isTop":false},{"id":104,"name":"Corners","competitorId":108,"isMajor":false,"value":"01:23","valuePercentage":0.23,"isPrimary":false,"isTop":false},{"id":117,"name":"Other","competitorId":108,"isMajor":false,"value":"06:26","valuePercentage":1.0,"isPrimary":false,"isTop":false},{"id":118,"name":"Total","competitorId":108,"isMajor":false,"value":"20:22","valuePercentage":0.48,"isPrimary":false,"isTop":false}]}},"h2hGames":[{"id":4741764,"competitionDisplayName":"Premier League","startTime":"2027-05-01T14:00:00+00:00","statusGroup":2,"statusText":"Scheduled","homeCompetitor":{"id":108,"name":"Liverpool","score":-1.0,"isWinner":false},"awayCompetitor":{"id":106,"name":"Chelsea","score":-1.0,"isWinner":false}},{"id":4741968,"competitionDisplayName":"Premier League","startTime":"2026-12-05T12:30:00+00:00","statusGroup":4,"statusText":"Ended","homeCompetitor":{"id":106,"name":"Chelsea","score":3.0,"isWinner":true},"awayCompetitor":{"id":108,"name":"Liverpool","score":0.0,"isWinner":false}},{"id":4857313,"competitionDisplayName":"EFL Cup - 4th Round","startTime":"2026-10-28T20:00:00+00:00","statusGroup":4,"statusText":"After Penalties","homeCompetitor":{"id":108,"name":"Liverpool","score":1.0,"isWinner":true},"awayCompetitor":{"id":106,"name":"Chelsea","score":1.0,"isWinner":false}},{"id":4452578,"competitionDisplayName":"Premier League","startTime":"2026-05-09T11:30:00+00:00","statusGroup":4,"statusText":"Ended","homeCompetitor":{"id":108,"name":"Liverpool","score":1.0,"isWinner":false},"awayCompetitor":{"id":106,"name":"Chelsea","score":1.0,"isWinner":false}},{"id":4452786,"competitionDisplayName":"Premier League","startTime":"2025-10-04T16:30:00+00:00","statusGroup":4,"statusText":"Ended","homeCompetitor":{"id":106,"name":"Chelsea","score":2.0,"isWinner":true},"awayCompetitor":{"id":108,"name":"Liverpool","score":1.0,"isWinner":false}},{"id":4147364,"competitionDisplayName":"Premier League","startTime":"2025-05-04T15:30:00+00:00","statusGroup":4,"statusText":"Ended","homeCompetitor":{"id":106,"name":"Chelsea","score":3.0,"isWinner":true},"awayCompetitor":{"id":108,"name":"Liverpool","score":1.0,"isWinner":false}},{"id":4147093,"competitionDisplayName":"Premier League","startTime":"2024-10-20T15:30:00+00:00","statusGroup":4,"statusText":"Ended","homeCompetitor":{"id":108,"name":"Liverpool","score":2.0,"isWinner":true},"awayCompetitor":{"id":106,"name":"Chelsea","score":1.0,"isWinner":false}},{"id":4045748,"competitionDisplayName":"EFL Cup - Final","startTime":"2024-02-25T15:00:00+00:00","statusGroup":4,"statusText":"After ET","homeCompetitor":{"id":106,"name":"Chelsea","score":0.0,"isWinner":false},"awayCompetitor":{"id":108,"name":"Liverpool","score":1.0,"isWinner":true}},{"id":3825675,"competitionDisplayName":"Premier League","startTime":"2024-01-31T20:15:00+00:00","statusGroup":4,"statusText":"Ended","homeCompetitor":{"id":108,"name":"Liverpool","score":4.0,"isWinner":true},"awayCompetitor":{"id":106,"name":"Chelsea","score":1.0,"isWinner":false}},{"id":3825154,"competitionDisplayName":"Premier League","startTime":"2023-08-13T15:30:00+00:00","statusGroup":4,"statusText":"Ended","homeCompetitor":{"id":106,"name":"Chelsea","score":1.0,"isWinner":false},"awayCompetitor":{"id":108,"name":"Liverpool","score":1.0,"isWinner":false}},{"id":3567613,"competitionDisplayName":"Premier League","startTime":"2023-04-04T19:00:00+00:00","statusGroup":4,"statusText":"Ended","homeCompetitor":{"id":106,"name":"Chelsea","score":0.0,"isWinner":false},"awayCompetitor":{"id":108,"name":"Liverpool","score":0.0,"isWinner":false}},{"id":3567746,"competitionDisplayName":"Premier League","startTime":"2023-01-21T12:30:00+00:00","statusGroup":4,"statusText":"Ended","homeCompetitor":{"id":108,"name":"Liverpool","score":0.0,"isWinner":false},"awayCompetitor":{"id":106,"name":"Chelsea","score":0.0,"isWinner":false}},{"id":3543425,"competitionDisplayName":"FA Cup - Final","startTime":"2022-05-14T15:45:00+00:00","statusGroup":4,"statusText":"After Penalties","homeCompetitor":{"id":106,"name":"Chelsea","score":0.0,"isWinner":false},"awayCompetitor":{"id":108,"name":"Liverpool","score":0.0,"isWinner":true}},{"id":3508643,"competitionDisplayName":"2021/2022 - Final","startTime":"2022-02-27T16:30:00+00:00","statusGroup":4,"statusText":"After Penalties","homeCompetitor":{"id":106,"name":"Chelsea","score":0.0,"isWinner":false},"awayCompetitor":{"id":108,"name":"Liverpool","score":0.0,"isWinner":true}},{"id":3051405,"competitionDisplayName":"Premier League","startTime":"2022-01-02T16:30:00+00:00","statusGroup":4,"statusText":"Ended","homeCompetitor":{"id":106,"name":"Chelsea","score":2.0,"isWinner":false},"awayCompetitor":{"id":108,"name":"Liverpool","score":2.0,"isWinner":false}},{"id":3051226,"competitionDisplayName":"Premier League","startTime":"2021-08-28T16:30:00+00:00","statusGroup":4,"statusText":"Ended","homeCompetitor":{"id":108,"name":"Liverpool","score":1.0,"isWinner":false},"awayCompetitor":{"id":106,"name":"Chelsea","score":1.0,"isWinner":false}}],"Messages":[{"Id":98,"InnerId":"113uwdpsagfk41cfkk140kixy6","Comment":"FULL-TIME: CHELSEA 3-0 LIVERPOOL","Timeline":"90","Type":4,"TypeName":"comment","Period":"2","LastModified":"2026-12-05T14:27:31Z","TimeLineSecondaryText":"+6'","TimeLineSecondaryColor":"#FF5200"},{"Id":97,"InnerId":"1dvzjd4etq1yf18qs3b4aek08d","Comment":"In Estevao and Emegha, two different substitutes have scored against Liverpool in a Premier League match for the first time since May 2025, when Jack Hinshelwood and Kaoru Mitoma scored for Brighton against the Reds.","Timeline":"90","Type":4,"TypeName":"comment","Period":"2","LastModified":"2026-12-05T14:26:10Z","TimeLineSecondaryText":"+4'","TimeLineSecondaryColor":"#FF5200"},{"Id":96,"InnerId":"9a5uwmkm4ju515scea4hqxog7","Comment":"GOMEZ GOES CLOSE!! The Liverpool man almost bags a consolation - and his first ever career goal - as the ball drops to him in the Chelsea box. Gomez slightly drags the effort, though, which flies wide of the post.","Timeline":"90","Type":17,"TypeName":"highlight","Period":"2","LastModified":"2026-12-05T14:25:50Z","TimeLineSecondaryText":"+3'","TimeLineSecondaryColor":"#FF5200"},{"Id":95,"InnerId":"xm5yw3uirfcd1ietacc61nkkx","Comment":"Three of Estevao's four Premier League goals have been scored in the 87th minute or later.","Timeline":"90","Type":4,"TypeName":"comment","Period":"2","LastModified":"2026-12-05T14:24:17Z","TimeLineSecondaryText":"+3'","TimeLineSecondaryColor":"#FF5200"},{"Id":94,"InnerId":"1nq5cxad214ft1o9nwmb5hhp43","Comment":"The visitors make another change as McConnell comes on for Szoboszlai.","Timeline":"90","Type":37,"TypeName":"substitution","Title":"Substitution","ShowIcon":true,"CompetitorNum":2,"Players":[{"JerseyNum":53,"PlayerName":"James McConnell","PlayerSName":"J. McConnell","AthleteID":135153,"CompetitorNum":2,"ImgVer":19,"SubstituteType":1,"PID":67907211},{"JerseyNum":8,"PlayerName":"Dominik Szoboszlai","PlayerSName":"Szoboszlai","AthleteID":48784,"CompetitorNum":2,"ImgVer":69,"SubstituteType":2,"PID":3374464}],"Period":"2","LastModified":"2026-12-05T14:22:59Z","TimeLineSecondaryText":"+1'","TimeLineSecondaryColor":"#FF5200","PBPEventKey":"subs_2_8_90","SportitiferEventTypeId":666},{"Id":93,"InnerId":"sjd0eulvhf3v12qusfg6lwxk3","Comment":"There will be FIVE minutes of stoppage time. Liverpool are desperate to hear the full-time whistle now.","Timeline":"90","Type":4,"TypeName":"comment","Period":"2","LastModified":"2026-12-05T14:22:44Z","TimeLineSecondaryText":"+1'","TimeLineSecondaryColor":"#FF5200"},{"Id":92,"InnerId":"5fi3jhxag3uj18zloahs7qvtd","Comment":"Estevao has now scored four Premier League goals for Chelsea - two against Crystal Palace and two against Liverpool. The Brazilian's strike today adds to the late goal he grabbed against the Eagles on Wednesday.","Timeline":"90","Type":4,"TypeName":"comment","Period":"2","LastModified":"2026-12-05T14:22:00Z"},{"Id":91,"InnerId":"5uy65dyo5bdp1soigof9i34i5","Comment":"Chelsea almost bag a fourth as Emegha tries to pick out Estevao in the Liverpool box. Alisson is there again, though, and just about snuffs out the danger. What might the score have been but for the Liverpool goalkeeper?","Timeline":"88","Type":4,"TypeName":"comment","Period":"2","LastModified":"2026-12-05T14:21:16Z"},{"Id":90,"InnerId":"525u99n32lk91a2sshee9mh15","Comment":"Caicedo has been outstanding today and adds an assist to his goal to find Estevao, who rounds the move off with an emphatic finish.","Timeline":"87","Type":1,"TypeName":"assist","Title":"Assist","TitleColor":"#7F97AB","ShowIcon":true,"CompetitorNum":1,"Players":[{"JerseyNum":25,"PlayerName":"Moises Caicedo","PlayerSName":"Caicedo","AthleteID":71650,"CompetitorNum":1,"ImgVer":86,"PID":39270918}],"Period":"2","LastModified":"2026-12-05T15:02:45Z"},{"Id":89,"InnerId":"qwq3zo18kre516wdhf10tt9nk","Comment":"ESTEVAO MAKES IT THREE!!! The Brazilian rises from the bench to add the icing on the cake for Chelsea. It's a lovely run from the Brazilian, who cuts in from the left before whipping it past Alisson and inside the near post. Van Dijk affords the Chelsea winger far too much space, and Estevao duly makes the most of it to rub salt in Liverpool's wounds. Chelsea 3-0 Liverpool!","Timeline":"87","Type":14,"TypeName":"goal","Title":"Goal 3-0","TitleColor":"#03A9F4","ShowIcon":true,"IsMajor":true,"CompetitorNum":1,"Players":[{"JerseyNum":41,"PlayerName":"Est\u00eav\u00e3o","AthleteID":125399,"CompetitorNum":1,"ImgVer":61,"SubstituteType":1,"PID":67122760}],"Period":"2","LastModified":"2026-12-05T15:02:41Z","PBPEventKey":"67122760_0_87","SportitiferEventTypeId":0},{"Id":88,"InnerId":"11rqmr0wt5yk71jbzuklxbocik","Comment":"A third booking in two minutes as Liverpool's Munoz is carded for diving.","Timeline":"86","Type":44,"TypeName":"yellow card","Title":"Yellow Card","TitleColor":"#FFC107","ShowIcon":true,"CompetitorNum":2,"Players":[{"JerseyNum":21,"PlayerName":"V\u00edctor Mu\u00f1oz","PlayerSName":"Mu\u00f1oz","AthleteID":138693,"CompetitorNum":2,"ImgVer":27,"SubstituteType":2,"PID":70896126}],"Period":"2","LastModified":"2026-12-05T14:18:04Z","PBPEventKey":"70896126_1_86","SportitiferEventTypeId":1},{"Id":87,"InnerId":"1jwkqabxx8ps51acp2sthlcktr","Comment":"Now Emegha goes into the book, also for time-wasting.","Timeline":"85","Type":44,"TypeName":"yellow card","Title":"Yellow Card","TitleColor":"#FFC107","ShowIcon":true,"CompetitorNum":1,"Players":[{"JerseyNum":22,"PlayerName":"Emmanuel Emegha","PlayerSName":"Emegha","AthleteID":80466,"CompetitorNum":1,"ImgVer":50,"SubstituteType":1,"PID":50497605}],"Period":"2","LastModified":"2026-12-05T14:17:43Z","PBPEventKey":"50497605_1_85","SportitiferEventTypeId":1},{"Id":86,"InnerId":"q6mmgv3cpou81304x88t3lk3i","Comment":"Chelsea goalkeeper Martinez is shown a yellow card for time-wasting.","Timeline":"85","Type":44,"TypeName":"yellow card","Title":"Yellow Card","TitleColor":"#FFC107","ShowIcon":true,"CompetitorNum":1,"Players":[{"JerseyNum":1,"PlayerName":"Emiliano Martinez","PlayerSName":"Martinez","AthleteID":6787,"CompetitorNum":1,"ImgVer":68,"PID":407632}],"Period":"2","LastModified":"2026-12-05T14:16:47Z","PBPEventKey":"407632_1_85","SportitiferEventTypeId":1},{"Id":85,"InnerId":"1u1w533cs0neb1oc1mmhsfgxtj","Comment":"Chelsea have now scored four goals via substitutes in the Premier League this season; only Ipswich Town (five) have scored more. Liverpool have also conceded the most from substitutes (four).","Timeline":"84","Type":4,"TypeName":"comment","Period":"2","LastModified":"2026-12-05T15:02:18Z"},{"Id":84,"InnerId":"1imecgrjlorf31qby31sgok9ef","Comment":"And Gomez replaces Araujo at right-back for the visitors.","Timeline":"83","Type":37,"TypeName":"substitution","Title":"Substitution","ShowIcon":true,"CompetitorNum":2,"Players":[{"JerseyNum":2,"PlayerName":"Joe Gomez","PlayerSName":"Gomez","AthleteID":4020,"CompetitorNum":2,"ImgVer":77,"SubstituteType":1,"PID":392021},{"JerseyNum":33,"PlayerName":"Ronald Araujo","PlayerSName":"Araujo","AthleteID":56639,"CompetitorNum":2,"ImgVer":65,"SubstituteType":2,"PID":3344160}],"Period":"2","LastModified":"2026-12-05T15:02:08Z","PBPEventKey":"subs_2_33_83","SportitiferEventTypeId":666},{"Id":83,"InnerId":"ca31kmvn1gtrzbsl399hlos5","Comment":"Liverpool are turning to their bench as well, with Ngumoha coming on for Wirtz.","Timeline":"83","Type":37,"TypeName":"substitution","Title":"Substitution","ShowIcon":true,"CompetitorNum":2,"Players":[{"JerseyNum":73,"PlayerName":"Rio Ngumoha","PlayerSName":"R. Ngumoha","AthleteID":193585,"CompetitorNum":2,"ImgVer":28,"SubstituteType":1,"PID":75529942},{"JerseyNum":7,"PlayerName":"Florian Wirtz","PlayerSName":"Wirtz","AthleteID":76962,"CompetitorNum":2,"ImgVer":55,"SubstituteType":2,"PID":49449655}],"Period":"2","LastModified":"2026-12-05T15:02:01Z","PBPEventKey":"subs_2_7_83","SportitiferEventTypeId":666},{"Id":82,"InnerId":"h5qo0zhbziws167vjyrzg6i0c","Comment":"Neto also makes way for the hosts, with Barco coming on in his place.","Timeline":"83","Type":37,"TypeName":"substitution","Title":"Substitution","ShowIcon":true,"CompetitorNum":1,"Players":[{"JerseyNum":4,"PlayerName":"Valentin Barco","PlayerSName":"Barco","AthleteID":97327,"CompetitorNum":1,"ImgVer":68,"SubstituteType":1,"PID":60697827},{"JerseyNum":7,"PlayerName":"Pedro Neto","PlayerSName":"Neto","AthleteID":48680,"CompetitorNum":1,"ImgVer":91,"SubstituteType":2,"PID":2558704}],"Period":"2","LastModified":"2026-12-05T14:14:54Z","PBPEventKey":"subs_1_7_83","SportitiferEventTypeId":666},{"Id":81,"InnerId":"1k5xc6lnvjz671wtcjmo0q503m","Comment":"Chelsea make another change as Estevao replaces Palmer.","Timeline":"83","Type":37,"TypeName":"substitution","Title":"Substitution","ShowIcon":true,"CompetitorNum":1,"Players":[{"JerseyNum":41,"PlayerName":"Est\u00eav\u00e3o","AthleteID":125399,"CompetitorNum":1,"ImgVer":61,"SubstituteType":1,"PID":67122760},{"JerseyNum":10,"PlayerName":"Cole Palmer","PlayerSName":"Palmer","AthleteID":78535,"CompetitorNum":1,"ImgVer":72,"SubstituteType":2,"PID":49733543}],"Period":"2","LastModified":"2026-12-05T14:14:41Z","PBPEventKey":"subs_1_10_83","SportitiferEventTypeId":666},{"Id":80,"InnerId":"nouqgfg6d41z11mrc5fg7cpx2","Comment":"EMEGHAAA!! THAT'S SURELY GAME OVER NOW!! Chelsea finally get their second as Emegha taps the ball home from a few yards out. It was a simple finish for the Dutchman after the ball ricocheted off the post from Palmer's shot. It was a stunning save from Alisson to keep out the initial effort, but the Brazilian was helpless to prevent Emegha from bundling it home. Chelsea 2-0 Liverpool!","Timeline":"82","Type":14,"TypeName":"goal","Title":"Goal 2-0","TitleColor":"#03A9F4","ShowIcon":true,"IsMajor":true,"CompetitorNum":1,"Players":[{"JerseyNum":22,"PlayerName":"Emmanuel Emegha","PlayerSName":"Emegha","AthleteID":80466,"CompetitorNum":1,"ImgVer":50,"SubstituteType":1,"PID":50497605}],"Period":"2","LastModified":"2026-12-05T14:18:40Z","PBPEventKey":"50497605_0_82","SportitiferEventTypeId":0},{"Id":79,"InnerId":"11zoqvwsehzj01ey69q38edcsm","Comment":"Acheampong fancies his chances again as he shoots from distance. It's not a bad effort, either, but the ball whistles just wide of the near post and Liverpool survive again.","Timeline":"81","Type":4,"TypeName":"comment","Period":"2","LastModified":"2026-12-05T14:13:07Z"},{"Id":78,"InnerId":"ocjs9am36uo01pffdkzvxrwqy","Comment":"The Chelsea fans are becoming increasingly nervous. They know their side needs another if they're to be sure of claiming all three points.","Timeline":"80","Type":4,"TypeName":"comment","Period":"2","LastModified":"2026-12-05T14:11:49Z"},{"Id":77,"InnerId":"1us803bpivlhi1h3c8hpj3pcco","Comment":"ALISSON IS THERE AGAIN!! Wow. The Liverpool goalkeeper keeps his side in it again as Gusto picks out Emegha, who looks to tap the ball home from a few yards out. Alisson makes himself big, though, before making a crucial block and the danger passes.","Timeline":"78","Type":17,"TypeName":"highlight","Period":"2","LastModified":"2026-12-05T14:10:24Z"},{"Id":76,"InnerId":"145emhxulzx8f1kku6jquqaue8","Comment":"The game is becoming increasingly stretched as Liverpool begin to throw bodies forward. It could lead to an equaliser, but it could also provide Chelsea with the perfect opportunity to counter-attack and land a fatal blow...","Timeline":"77","Type":4,"TypeName":"comment","Period":"2","LastModified":"2026-12-05T14:09:08Z"},{"Id":75,"InnerId":"lm4pwwgxf2zo1gllprznhfymq","Comment":"MARTINEZ DENIES SZOBOSZLAI!! Liverpool ask more questions of the Chelsea defence as Araujo finds Szoboszlai on the edge of the hosts' penalty area. Szoboszlai then takes the shot on first time, but it's straight at Martinez, who makes a comfortable save. Liverpool are starting to grow into this game...","Timeline":"75","Type":17,"TypeName":"highlight","Period":"2","LastModified":"2026-12-05T14:07:58Z"},{"Id":74,"InnerId":"1q5tsql2fxcxq16k2xlzlz4qi6","Comment":"If Liverpool do take something from this game, they have their goalkeeper to thank. Alisson has been superb in goal today.","Timeline":"75","Type":4,"TypeName":"comment","Period":"2","LastModified":"2026-12-05T14:06:59Z"}]}</script>
+  <script>
+    const SAMPLE = JSON.parse(document.getElementById('sample-data').textContent);
+    let state = structuredClone(SAMPLE);
+    let activeFilterId = -1;
+
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      const root = document.documentElement;
+      const darkPreferred = matchMedia('(prefers-color-scheme: dark)').matches;
+      const current = root.getAttribute('data-theme') || (darkPreferred ? 'dark' : 'light');
+      root.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+    });
+
+    function fmtScore(val) {
+      return val === undefined || val === null || val < 0 ? '—' : String(val);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    async function apiFetch(hostInput, key, path, params = {}) {
+      const base = hostInput.startsWith('http') ? hostInput.replace(/\/$/, '') : `https://${hostInput}`;
+      const url = new URL(`${base}${path}`);
+      for (const [k, v] of Object.entries(params)) {
+        if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v));
+      }
+      const headers = {};
+      if (!hostInput.startsWith('http') || key) {
+        if (key) headers['X-RapidAPI-Key'] = key;
+        if (!hostInput.startsWith('http')) headers['X-RapidAPI-Host'] = hostInput;
+      }
+      const res = await fetch(url, { headers, signal: AbortSignal.timeout(25000) });
+      if (res.status === 204) return null;
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    function renderScoreboard(g) {
+      const h = g.homeCompetitor || {};
+      const a = g.awayCompetitor || {};
+      const venue = g.venue?.name || 'Venue TBD';
+      const ref = g.officials?.[0]?.name ? `Ref: ${g.officials[0].name}` : '';
+      const dateStr = (g.startTime || '').slice(0, 16).replace('T', ' ') + ' UTC';
+      document.getElementById('scoreboard').innerHTML = `
+        <div class="team-box">
+          <span class="crest-pill" style="border-color:${escapeHtml(h.color || '#0b57d0')}">${escapeHtml(h.symbolicName || h.name?.slice(0, 3) || 'HOME')}</span>
+          <div class="team-name">${escapeHtml(h.name)}</div>
+          <div class="team-meta">${escapeHtml(h.formation || '')} ${h.isWinner ? '<span class="winner-mark">Winner</span>' : ''}</div>
+        </div>
+        <div class="score-center">
+          <div class="team-meta">${escapeHtml(g.competitionDisplayName || '')} ${g.roundNum ? '· R' + g.roundNum : ''}</div>
+          <div class="score-num">${fmtScore(h.score)} : ${fmtScore(a.score)}</div>
+          <div class="team-meta">${escapeHtml(g.statusText || '')} · ${escapeHtml(dateStr)}</div>
+          <div class="team-meta">${escapeHtml(venue)} ${ref ? '· ' + escapeHtml(ref) : ''}</div>
+        </div>
+        <div class="team-box">
+          <span class="crest-pill" style="border-color:${escapeHtml(a.color || '#dc2626')}">${escapeHtml(a.symbolicName || a.name?.slice(0, 3) || 'AWAY')}</span>
+          <div class="team-name">${escapeHtml(a.name)}</div>
+          <div class="team-meta">${escapeHtml(a.formation || '')} ${a.isWinner ? '<span class="winner-mark">Winner</span>' : ''}</div>
+        </div>
+      `;
+    }
+
+    function renderStats() {
+      const filters = state.statisticsFilters?.length ? state.statisticsFilters : [{ filterId: -1, name: 'Match' }];
+      const tabsEl = document.getElementById('filterTabs');
+      tabsEl.innerHTML = filters.map((f) => `
+        <button type="button" class="tab-btn" role="tab" aria-selected="${f.filterId === activeFilterId}" data-filter="${f.filterId}">
+          ${escapeHtml(f.name)}
+        </button>
+      `).join('');
+
+      tabsEl.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const fid = Number(btn.dataset.filter);
+          activeFilterId = fid;
+          if (state._live) {
+            const host = document.getElementById('hostInput').value.trim();
+            const key = document.getElementById('keyInput').value.trim();
+            try {
+              const s = await apiFetch(host, key, '/api/allscores/game-stats', { games: state.game.id, filterId: fid });
+              if (s) {
+                state.statistics = s.statistics || [];
+                state.actualGameStatistics = s.actualGameStatistics || null;
+              }
+            } catch (err) {
+              document.getElementById('statusLine').textContent = `Period load failed (${err.message}); showing loaded stats.`;
+            }
+          }
+          renderStats();
+        });
+      });
+
+      const homeId = state.game?.homeCompetitor?.id;
+      const awayId = state.game?.awayCompetitor?.id;
+      const paired = new Map();
+      for (const row of state.statistics || []) {
+        if (!paired.has(row.id)) paired.set(row.id, { name: row.name, order: row.order ?? 999, isMajor: row.isMajor });
+        paired.get(row.id)[row.competitorId] = row;
+      }
+
+      const sorted = Array.from(paired.values()).sort((a, b) => Number(Boolean(b.isMajor)) - Number(Boolean(a.isMajor)) || a.order - b.order);
+      document.getElementById('statsBody').innerHTML = sorted.slice(0, 12).map((item) => {
+        const h = item[homeId];
+        const a = item[awayId];
+        const hPct = Math.round((h?.valuePercentage ?? 0.5) * 100);
+        const aPct = Math.round((a?.valuePercentage ?? 0.5) * 100);
+        return `
+          <div class="stat-row">
+            <div class="stat-labels">
+              <strong>${escapeHtml(h?.value ?? '—')}</strong>
+              <span>${escapeHtml(item.name)}</span>
+              <strong>${escapeHtml(a?.value ?? '—')}</strong>
+            </div>
+            <div class="stat-bars">
+              <div class="bar-track home"><div class="bar-fill-home" style="width:${hPct}%"></div></div>
+              <div class="bar-track"><div class="bar-fill-away" style="width:${aPct}%"></div></div>
+            </div>
+          </div>
+        `;
+      }).join('') || '<p class="subtitle">No team statistics available.</p>';
+
+      const apt = state.actualGameStatistics?.actualPlayTime;
+      document.getElementById('actualTimeBox').textContent = apt
+        ? `${apt.title || 'Effective Time'}: ${apt.actualTime?.name || ''} / ${apt.totalTime?.name || ''}`
+        : '';
+    }
+
+    function renderEvents(g) {
+      const members = new Map((g.members || []).map((m) => [m.id, m.shortName || m.name || '?']));
+      const homeId = g.homeCompetitor?.id;
+      const evs = g.events || [];
+      document.getElementById('eventsList').innerHTML = evs.map((ev) => {
+        const side = ev.competitorId === homeId ? g.homeCompetitor?.symbolicName || 'HOME' : g.awayCompetitor?.symbolicName || 'AWAY';
+        const player = members.get(ev.playerId) || `#${ev.playerId ?? ''}`;
+        const extra = (ev.extraPlayers || []).map((id) => members.get(id)).filter(Boolean);
+        return `
+          <div class="feed-item">
+            <div class="minute-tag">${escapeHtml(ev.gameTimeDisplay || (ev.gameTime + "'"))}</div>
+            <div>
+              <strong>${escapeHtml(ev.eventType?.name || 'Event')}</strong> (${escapeHtml(side)}) · ${escapeHtml(player)}
+              ${extra.length ? `<div class="team-meta">Assist / Sub: ${escapeHtml(extra.join(', '))}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('') || '<p class="subtitle">No match events yet.</p>';
+    }
+
+    function renderH2H() {
+      const rows = state.h2hGames || [];
+      document.getElementById('h2hBody').innerHTML = rows.map((m) => `
+        <tr>
+          <td>${escapeHtml((m.startTime || '').slice(0, 10))}</td>
+          <td>${escapeHtml(m.competitionDisplayName || '')}</td>
+          <td>${escapeHtml(m.homeCompetitor?.name)} vs ${escapeHtml(m.awayCompetitor?.name)}</td>
+          <td><strong>${fmtScore(m.homeCompetitor?.score)} : ${fmtScore(m.awayCompetitor?.score)}</strong></td>
+        </tr>
+      `).join('') || '<tr><td colspan="4">No prior meetings returned.</td></tr>';
+    }
+
+    function renderCommentary() {
+      const msgs = state.Messages || [];
+      document.getElementById('pbpList').innerHTML = msgs.map((m) => `
+        <div class="feed-item">
+          <div class="minute-tag">${m.Timeline ? escapeHtml(m.Timeline + "'" + (m.TimeLineSecondaryText || '')) : '—'}</div>
+          <div>${escapeHtml(m.Comment)}</div>
+        </div>
+      `).join('') || '<p class="subtitle">No play-by-play messages available.</p>';
+    }
+
+    function renderAll() {
+      renderScoreboard(state.game || {});
+      renderStats();
+      renderEvents(state.game || {});
+      renderH2H();
+      renderCommentary();
+    }
+
+    async function loadLive() {
+      const host = document.getElementById('hostInput').value.trim();
+      const key = document.getElementById('keyInput').value.trim();
+      const gameId = document.getElementById('gameIdInput').value.trim();
+      const statusEl = document.getElementById('statusLine');
+      if (!host.startsWith('http') && !key) {
+        statusEl.textContent = 'Enter a RapidAPI key or point Host / Proxy URL at http://localhost:3000. Showing bundled sample.';
+        return;
+      }
+      statusEl.textContent = `Loading gameId=${gameId}...`;
+      try {
+        const [det, stats, h2h] = await Promise.all([
+          apiFetch(host, key, '/api/allscores/game-details', { gameId, langId: 1 }),
+          apiFetch(host, key, '/api/allscores/game-stats', { games: gameId }),
+          apiFetch(host, key, '/api/allscores/h2h', { gameId }),
+        ]);
+        if (!det?.game) throw new Error('Empty game details');
+        const g = det.game;
+        g.homeCompetitor = { ...g.homeCompetitor, formation: g.homeCompetitor?.lineups?.formation };
+        g.awayCompetitor = { ...g.awayCompetitor, formation: g.awayCompetitor?.lineups?.formation };
+
+        let messages = [];
+        const feedUrl = g.playByPlay?.feedURL;
+        if (feedUrl) {
+          const fixtureid = new URL(feedUrl).searchParams.get('fixtureid');
+          if (fixtureid) {
+            const pbp = await apiFetch(host, key, '/api/allscores/playbyplay-comments', {
+              fixtureid,
+              sportifiergameid: gameId,
+              lang: 1,
+            });
+            messages = pbp?.Messages || [];
+          }
+        }
+
+        state = {
+          _live: true,
+          game: g,
+          statisticsFilters: stats?.statisticsFilters || [],
+          statistics: stats?.statistics || [],
+          actualGameStatistics: stats?.actualGameStatistics || null,
+          h2hGames: h2h?.game?.h2hGames || [],
+          Messages: messages,
+        };
+        activeFilterId = -1;
+        renderAll();
+        statusEl.textContent = `Loaded live match ${g.homeCompetitor?.name} vs ${g.awayCompetitor?.name} (gameId ${gameId}).`;
+      } catch (err) {
+        state = structuredClone(SAMPLE);
+        activeFilterId = -1;
+        renderAll();
+        statusEl.textContent = `Live request failed (${err.message}); restored bundled sample.`;
+      }
+    }
+
+    document.getElementById('loadBtn').addEventListener('click', loadLive);
+    document.getElementById('sampleBtn').addEventListener('click', () => {
+      state = structuredClone(SAMPLE);
+      activeFilterId = -1;
+      renderAll();
+      document.getElementById('statusLine').textContent = 'Restored bundled Chelsea 3-0 Liverpool sample (gameId 4741968).';
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

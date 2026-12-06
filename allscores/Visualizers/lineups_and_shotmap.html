@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Lineups &amp; Shotmap</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --md-sys-color-background: #f8f9ff;
+      --md-sys-color-on-background: #191c20;
+      --md-sys-color-surface: #f8f9ff;
+      --md-sys-color-surface-container-lowest: #ffffff;
+      --md-sys-color-surface-container-low: #f2f3fa;
+      --md-sys-color-surface-container: #ecedf4;
+      --md-sys-color-surface-container-high: #e6e8ee;
+      --md-sys-color-on-surface: #191c20;
+      --md-sys-color-on-surface-variant: #43474e;
+      --md-sys-color-outline: #73777f;
+      --md-sys-color-outline-variant: #c3c6cf;
+      --md-sys-color-primary: #0b57d0;
+      --md-sys-color-on-primary: #ffffff;
+      --md-sys-color-primary-container: #d3e3fd;
+      --md-sys-color-on-primary-container: #041e49;
+      --color-home: #0b57d0;
+      --color-away: #dc2626;
+      --color-goal: #16a34a;
+      --color-saved: #0284c7;
+      --color-missed: #64748b;
+      --color-blocked: #d97706;
+      --pitch-bg: #1e6b3a;
+      --pitch-line: rgba(255, 255, 255, 0.42);
+      --target-size: 40px;
+      accent-color: var(--md-sys-color-primary);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --md-sys-color-background: #111318;
+        --md-sys-color-on-background: #e2e2e9;
+        --md-sys-color-surface: #111318;
+        --md-sys-color-surface-container-lowest: #0c0e13;
+        --md-sys-color-surface-container-low: #191c20;
+        --md-sys-color-surface-container: #1d2024;
+        --md-sys-color-surface-container-high: #282a2f;
+        --md-sys-color-on-surface: #e2e2e9;
+        --md-sys-color-on-surface-variant: #c3c6cf;
+        --md-sys-color-outline: #8d9199;
+        --md-sys-color-outline-variant: #43474e;
+        --md-sys-color-primary: #a8c7fa;
+        --md-sys-color-on-primary: #062e6f;
+        --md-sys-color-primary-container: #0842a0;
+        --md-sys-color-on-primary-container: #d3e3fd;
+        --color-home: #60a5fa;
+        --color-away: #f87171;
+        --pitch-bg: #154d2b;
+      }
+    }
+    :root[data-theme="dark"] {
+      --md-sys-color-background: #111318;
+      --md-sys-color-on-background: #e2e2e9;
+      --md-sys-color-surface: #111318;
+      --md-sys-color-surface-container-lowest: #0c0e13;
+      --md-sys-color-surface-container-low: #191c20;
+      --md-sys-color-surface-container: #1d2024;
+      --md-sys-color-surface-container-high: #282a2f;
+      --md-sys-color-on-surface: #e2e2e9;
+      --md-sys-color-on-surface-variant: #c3c6cf;
+      --md-sys-color-outline: #8d9199;
+      --md-sys-color-outline-variant: #43474e;
+      --md-sys-color-primary: #a8c7fa;
+      --md-sys-color-on-primary: #062e6f;
+      --md-sys-color-primary-container: #0842a0;
+      --md-sys-color-on-primary-container: #d3e3fd;
+      --color-home: #60a5fa;
+      --color-away: #f87171;
+      --pitch-bg: #154d2b;
+    }
+    @media (pointer: coarse) {
+      :root { --target-size: 44px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+    :where(*, *::before, *::after) { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--md-sys-color-background);
+      color: var(--md-sys-color-on-background);
+      line-height: 1.5;
+      overflow-wrap: break-word;
+    }
+    header, main { max-width: 1120px; margin: 0 auto; padding: 16px 20px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    }
+    h1, h2, h3 { margin: 0 0 6px; font-weight: 500; color: var(--md-sys-color-on-surface); text-wrap: balance; }
+    h1 { font-size: 1.5rem; }
+    h2 { font-size: 1.05rem; margin-bottom: 10px; }
+    .subtitle { margin: 0; color: var(--md-sys-color-on-surface-variant); font-size: 0.875rem; }
+    .panel {
+      background: var(--md-sys-color-surface-container-low);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; align-items: end; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    label { font-size: 0.75rem; font-weight: 500; color: var(--md-sys-color-on-surface-variant); }
+    input, select, button {
+      font: inherit; font-size: 0.875rem;
+      min-block-size: var(--target-size); min-inline-size: var(--target-size);
+    }
+    input, select {
+      border-radius: 8px; border: 1px solid var(--md-sys-color-outline); padding: 8px 12px;
+      background: var(--md-sys-color-surface-container-lowest); color: var(--md-sys-color-on-surface);
+    }
+    button {
+      cursor: pointer; border-radius: 9999px; border: none; padding: 0 18px;
+      background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); font-weight: 500;
+    }
+    button.secondary, button.pill {
+      background: var(--md-sys-color-surface-container-high);
+      color: var(--md-sys-color-on-surface);
+      border: 1px solid var(--md-sys-color-outline-variant);
+    }
+    button.pill[aria-pressed="true"] {
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+      border-color: var(--md-sys-color-primary);
+    }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .status-line { margin-top: 10px; font-size: 0.8125rem; color: var(--md-sys-color-on-surface-variant); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .kpi {
+      background: var(--md-sys-color-surface-container-lowest);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 14px; padding: 12px 14px;
+    }
+    .kpi-label { font-size: 0.75rem; color: var(--md-sys-color-on-surface-variant); }
+    .kpi-val { font-size: 1.05rem; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 2px; }
+    svg.pitch { width: 100%; height: auto; display: block; border-radius: 14px; background: var(--pitch-bg); }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .detail-box {
+      margin-top: 12px; padding: 12px 14px; border-radius: 14px;
+      background: var(--md-sys-color-surface-container-lowest);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      font-size: 0.875rem;
+    }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.78rem; color: var(--md-sys-color-on-surface-variant); margin-top: 8px; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 999px; margin-right: 5px; vertical-align: middle; }
+    .table-scroll {
+      overflow-x: auto; border-radius: 12px;
+      border: 1px solid var(--md-sys-color-outline-variant);
+      background: var(--md-sys-color-surface-container-lowest);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+    th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+    th { background: var(--md-sys-color-surface-container); font-weight: 500; }
+    .player-node { cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Lineups &amp; Shotmap</h1>
+      <p class="subtitle">Tactical starting formations (yardFormation) and xG shotmap + goal mouth (chartEvents) from AllScores.</p>
+    </div>
+    <button type="button" class="secondary" id="themeBtn">Toggle Theme</button>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="form-grid">
+        <div class="field">
+          <label for="hostInput">Host / Proxy URL</label>
+          <input id="hostInput" type="text" value="allscores.p.rapidapi.com" placeholder="http://localhost:3000">
+        </div>
+        <div class="field">
+          <label for="keyInput">RapidAPI Key (blank for proxy)</label>
+          <input id="keyInput" type="password" placeholder="Optional for local testing">
+        </div>
+        <div class="field">
+          <label for="gameIdInput">Game ID</label>
+          <input id="gameIdInput" type="number" value="4741968">
+        </div>
+        <div class="field">
+          <button type="button" id="loadBtn">Load Match</button>
+        </div>
+        <div class="field">
+          <button type="button" class="secondary" id="sampleBtn">Reset Sample</button>
+        </div>
+      </div>
+      <p class="status-line" id="statusLine">Showing bundled Premier League sample (Chelsea 3-0 Liverpool, gameId 4741968).</p>
+    </section>
+
+    <section class="kpi-grid" id="summaryGrid"></section>
+
+    <section class="panel">
+      <h2>Starting Lineups (yardFormation 0-100 coordinates)</h2>
+      <svg class="pitch" id="pitchSvg" viewBox="0 0 1000 440" role="img" aria-label="Starting lineups pitch"></svg>
+      <div class="detail-box" id="playerDrawer">Click any player on the pitch to inspect position, rating, and match stats.</div>
+    </section>
+
+    <section class="panel">
+      <div class="toolbar" style="justify-content:space-between;">
+        <h2 style="margin:0;">Shotmap &amp; Goal Mouth (xG)</h2>
+        <div class="toolbar" style="margin:0;" id="shotFilters"></div>
+      </div>
+      <div class="two-col">
+        <div>
+          <svg class="pitch" id="shotPitchSvg" viewBox="0 0 560 400" role="img" aria-label="Half-pitch xG shotmap"></svg>
+        </div>
+        <div>
+          <svg class="pitch" id="goalMouthSvg" viewBox="0 0 420 260" role="img" aria-label="Goal mouth shot placement" style="background:var(--md-sys-color-surface-container-highest, var(--md-sys-color-surface-container)); border:1px solid var(--md-sys-color-outline-variant);"></svg>
+          <div class="detail-box" id="shotDrawer">Click any shot circle to view shooter, minute, body part, and xG / xGOT.</div>
+        </div>
+      </div>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--color-goal)"></span>Goal</span>
+        <span><span class="dot" style="background:var(--color-saved)"></span>Saved</span>
+        <span><span class="dot" style="background:var(--color-missed)"></span>Missed</span>
+        <span><span class="dot" style="background:var(--color-blocked)"></span>Blocked</span>
+      </div>
+    </section>
+
+    <section class="two-col">
+      <div class="panel">
+        <h2 id="homeBenchTitle">Home Substitutes</h2>
+        <div class="table-scroll" tabindex="0">
+          <table>
+            <thead><tr><th>#</th><th>Player</th><th>Role</th><th>Rating</th><th>Min</th></tr></thead>
+            <tbody id="homeBenchBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel">
+        <h2 id="awayBenchTitle">Away Substitutes</h2>
+        <div class="table-scroll" tabindex="0">
+          <table>
+            <thead><tr><th>#</th><th>Player</th><th>Role</th><th>Rating</th><th>Min</th></tr></thead>
+            <tbody id="awayBenchBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script id="sample-data" type="application/json">{"game":{"id":4741968,"competitionDisplayName":"England, Premier League","roundNum":14,"startTime":"2026-12-05T12:30:00+00:00","statusGroup":4,"statusText":"Ended","gameTime":90.0,"venue":{"id":2031,"name":"Stamford Bridge","shortName":"stamford-bridge","capacity":40044,"attendance":39619,"googlePlaceId":"ChIJPW-XS4YPdkgR-GWlHng4qkg","country":1,"countryCode":"gb"},"officials":[{"name":"Simon Hooper"}],"homeCompetitor":{"id":106,"name":"Chelsea","score":3.0,"isWinner":true,"color":"#1532C1","formation":"4-2-3-1"},"awayCompetitor":{"id":108,"name":"Liverpool","score":0.0,"isWinner":false,"color":"#E41E2C","formation":"4-2-3-1"},"events":[{"competitorId":108,"statusId":6,"stageId":7,"order":1,"num":1,"gameTime":13.0,"addedTime":0,"gameTimeDisplay":"13'","gameTimeAndStatusDisplayType":2,"playerId":3344160,"isMajor":false,"eventType":{"id":2,"name":"Yellow Card","subTypeId":-1}},{"competitorId":106,"statusId":6,"stageId":7,"order":2,"num":1,"gameTime":17.0,"addedTime":0,"gameTimeDisplay":"17'","gameTimeAndStatusDisplayType":2,"playerId":39270918,"extraPlayers":[2558704],"isMajor":true,"eventType":{"id":1,"name":"Goal","subTypeId":1,"subTypeName":"Field Goal"}},{"competitorId":106,"statusId":6,"stageId":7,"order":3,"num":2,"gameTime":27.0,"addedTime":0,"gameTimeDisplay":"27'","gameTimeAndStatusDisplayType":2,"playerId":60927957,"isMajor":false,"eventType":{"id":2,"name":"Yellow Card","subTypeId":-1}},{"competitorId":106,"statusId":6,"stageId":7,"order":4,"num":1,"gameTime":32.0,"addedTime":0,"gameTimeDisplay":"32'","gameTimeAndStatusDisplayType":2,"playerId":49733543,"isMajor":false,"eventType":{"id":12,"name":"Woodwork","subTypeId":-1}},{"competitorId":106,"statusId":6,"stageId":7,"order":5,"num":3,"gameTime":32.0,"addedTime":0,"gameTimeDisplay":"32'","gameTimeAndStatusDisplayType":2,"playerId":49733543,"isMajor":false,"eventType":{"id":2,"name":"Yellow Card","subTypeId":-1}},{"competitorId":108,"statusId":6,"stageId":7,"order":6,"num":4,"gameTime":33.0,"addedTime":0,"gameTimeDisplay":"33'","gameTimeAndStatusDisplayType":2,"playerId":3886928,"isMajor":false,"eventType":{"id":2,"name":"Yellow Card","subTypeId":-1}},{"competitorId":108,"statusId":8,"stageId":9,"order":7,"num":5,"gameTime":52.0,"addedTime":0,"gameTimeDisplay":"52'","gameTimeAndStatusDisplayType":2,"playerId":60909490,"isMajor":false,"eventType":{"id":2,"name":"Yellow Card","subTypeId":-1}},{"competitorId":108,"statusId":8,"stageId":9,"order":8,"num":1,"gameTime":60.0,"addedTime":0,"gameTimeDisplay":"60'","gameTimeAndStatusDisplayType":2,"playerId":60909490,"isMajor":true,"eventType":{"id":3,"name":"Red Card","subTypeId":21,"subTypeName":"Second Yellow Card"}},{"competitorId":106,"statusId":8,"stageId":9,"order":9,"num":9,"gameTime":61.0,"addedTime":0,"gameTimeDisplay":"61'","gameTimeAndStatusDisplayType":2,"playerId":50497605,"extraPlayers":[82050],"isMajor":false,"eventType":{"id":1000,"name":"Substitution","subTypeId":-1}},{"competitorId":108,"statusId":8,"stageId":9,"order":10,"num":10,"gameTime":64.0,"addedTime":0,"gameTimeDisplay":"64'","gameTimeAndStatusDisplayType":2,"playerId":70789335,"extraPlayers":[1286508],"isMajor":false,"eventType":{"id":1000,"name":"Substitution","subTypeId":-1}},{"competitorId":108,"statusId":8,"stageId":9,"order":11,"num":11,"gameTime":64.0,"addedTime":0,"gameTimeDisplay":"64'","gameTimeAndStatusDisplayType":2,"playerId":70986024,"extraPlayers":[3886928],"isMajor":false,"eventType":{"id":1000,"name":"Substitution","subTypeId":-1}},{"competitorId":106,"statusId":8,"stageId":9,"order":12,"num":12,"gameTime":73.0,"addedTime":0,"gameTimeDisplay":"73'","gameTimeAndStatusDisplayType":2,"playerId":52332926,"extraPlayers":[67989376],"isMajor":false,"eventType":{"id":1000,"name":"Substitution","subTypeId":-1}},{"competitorId":106,"statusId":8,"stageId":9,"order":13,"num":2,"gameTime":81.0,"addedTime":0,"gameTimeDisplay":"81'","gameTimeAndStatusDisplayType":2,"playerId":49733543,"isMajor":false,"eventType":{"id":12,"name":"Woodwork","subTypeId":-1}},{"competitorId":106,"statusId":8,"stageId":9,"order":14,"num":2,"gameTime":82.0,"addedTime":0,"gameTimeDisplay":"82'","gameTimeAndStatusDisplayType":2,"playerId":50497605,"isMajor":true,"eventType":{"id":1,"name":"Goal","subTypeId":1,"subTypeName":"Field Goal"}},{"competitorId":106,"statusId":8,"stageId":9,"order":15,"num":15,"gameTime":83.0,"addedTime":0,"gameTimeDisplay":"83'","gameTimeAndStatusDisplayType":2,"playerId":60697827,"extraPlayers":[2558704],"isMajor":false,"eventType":{"id":1000,"name":"Substitution","subTypeId":-1}},{"competitorId":106,"statusId":8,"stageId":9,"order":16,"num":16,"gameTime":83.0,"addedTime":0,"gameTimeDisplay":"83'","gameTimeAndStatusDisplayType":2,"playerId":67122760,"extraPlayers":[49733543],"isMajor":false,"eventType":{"id":1000,"name":"Substitution","subTypeId":-1}},{"competitorId":108,"statusId":8,"stageId":9,"order":17,"num":17,"gameTime":83.0,"addedTime":0,"gameTimeDisplay":"83'","gameTimeAndStatusDisplayType":2,"playerId":392021,"extraPlayers":[3344160],"isMajor":false,"eventType":{"id":1000,"name":"Substitution","subTypeId":-1}},{"competitorId":108,"statusId":8,"stageId":9,"order":18,"num":18,"gameTime":83.0,"addedTime":0,"gameTimeDisplay":"83'","gameTimeAndStatusDisplayType":2,"playerId":75529942,"extraPlayers":[49449655],"isMajor":false,"eventType":{"id":1000,"name":"Substitution","subTypeId":-1}},{"competitorId":106,"statusId":8,"stageId":9,"order":19,"num":6,"gameTime":85.0,"addedTime":0,"gameTimeDisplay":"85'","gameTimeAndStatusDisplayType":2,"playerId":407632,"isMajor":false,"eventType":{"id":2,"name":"Yellow Card","subTypeId":-1}},{"competitorId":106,"statusId":8,"stageId":9,"order":20,"num":7,"gameTime":85.0,"addedTime":0,"gameTimeDisplay":"85'","gameTimeAndStatusDisplayType":2,"playerId":50497605,"isMajor":false,"eventType":{"id":2,"name":"Yellow Card","subTypeId":-1}},{"competitorId":108,"statusId":8,"stageId":9,"order":21,"num":8,"gameTime":86.0,"addedTime":0,"gameTimeDisplay":"86'","gameTimeAndStatusDisplayType":2,"playerId":70896126,"isMajor":false,"eventType":{"id":2,"name":"Yellow Card","subTypeId":-1}},{"competitorId":106,"statusId":8,"stageId":9,"order":22,"num":3,"gameTime":87.0,"addedTime":0,"gameTimeDisplay":"87'","gameTimeAndStatusDisplayType":2,"playerId":67122760,"extraPlayers":[39270918],"isMajor":true,"eventType":{"id":1,"name":"Goal","subTypeId":1,"subTypeName":"Field Goal"}},{"competitorId":108,"statusId":8,"stageId":9,"order":23,"num":23,"gameTime":90.0,"addedTime":1,"gameTimeDisplay":"90'","gameTimeAndStatusDisplayType":2,"playerId":67907211,"extraPlayers":[3374464],"isMajor":false,"eventType":{"id":1000,"name":"Substitution","subTypeId":-1}}],"members":[{"id":407632,"name":"Martinez","jerseyNumber":1,"competitorNum":null},{"id":51281702,"name":"Chavarr\u00eda","jerseyNumber":29,"competitorNum":null},{"id":60927957,"name":"Colwill","jerseyNumber":6,"competitorNum":null},{"id":71073935,"name":"Acheampong","jerseyNumber":34,"competitorNum":null},{"id":67989376,"name":"Palestra","jerseyNumber":2,"competitorNum":null},{"id":54943579,"name":"Lavia","jerseyNumber":45,"competitorNum":null},{"id":39270918,"name":"Caicedo","jerseyNumber":25,"competitorNum":null},{"id":2558704,"name":"Neto","jerseyNumber":7,"competitorNum":null},{"id":54701553,"name":"Rogers","jerseyNumber":17,"competitorNum":null},{"id":49733543,"name":"Palmer","jerseyNumber":10,"competitorNum":null},{"id":82050,"name":"Welbeck","jerseyNumber":18,"competitorNum":null},{"id":52332926,"name":"Gusto","jerseyNumber":27,"competitorNum":null},{"id":60697827,"name":"Barco","jerseyNumber":4,"competitorNum":null},{"id":67122760,"name":"Est\u00eav\u00e3o","jerseyNumber":41,"competitorNum":null},{"id":50497605,"name":"Emegha","jerseyNumber":22,"competitorNum":null},{"id":67747139,"name":"Penders","jerseyNumber":39,"competitorNum":null},{"id":17018827,"name":"Fofana","jerseyNumber":3,"competitorNum":null},{"id":126125,"name":"Henderson","jerseyNumber":14,"competitorNum":null},{"id":71682582,"name":"Quenda","jerseyNumber":23,"competitorNum":null},{"id":60973782,"name":"J. Gittens","jerseyNumber":11,"competitorNum":null},{"id":558151,"name":"Alisson","jerseyNumber":1,"competitorNum":null},{"id":60734154,"name":"Kerkez","jerseyNumber":6,"competitorNum":null},{"id":220953,"name":"van Dijk","jerseyNumber":4,"competitorNum":null},{"id":67987366,"name":"J. Jacquet","jerseyNumber":5,"competitorNum":null},{"id":3344160,"name":"Araujo","jerseyNumber":33,"competitorNum":null},{"id":3374464,"name":"Szoboszlai","jerseyNumber":8,"competitorNum":null},{"id":3886928,"name":"MacAllister","jerseyNumber":10,"competitorNum":null},{"id":60909490,"name":"Barcola","jerseyNumber":29,"competitorNum":null},{"id":49449655,"name":"Wirtz","jerseyNumber":7,"competitorNum":null},{"id":70896126,"name":"Mu\u00f1oz","jerseyNumber":23,"competitorNum":null},{"id":1286508,"name":"Isak","jerseyNumber":9,"competitorNum":null},{"id":392021,"name":"Gomez","jerseyNumber":2,"competitorNum":null},{"id":67907211,"name":"J. McConnell","jerseyNumber":53,"competitorNum":null},{"id":70986024,"name":"Nyoni","jerseyNumber":42,"competitorNum":null},{"id":70789335,"name":"L. Koumas","jerseyNumber":67,"competitorNum":null},{"id":75529942,"name":"R. Ngumoha","jerseyNumber":73,"competitorNum":null},{"id":50950007,"name":"Mamardashvili","jerseyNumber":25,"competitorNum":null},{"id":65961047,"name":"Chambers","jerseyNumber":44,"competitorNum":null},{"id":886827,"name":"Tsimikas","jerseyNumber":21,"competitorNum":null},{"id":3124144,"name":"Chiesa","jerseyNumber":14,"competitorNum":null},{"id":12774012,"name":"Pedro","jerseyNumber":9,"competitorNum":null},{"id":50800163,"name":"Lacroix","jerseyNumber":5,"competitorNum":null},{"id":66692825,"name":"Hato","jerseyNumber":21,"competitorNum":null},{"id":399777,"name":"James","jerseyNumber":24,"competitorNum":null},{"id":68049365,"name":"Anselmino","jerseyNumber":30,"competitorNum":null},{"id":3172767,"name":"Gakpo","jerseyNumber":18,"competitorNum":null},{"id":39079546,"name":"Frimpong","jerseyNumber":30,"competitorNum":null},{"id":39077601,"name":"Gravenberch","jerseyNumber":38,"competitorNum":null},{"id":59352262,"name":"C. Bradley","jerseyNumber":12,"competitorNum":null},{"id":71391825,"name":"Leoni","jerseyNumber":15,"competitorNum":null},{"id":52282035,"name":"Ekitike","jerseyNumber":22,"competitorNum":null},{"id":78005,"name":"Alonso","jerseyNumber":-1,"competitorNum":null},{"id":95120,"name":"Iraola","jerseyNumber":-1,"competitorNum":null}]},"members":[{"id":407632,"athleteId":6787,"name":"Emiliano Martinez","shortName":"Martinez","competitorNum":1,"status":1,"statusText":"Starting","jerseyNumber":1,"ranking":7.1,"position":"Goalkeeper","formation":"Goalkeeper","yardFormation":{"line":1,"fieldPosition":1,"fieldLine":0,"fieldSide":50},"stats":[{"name":"Min","value":"90'","isTop":true},{"name":"Saves","value":"2","isTop":true},{"name":"Conceded","value":"0","isTop":true}]},{"id":51281702,"athleteId":81014,"name":"Pep Chavarr\u00eda","shortName":"Chavarr\u00eda","competitorNum":1,"status":1,"statusText":"Starting","jerseyNumber":29,"ranking":6.6,"position":"Defender","formation":"Left Back","yardFormation":{"line":2,"fieldPosition":2,"fieldLine":25,"fieldSide":0},"stats":[{"name":"Min","value":"90'","isTop":true},{"name":"Goals","value":"0","isTop":true},{"name":"Assists","value":"0","isTop":true}]},{"id":60927957,"athleteId":100031,"name":"Levi Colwill","shortName":"Colwill","competitorNum":1,"status":1,"statusText":"Starting","jerseyNumber":6,"ranking":6.5,"position":"Defender","formation":"Centre Back","yardFormation":{"line":2,"fieldPosition":3,"fieldLine":25,"fieldSide":33},"stats":[{"name":"Min","value":"90'","isTop":true},{"name":"Goals","value":"0","isTop":true},{"name":"Assists","value":"0","isTop":true}]},{"id":71073935,"athleteId":145971,"name":"Josh Acheampong","shortName":"Acheampong","competitorNum":1,"status":1,"statusText":"Starting","jerseyNumber":34,"ranking":7.2,"position":"Defender","formation":"Right Back","yardFormation":{"line":2,"fieldPosition":4,"fieldLine":25,"fieldSide":66},"stats":[{"name":"Min","value":"90'","isTop":true},{"name":"Goals","value":"0","isTop":true},{"name":"Assists","value":"0","isTop":true}]},{"id":67989376,"athleteId":138600,"name":"Marco Palestra","shortName":"Palestra","competitorNum":1,"status":1,"statusText":"Starting","jerseyNumber":2,"ranking":7.1,"position":"Defender","formation":"Right Back","yardFormation":{"line":2,"fieldPosition":5,"fieldLine":25,"fieldSide":100},"stats":[{"name":"Min","value":"72'","isTop":true},{"name":"Goals","value":"0","isTop":true},{"name":"Assists","value":"0","isTop":true}]},{"id":54943579,"athleteId":100209,"name":"Rom\u00e9o Lavia","shortName":"Lavia","competitorNum":1,"status":1,"statusText":"Starting","jerseyNumber":45,"ranking":6.9,"position":"Midfielder","formation":null,"yardFormation":{"line":3,"fieldPosition":6,"fieldLine":50,"fieldSide":20},"stats":[{"name":"Min","value":"90'","isTop":true},{"name":"Goals","value":"0","isTop":true},{"name":"Assists","value":"0","isTop":true}]},{"id":39270918,"athleteId":71650,"name":"Moises Caicedo","shortName":"Caicedo","competitorNum":1,"status":1,"statusText":"Starting","jerseyNumber":25,"ranking":9.5,"position":"Midfielder","formation":null,"yardFormation":{"line":3,"fieldPosition":7,"fieldLine":50,"fieldSide":80},"stats":[{"name":"Min","value":"90'","isTop":true},{"name":"Goals","value":"1","isTop":true},{"name":"Assists","value":"1","isTop":true}]},{"id":2558704,"athleteId":48680,"name":"Pedro Neto","shortName":"Neto","competitorNum":1,"status":1,"statusText":"Starting","jerseyNumber":7,"ranking":7.4,"position":"Attacker","formation":"Right Forward","yardFormation":{"line":4,"fieldPosition":8,"fieldLine":75,"fieldSide":0},"stats":[{"name":"Min","value":"82'","isTop":true},{"name":"Goals","value":"0","isTop":true},{"name":"Assists","value":"1","isTop":true}]},{"id":54701553,"athleteId":88459,"name":"Morgan Rogers","shortName":"Rogers","competitorNum":1,"status":1,"statusText":"Starting","jerseyNumber":17,"ranking":7.2,"position":"Midfielder","formation":"Attacking Midfield","yardFormation":{"line":4,"fieldPosition":9,"fieldLine":75,"fieldSide":50},"stats":[{"name":"Min","value":"90'","isTop":true},{"name":"Goals","value":"0","isTop":true},{"name":"Assists","value":"0","isTop":true}]},{"id":49733543,"athleteId":78535,"name":"Cole Palmer","shortName":"Palmer","competitorNum":1,"status":1,"statusText":"Starting","jerseyNumber":10,"ranking":7.2,"position":"Midfielder","formation":"Attacking Midfield","yardFormation":{"line":4,"fieldPosition":10,"fieldLine":75,"fieldSide":100},"stats":[{"name":"Min","value":"82'","isTop":true},{"name":"Goals","value":"0","isTop":true},{"name":"Assists","value":"0","isTop":true}]},{"id":82050,"athleteId":417,"name":"Danny Welbeck","shortName":"Welbeck","competitorNum":1,"status":1,"statusText":"Starting","jerseyNumber":18,"ranking":6.8,"position":"Attacker","formation":"Centre Forward","yardFormation":{"line":5,"fieldPosition":11,"fieldLine":100,"fieldSide":50},"stats":[{"name":"Min","value":"60'","isTop":true},{"name":"Goals","value":"0","isTop":true},{"name":"Assists","value":"0","isTop":true}]},{"id":52332926,"athleteId":82339,"name":"Malo Gusto","shortName":"Gusto","competitorNum":1,"status":2,"statusText":"Substitute","jerseyNumber":27,"ranking":7.1,"position":"Defender","formation":"Right Back","yardFormation":{"line":5,"fieldPosition":19},"stats":[{"name":"Min","value":"18'","isTop":true},{"name":"Goals","value":"0","isTop":true},{"name":"Assists","value":"0","isTop":true}]},{"id":60697827,"athleteId":97327,"name":"Valentin Barco","shortName":"Barco","competitorNum":1,"status":2,"statusText":"Substitute","jerseyNumber":4,"ranking":6.4,"position":"Midfielder","formation":"Central Midfield","yardFormation":{"line":5,"fieldPosition":20},"stats":[{"name":"Min","value":"8'","isTop":true},{"name":"Goals","value":"0","isTop":true},{"name":"Assists","value":"0","isTop":true}]},{"id":67122760,"athleteId":125399,"name":"Est\u00eav\u00e3o","shortName":"Est\u00eav\u00e3o","competitorNum":1,"status":2,"statusText":"Substitute","jerseyNumber":41,"ranking":7.4,"position":"Attacker","formation":"Right Forward","yardFormation":{"line":5,"fieldPosition":23},"stats":[{"name":"Min","value":"8'","isTop":true},{"name":"Goals","value":"1","isTop":true},{"name":"Assists","value":"0","isTop":true}]},{"id":50497605,"athleteId":80466,"name":"Emmanuel Emegha","shortName":"Emegha","competitorNum":1,"status":2,"statusText":"Substitute","jerseyNumber":22,"ranking":6.8,"position":"Attacker","formation":"Centre Forward","yardFormation":{"line":5,"fieldPosition":17},"stats":[{"name":"Min","value":"30'","isTop":true},{"name":"Goals","value":"1","isTop":true},{"name":"Assists","value":"0","isTop":true}]},{"id":67747139,"athleteId":147825,"name":"Mike Penders","shortName":"Penders","competitorNum":1,"status":2,"statusText":"Substitute","jerseyNumber":39,"ranking":-1.0,"position":"Goalkeeper","formation":"Goalkeeper","yardFormation":{"line":5,"fieldPosition":24},"stats":[]},{"id":17018827,"athleteId":67363,"name":"Wesley Fofana","shortName":"Fofana","competitorNum":1,"status":2,"statusText":"Substitute","jerseyNumber":3,"ranking":-1.0,"position":"Defender","formation":"Centre Back","yardFormation":{"line":5,"fieldPosition":16},"stats":[]},{"id":126125,"athleteId":407,"name":"Jordan Henderson","shortName":"Henderson","competitorNum":1,"status":2,"statusText":"Substitute","jerseyNumber":14,"ranking":-1.0,"position":"Midfielder","formation":"Central Midfield","yardFormation":{"line":5,"fieldPosition":13},"stats":[]},{"id":71682582,"athleteId":155061,"name":"Geovany Quenda","shortName":"Quenda","competitorNum":1,"status":2,"statusText":"Substitute","jerseyNumber":23,"ranking":-1.0,"position":"Attacker","formation":"Right Forward","yardFormation":{"line":5,"fieldPosition":26},"stats":[]},{"id":60973782,"athleteId":110380,"name":"Jamie Gittens","shortName":"J. Gittens","competitorNum":1,"status":2,"statusText":"Substitute","jerseyNumber":11,"ranking":-1.0,"position":"Attacker","formation":"Left Forward","yardFormation":{"line":5,"fieldPosition":21},"stats":[]},{"id":558151,"athleteId":10896,"name":"Alisson","shortName":"Alisson","competitorNum":2,"status":1,"statusText":"Starting","jerseyNumber":1,"ranking":6.6,"position":"Goalkeeper","formation":"Goalkeeper","yardFormation":{"line":1,"fieldPosition":1,"fieldLine":0,"fieldSide":50},"stats":[{"name":"Min","value":"90'","isTop":true},{"name":"Saves","value":"7","isTop":true},{"name":"Conceded","value":"3","isTop":true}]},{"id":60734154,"athleteId":106807,"name":"Milos Kerkez","shortName":"Kerkez","competitorNum":2,"status":1,"statusText":"Starting","jerseyNumber":6,"ranking":5.3,"position":"Defender","formation":"Left Back","yardFormation":{"line":2,"fieldPosition":2,"fieldLine":25,"fieldSide":0},"stats":[{"name":"Min","value":"90'","isTop":true},{"name":"Goals","value":"0","isTop":true},{"name":"Assists","value":"0","isTop":true}]},{"id":220953,"athleteId":9104,"name":"Virgil van Dijk","shortName":"van Dijk","competitorNum":2,"status":1,"statusText":"Starting","jerseyNumber":4,"ranking":6.7,"position":"Defender","formation":"Centre Back","yardFormation":{"line":2,"fieldPosition":3,"fieldLine":25,"fieldSide":33},"stats":[{"name":"Min","value":"90'","isTop":true},{"name":"Goals","value":"0","isTop":true},{"name":"Assists","value":"0","isTop":true}]},{"id":67987366,"athleteId":131887,"name":"J\u00e9r\u00e9my Jacquet","shortName":"J. Jacquet","competitorNum":2,"status":1,"statusText":"Starting","jerseyNumber":5,"ranking":5.8,"position":"Defender","formation":"Centre Back","yardFormation":{"line":2,"fieldPosition":4,"fieldLine":25,"fieldSide":66},"stats":[{"name":"Min","value":"90'","isTop":true},{"name":"Goals","value":"0","isTop":true},{"name":"Assists","value":"0","isTop":true}]},{"id":3344160,"athleteId":56639,"name":"Ronald Araujo","shortName":"Araujo","competitorNum":2,"status":1,"statusText":"Starting","jerseyNumber":33,"ranking":6.7,"position":"Defender","formation":"Centre Back","yardFormation":{"line":2,"fieldPosition":5,"fieldLine":25,"fieldSide":100},"stats":[{"name":"Min","value":"82'","isTop":true},{"name":"Goals","value":"0","isTop":true},{"name":"Assists","value":"0","isTop":true}]},{"id":3374464,"athleteId":48784,"name":"Dominik Szoboszlai","shortName":"Szoboszlai","competitorNum":2,"status":1,"statusText":"Starting","jerseyNumber":8,"ranking":6.7,"position":"Midfielder","formation":"Attacking Midfield","yardFormation":{"line":3,"fieldPosition":6,"fieldLine":50,"fieldSide":20},"stats":[{"name":"Min","value":"90'","isTop":true},{"name":"Goals","value":"0","isTop":true},{"name":"Assists","value":"0","isTop":true}]},{"id":3886928,"athleteId":51067,"name":"Alexis Mac Allister","shortName":"MacAllister","competitorNum":2,"status":1,"statusText":"Starting","jerseyNumber":10,"ranking":6.7,"position":"Midfielder","formation":"Central Midfield","yardFormation":{"line":3,"fieldPosition":7,"fieldLine":50,"fieldSide":80},"stats":[{"name":"Min","value":"63'","isTop":true},{"name":"Goals","value":"0","isTop":true},{"name":"Assists","value":"0","isTop":true}]},{"id":60909490,"athleteId":102289,"name":"Bradley Barcola","shortName":"Barcola","competitorNum":2,"status":1,"statusText":"Starting","jerseyNumber":29,"ranking":5.3,"position":"Attacker","formation":"Left Forward","yardFormation":{"line":4,"fieldPosition":8,"fieldLine":75,"fieldSide":0},"stats":[{"name":"Min","value":"60'","isTop":true},{"name":"Goals","value":"0","isTop":true},{"name":"Assists","value":"0","isTop":true}]},{"id":49449655,"athleteId":76962,"name":"Florian Wirtz","shortName":"Wirtz","competitorNum":2,"status":1,"statusText":"Starting","jerseyNumber":7,"ranking":6.1,"position":"Midfielder","formation":"Attacking Midfield","yardFormation":{"line":4,"fieldPosition":9,"fieldLine":75,"fieldSide":50},"stats":[{"name":"Min","value":"82'","isTop":true},{"name":"Goals","value":"0","isTop":true},{"name":"Assists","value":"0","isTop":true}]},{"id":70896126,"athleteId":138693,"name":"V\u00edctor Mu\u00f1oz","shortName":"Mu\u00f1oz","competitorNum":2,"status":1,"statusText":"Starting","jerseyNumber":23,"ranking":6.6,"position":"Attacker","formation":"Left Forward","yardFormation":{"line":4,"fieldPosition":10,"fieldLine":75,"fieldSide":100},"stats":[{"name":"Min","value":"90'","isTop":true},{"name":"Goals","value":"0","isTop":true},{"name":"Assists","value":"0","isTop":true}]},{"id":1286508,"athleteId":46509,"name":"Alexander Isak","shortName":"Isak","competitorNum":2,"status":1,"statusText":"Starting","jerseyNumber":9,"ranking":6.8,"position":"Attacker","formation":"Centre Forward","yardFormation":{"line":5,"fieldPosition":11,"fieldLine":100,"fieldSide":50},"stats":[{"name":"Min","value":"63'","isTop":true},{"name":"Goals","value":"0","isTop":true},{"name":"Assists","value":"0","isTop":true}]},{"id":392021,"athleteId":4020,"name":"Joe Gomez","shortName":"Gomez","competitorNum":2,"status":2,"statusText":"Substitute","jerseyNumber":2,"ranking":6.5,"position":"Defender","formation":"Centre Back","yardFormation":{"line":5,"fieldPosition":13},"stats":[{"name":"Min","value":"8'","isTop":true},{"name":"Goals","value":"0","isTop":true},{"name":"Assists","value":"0","isTop":true}]},{"id":67907211,"athleteId":135153,"name":"James McConnell","shortName":"J. McConnell","competitorNum":2,"status":2,"statusText":"Substitute","jerseyNumber":53,"ranking":-1.0,"position":"Midfielder","formation":"Central Midfield","yardFormation":{"line":5,"fieldPosition":23},"stats":[{"name":"Min","value":"1'","isTop":true},{"name":"Goals","value":"0","isTop":true},{"name":"Assists","value":"0","isTop":true}]},{"id":70986024,"athleteId":150132,"name":"Trey Nyoni","shortName":"Nyoni","competitorNum":2,"status":2,"statusText":"Substitute","jerseyNumber":42,"ranking":6.1,"position":"Midfielder","formation":"Central Midfield","yardFormation":{"line":5,"fieldPosition":25},"stats":[{"name":"Min","value":"27'","isTop":true},{"name":"Goals","value":"0","isTop":true},{"name":"Assists","value":"0","isTop":true}]},{"id":70789335,"athleteId":135154,"name":"Lewis Koumas","shortName":"L. Koumas","competitorNum":2,"status":2,"statusText":"Substitute","jerseyNumber":67,"ranking":5.9,"position":"Attacker","formation":"Right Forward","yardFormation":{"line":5,"fieldPosition":24},"stats":[{"name":"Min","value":"27'","isTop":true},{"name":"Goals","value":"0","isTop":true},{"name":"Assists","value":"0","isTop":true}]},{"id":75529942,"athleteId":193585,"name":"Rio Ngumoha","shortName":"R. Ngumoha","competitorNum":2,"status":2,"statusText":"Substitute","jerseyNumber":73,"ranking":6.6,"position":"Attacker","formation":"Left Forward","yardFormation":{"line":5,"fieldPosition":27},"stats":[{"name":"Min","value":"8'","isTop":true},{"name":"Goals","value":"0","isTop":true},{"name":"Assists","value":"0","isTop":true}]},{"id":50950007,"athleteId":90449,"name":"Giorgi Mamardashvili","shortName":"Mamardashvili","competitorNum":2,"status":2,"statusText":"Substitute","jerseyNumber":25,"ranking":-1.0,"position":"Goalkeeper","formation":"Goalkeeper","yardFormation":{"line":5,"fieldPosition":19},"stats":[]},{"id":65961047,"athleteId":113415,"name":"Luke Chambers","shortName":"Chambers","competitorNum":2,"status":2,"statusText":"Substitute","jerseyNumber":44,"ranking":-1.0,"position":"Defender","formation":"Centre Back","yardFormation":{"line":5,"fieldPosition":22},"stats":[]},{"id":886827,"athleteId":38346,"name":"Konstantinos Tsimikas","shortName":"Tsimikas","competitorNum":2,"status":2,"statusText":"Substitute","jerseyNumber":21,"ranking":-1.0,"position":"Defender","formation":"Left Back","yardFormation":{"line":5,"fieldPosition":14},"stats":[]},{"id":3124144,"athleteId":44963,"name":"Federico Chiesa","shortName":"Chiesa","competitorNum":2,"status":2,"statusText":"Substitute","jerseyNumber":14,"ranking":-1.0,"position":"Attacker","formation":"Right Forward","yardFormation":{"line":5,"fieldPosition":15},"stats":[]}],"shots":[{"xg":"0.11","xgot":"0.08","bodyPart":"Left foot","goalDescription":"Low Centre","key":"14741968","competitorNum":2,"time":"1'","status":6,"playerId":49449655,"line":55.5,"side":89.4,"type":0,"subType":4,"gameId":4741968,"outcome":{"y":50.7,"z":14.6,"id":2,"name":"Saved"}},{"xg":"0.01","xgot":"0.00","bodyPart":"Left foot","key":"24741968","competitorNum":1,"time":"4'","status":6,"playerId":51281702,"line":48.7,"side":77.3,"type":0,"subType":2,"gameId":4741968,"outcome":{"y":3.0,"z":23.6,"id":1,"name":"Missed"}},{"xg":"0.03","xgot":"0.00","bodyPart":"Right Foot","goalDescription":"Low Left","key":"34741968","competitorNum":2,"time":"7'","status":6,"playerId":1286508,"line":44.4,"side":77.7,"type":0,"subType":4,"gameId":4741968,"outcome":{"x":79.2,"y":44.6,"id":4,"name":"Blocked"}},{"xg":"0.06","xgot":"0.00","bodyPart":"Right Foot","goalDescription":"Low Centre","key":"44741968","competitorNum":1,"time":"12'","status":6,"playerId":2558704,"line":62.9,"side":85.1,"type":0,"gameId":4741968,"outcome":{"x":88.2,"y":60.3,"id":4,"name":"Blocked"}},{"xg":"0.09","xgot":"0.11","bodyPart":"Header","goalDescription":"High Centre","key":"54741968","competitorNum":1,"time":"17'","status":6,"playerId":39270918,"line":46.8,"side":92.3,"type":0,"subType":7,"gameId":4741968,"outcome":{"y":48.8,"z":27.9,"id":0,"name":"Goal"}},{"xg":"0.08","xgot":"0.48","bodyPart":"Right Foot","goalDescription":"Low Right","key":"64741968","competitorNum":1,"time":"20'","status":6,"playerId":82050,"line":37.6,"side":95.1,"type":0,"gameId":4741968,"outcome":{"y":47.4,"z":11.4,"id":2,"name":"Saved"}},{"xg":"0.01","xgot":"0.00","bodyPart":"Header","key":"74741968","competitorNum":1,"time":"23'","status":6,"playerId":67989376,"line":47.2,"side":86.5,"type":0,"subType":2,"gameId":4741968,"outcome":{"y":29.1,"z":8.3,"id":1,"name":"Missed"}},{"xg":"0.18","xgot":"0.00","bodyPart":"Right Foot","goalDescription":"Low Centre","key":"84741968","competitorNum":2,"time":"29'","status":6,"playerId":3374464,"line":53.5,"side":81.6,"type":0,"subType":3,"gameId":4741968,"outcome":{"x":90.8,"y":52.4,"id":4,"name":"Blocked"}},{"xg":"0.12","xgot":"0.00","bodyPart":"Left foot","goalDescription":"Low Left","key":"94741968","competitorNum":1,"time":"32'","status":6,"playerId":49733543,"line":41.1,"side":85.5,"type":0,"subType":7,"gameId":4741968,"outcome":{"x":89.4,"y":43.5,"id":4,"name":"Blocked"}},{"xg":"0.21","xgot":"0.00","bodyPart":"Right Foot","goalDescription":"Close Right","key":"104741968","competitorNum":1,"time":"32'","status":6,"playerId":49733543,"line":38.7,"side":97.1,"type":0,"gameId":4741968,"outcome":{"y":42.7,"z":22.2,"id":1,"name":"Missed"}},{"xg":"0.02","xgot":"0.00","bodyPart":"Left foot","goalDescription":"Low Centre","key":"114741968","competitorNum":1,"time":"38'","status":6,"playerId":49733543,"line":70.3,"side":89.9,"type":0,"gameId":4741968,"outcome":{"x":91.0,"y":68.2,"id":4,"name":"Blocked"}},{"xg":"0.02","xgot":"0.00","bodyPart":"Left foot","key":"124741968","competitorNum":1,"time":"39'","status":6,"playerId":49733543,"line":49.3,"side":77.2,"type":0,"subType":2,"gameId":4741968,"outcome":{"y":49.2,"z":98.6,"id":1,"name":"Missed"}},{"xg":"0.03","xgot":"0.10","bodyPart":"Right Foot","goalDescription":"Low Centre","key":"134741968","competitorNum":1,"time":"40'","status":6,"playerId":54701553,"line":50.1,"side":72.6,"type":0,"subType":4,"gameId":4741968,"outcome":{"y":51.1,"z":9.5,"id":2,"name":"Saved"}},{"xg":"0.10","xgot":"0.00","bodyPart":"Left foot","goalDescription":"Low Centre","key":"144741968","competitorNum":2,"time":"42'","status":6,"playerId":70896126,"line":59.1,"side":93.1,"type":0,"subType":7,"gameId":4741968,"outcome":{"x":94.6,"y":57.4,"id":4,"name":"Blocked"}},{"xg":"0.03","xgot":"0.00","bodyPart":"Right Foot","goalDescription":"High Right","key":"154741968","competitorNum":2,"time":"43'","status":6,"playerId":60909490,"line":35.9,"side":86.0,"type":0,"subType":2,"gameId":4741968,"outcome":{"y":27.6,"z":50.0,"id":1,"name":"Missed"}},{"xg":"0.04","xgot":"0.00","bodyPart":"Right Foot","key":"164741968","competitorNum":2,"time":"45 + 2'","status":6,"playerId":3374464,"line":49.5,"side":71.6,"type":0,"subType":3,"gameId":4741968,"outcome":{"y":54.8,"z":77.8,"id":1,"name":"Missed"}},{"xg":"0.08","xgot":"0.00","bodyPart":"Right Foot","key":"174741968","competitorNum":1,"time":"45 + 3'","status":6,"playerId":54701553,"line":58.5,"side":92.4,"type":0,"gameId":4741968,"outcome":{"y":38.7,"z":5.6,"id":1,"name":"Missed"}},{"xg":"0.05","xgot":"0.00","bodyPart":"Right Foot","goalDescription":"Low Centre","key":"184741968","competitorNum":1,"time":"45 + 3'","status":6,"playerId":67989376,"line":37.3,"side":87.0,"type":0,"subType":4,"gameId":4741968,"outcome":{"x":88.5,"y":38.8,"id":4,"name":"Blocked"}},{"xg":"0.04","xgot":"0.00","bodyPart":"Left foot","goalDescription":"Low Left","key":"194741968","competitorNum":1,"time":"45 + 3'","status":6,"playerId":51281702,"line":64.6,"side":86.7,"type":0,"subType":7,"gameId":4741968,"outcome":{"x":89.9,"y":61.6,"id":4,"name":"Blocked"}},{"xg":"0.04","xgot":"0.05","bodyPart":"Right Foot","goalDescription":"Low Left","key":"204741968","competitorNum":1,"time":"62'","status":8,"playerId":54701553,"line":79.9,"side":78.0,"type":0,"subType":3,"gameId":4741968,"outcome":{"y":52.1,"z":16.5,"id":2,"name":"Saved"}},{"xg":"0.24","xgot":"0.00","bodyPart":"Right Foot","key":"214741968","competitorNum":1,"time":"63'","status":8,"playerId":50497605,"line":35.6,"side":89.5,"type":0,"subType":7,"gameId":4741968,"outcome":{"y":45.0,"z":77.8,"id":1,"name":"Missed"}},{"xg":"0.06","xgot":"0.22","bodyPart":"Left foot","goalDescription":"Low Centre","key":"224741968","competitorNum":1,"time":"66'","status":8,"playerId":67989376,"line":37.8,"side":89.3,"type":0,"subType":7,"gameId":4741968,"outcome":{"y":48.8,"z":7.0,"id":2,"name":"Saved"}},{"xg":"0.03","xgot":"0.00","bodyPart":"Right Foot","goalDescription":"Low Left","key":"234741968","competitorNum":1,"time":"71'","status":8,"playerId":71073935,"line":47.6,"side":74.7,"type":0,"subType":4,"gameId":4741968,"outcome":{"x":78.3,"y":48.2,"id":4,"name":"Blocked"}},{"xg":"0.11","xgot":"0.20","bodyPart":"Right Foot","goalDescription":"Low Centre","key":"244741968","competitorNum":1,"time":"73'","status":8,"playerId":54701553,"line":39.3,"side":88.1,"type":0,"subType":4,"gameId":4741968,"outcome":{"y":51.8,"z":1.9,"id":2,"name":"Saved"}},{"xg":"0.04","xgot":"0.01","bodyPart":"Right Foot","goalDescription":"Low Centre","key":"254741968","competitorNum":2,"time":"75'","status":8,"playerId":3374464,"line":55.5,"side":77.1,"type":0,"subType":7,"gameId":4741968,"outcome":{"y":50.1,"z":8.2,"id":2,"name":"Saved"}},{"xg":"0.38","xgot":"0.21","bodyPart":"Right Foot","goalDescription":"Low Centre","key":"264741968","competitorNum":1,"time":"78'","status":8,"playerId":50497605,"line":43.2,"side":88.9,"type":0,"subType":7,"gameId":4741968,"outcome":{"y":49.4,"z":8.2,"id":2,"name":"Saved"}},{"xg":"0.05","xgot":"0.00","bodyPart":"Right Foot","goalDescription":"Low Right","key":"274741968","competitorNum":2,"time":"78'","status":8,"playerId":3374464,"line":67.1,"side":88.3,"type":0,"subType":4,"gameId":4741968,"outcome":{"x":93.7,"y":57.6,"id":4,"name":"Blocked"}},{"xg":"0.03","xgot":"0.00","bodyPart":"Right Foot","goalDescription":"CloseLeft","key":"284741968","competitorNum":1,"time":"81'","status":8,"playerId":71073935,"line":38.0,"side":76.9,"type":0,"subType":4,"gameId":4741968,"outcome":{"y":58.2,"z":5.6,"id":1,"name":"Missed"}},{"xg":"0.15","xgot":"0.22","bodyPart":"Left foot","goalDescription":"Low Left","key":"294741968","competitorNum":1,"time":"81'","status":8,"playerId":49733543,"line":54.0,"side":83.3,"type":0,"subType":4,"gameId":4741968,"outcome":{"y":52.6,"z":16.5,"id":2,"name":"Saved"}},{"xg":"0.96","xgot":"0.99","bodyPart":"Right Foot","goalDescription":"Low Centre","key":"304741968","competitorNum":1,"time":"82'","status":8,"playerId":50497605,"line":48.2,"side":99.3,"type":0,"subType":0,"gameId":4741968,"outcome":{"y":48.4,"z":16.5,"id":0,"name":"Goal"}},{"xg":"0.09","xgot":"0.24","bodyPart":"Left foot","goalDescription":"Low Right","key":"314741968","competitorNum":1,"time":"87'","status":8,"playerId":67122760,"line":35.2,"side":90.0,"type":0,"subType":4,"gameId":4741968,"outcome":{"y":46.8,"z":16.5,"id":0,"name":"Goal"}},{"xg":"0.05","xgot":"0.00","bodyPart":"Left foot","key":"324741968","competitorNum":2,"time":"90 + 3'","status":8,"playerId":392021,"line":39.4,"side":86.7,"type":0,"subType":4,"gameId":4741968,"outcome":{"y":40.2,"z":16.7,"id":1,"name":"Missed"}}]}</script>
+  <script>
+    const SAMPLE = JSON.parse(document.getElementById('sample-data').textContent);
+    let state = structuredClone(SAMPLE);
+    let teamFilter = 'all';
+    let outcomeFilter = 'all';
+
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      const root = document.documentElement;
+      const darkPreferred = matchMedia('(prefers-color-scheme: dark)').matches;
+      const current = root.getAttribute('data-theme') || (darkPreferred ? 'dark' : 'light');
+      root.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+    });
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function fmtScore(val) {
+      return val === undefined || val === null || val < 0 ? '—' : String(val);
+    }
+
+    async function apiFetch(hostInput, key, path, params = {}) {
+      const base = hostInput.startsWith('http') ? hostInput.replace(/\/$/, '') : `https://${hostInput}`;
+      const url = new URL(`${base}${path}`);
+      for (const [k, v] of Object.entries(params)) {
+        if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v));
+      }
+      const headers = {};
+      if (key) headers['X-RapidAPI-Key'] = key;
+      if (!hostInput.startsWith('http')) headers['X-RapidAPI-Host'] = hostInput;
+      const res = await fetch(url, { headers, signal: AbortSignal.timeout(25000) });
+      if (res.status === 204) return null;
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    function renderSummary() {
+      const g = state.game || {};
+      const h = g.homeCompetitor || {};
+      const a = g.awayCompetitor || {};
+      const shots = state.shots || [];
+      const hXg = shots.filter((s) => s.competitorNum === 1).reduce((acc, s) => acc + Number(s.xg || 0), 0);
+      const aXg = shots.filter((s) => s.competitorNum === 2).reduce((acc, s) => acc + Number(s.xg || 0), 0);
+      document.getElementById('summaryGrid').innerHTML = `
+        <div class="kpi"><div class="kpi-label">${esc(h.name || 'Home')}</div><div class="kpi-val">${fmtScore(h.score)} goals · ${esc(h.formation || 'XI')}</div></div>
+        <div class="kpi"><div class="kpi-label">${esc(a.name || 'Away')}</div><div class="kpi-val">${fmtScore(a.score)} goals · ${esc(a.formation || 'XI')}</div></div>
+        <div class="kpi"><div class="kpi-label">Expected Goals (xG)</div><div class="kpi-val">${hXg.toFixed(2)} - ${aXg.toFixed(2)}</div></div>
+        <div class="kpi"><div class="kpi-label">Total Shots Tracked</div><div class="kpi-val">${shots.length} shots</div></div>
+      `;
+    }
+
+    function renderPitch() {
+      const svg = document.getElementById('pitchSvg');
+      const g = state.game || {};
+      const home = g.homeCompetitor || {};
+      const away = g.awayCompetitor || {};
+      const starters = (state.members || []).filter((m) => m.status === 1 && m.yardFormation?.fieldLine !== undefined);
+
+      const markings = `
+        <rect x="20" y="20" width="960" height="400" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>
+        <line x1="500" y1="20" x2="500" y2="420" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>
+        <circle cx="500" cy="220" r="56" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>
+        <rect x="20" y="105" width="120" height="230" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>
+        <rect x="860" y="105" width="120" height="230" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>
+        <text x="36" y="44" fill="#ffffff" font-size="13" font-weight="600">${esc(home.name)} (${esc(home.formation || 'XI')})</text>
+        <text x="964" y="44" text-anchor="end" fill="#ffffff" font-size="13" font-weight="600">${esc(away.name)} (${esc(away.formation || 'XI')})</text>
+      `;
+
+      const nodes = starters.map((m) => {
+        const fl = Number(m.yardFormation.fieldLine ?? 0);
+        const fs = Number(m.yardFormation.fieldSide ?? 50);
+        const isHome = m.competitorNum === 1;
+        const cx = isHome ? 58 + fl * 4.05 : 942 - fl * 4.05;
+        const cy = isHome ? 46 + fs * 3.48 : 394 - fs * 3.48;
+        const fill = isHome ? '#1d4ed8' : '#b91c1c';
+        const label = esc((m.shortName || m.name || '').slice(0, 14));
+        const rating = m.ranking ? m.ranking.toFixed(1) : '';
+        return `
+          <g class="player-node" data-pid="${m.id}" tabindex="0">
+            <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="17" fill="${fill}" stroke="#ffffff" stroke-width="2"/>
+            <text x="${cx.toFixed(1)}" y="${(cy + 4).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${esc(m.jerseyNumber ?? '')}</text>
+            <text x="${cx.toFixed(1)}" y="${(cy + 30).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="500">${label}</text>
+            ${rating ? `<rect x="${(cx + 10).toFixed(1)}" y="${(cy - 22).toFixed(1)}" width="24" height="14" rx="4" fill="#0f172a"/><text x="${(cx + 22).toFixed(1)}" y="${(cy - 12).toFixed(1)}" text-anchor="middle" fill="#facc15" font-size="9.5" font-weight="700">${rating}</text>` : ''}
+          </g>
+        `;
+      }).join('');
+
+      svg.innerHTML = markings + nodes;
+      const memberMap = new Map((state.members || []).map((m) => [m.id, m]));
+      svg.querySelectorAll('.player-node').forEach((node) => {
+        node.addEventListener('click', () => {
+          const p = memberMap.get(Number(node.dataset.pid));
+          if (!p) return;
+          const stats = (p.stats || []).map((s) => `${s.name}: <strong>${esc(s.value)}</strong>`).join(' · ');
+          document.getElementById('playerDrawer').innerHTML = `
+            <strong>#${esc(p.jerseyNumber ?? '-')} ${esc(p.name)}</strong> (${esc(p.formation || p.position || '')}, ${p.competitorNum === 1 ? esc(home.name) : esc(away.name)}) ·
+            Rating: <strong>${p.ranking ? p.ranking.toFixed(1) : '—'}</strong> · athleteId: <code>${esc(p.athleteId)}</code>
+            <div class="subtitle" style="margin-top:4px;">${stats || 'No top stats reported.'}</div>
+          `;
+        });
+      });
+    }
+
+    function outcomeColor(id) {
+      if (id === 0) return '#16a34a';
+      if (id === 2) return '#0284c7';
+      if (id === 4) return '#d97706';
+      return '#94a3b8';
+    }
+
+    function renderShots() {
+      const g = state.game || {};
+      const homeName = g.homeCompetitor?.symbolicName || 'Home';
+      const awayName = g.awayCompetitor?.symbolicName || 'Away';
+
+      const filtersEl = document.getElementById('shotFilters');
+      filtersEl.innerHTML = `
+        <button type="button" class="pill" data-team="all" aria-pressed="${teamFilter === 'all'}">All Teams</button>
+        <button type="button" class="pill" data-team="1" aria-pressed="${teamFilter === '1'}">${esc(homeName)}</button>
+        <button type="button" class="pill" data-team="2" aria-pressed="${teamFilter === '2'}">${esc(awayName)}</button>
+        <button type="button" class="pill" data-out="all" aria-pressed="${outcomeFilter === 'all'}">All Outcomes</button>
+        <button type="button" class="pill" data-out="0" aria-pressed="${outcomeFilter === '0'}">Goals</button>
+        <button type="button" class="pill" data-out="2" aria-pressed="${outcomeFilter === '2'}">Saved</button>
+      `;
+      filtersEl.querySelectorAll('[data-team]').forEach((b) => b.addEventListener('click', () => { teamFilter = b.dataset.team; renderShots(); }));
+      filtersEl.querySelectorAll('[data-out]').forEach((b) => b.addEventListener('click', () => { outcomeFilter = b.dataset.out; renderShots(); }));
+
+      const shots = (state.shots || []).filter((s) => {
+        if (teamFilter !== 'all' && String(s.competitorNum) !== teamFilter) return false;
+        if (outcomeFilter !== 'all' && String(s.outcome?.id) !== outcomeFilter) return false;
+        return true;
+      });
+
+      const memberMap = new Map((state.members || []).map((m) => [m.id, m]));
+      const pitchSvg = document.getElementById('shotPitchSvg');
+      const pitchLines = `
+        <rect x="20" y="20" width="520" height="360" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>
+        <rect x="115" y="20" width="330" height="125" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>
+        <rect x="195" y="20" width="170" height="48" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>
+        <rect x="235" y="10" width="90" height="10" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+      `;
+
+      const shotCircles = shots.map((sh, idx) => {
+        const line = Number(sh.line ?? 50);
+        const side = Number(sh.side ?? 85);
+        const x = 20 + line * 5.2;
+        const y = 20 + (100 - side) * 7.2;
+        const r = Math.max(5, Math.min(18, 5 + Number(sh.xg || 0.05) * 26));
+        const col = outcomeColor(sh.outcome?.id);
+        return `<circle cx="${x.toFixed(1)}" cy="${Math.min(372, Math.max(24, y)).toFixed(1)}" r="${r.toFixed(1)}" fill="${col}" fill-opacity="0.82" stroke="#ffffff" stroke-width="1.5" class="player-node" data-sidx="${idx}"/>`;
+      }).join('');
+      pitchSvg.innerHTML = pitchLines + shotCircles;
+
+      const gmSvg = document.getElementById('goalMouthSvg');
+      const gmFrame = `
+        <rect x="40" y="34" width="340" height="176" fill="none" stroke="#94a3b8" stroke-width="4"/>
+        <line x1="20" y1="210" x2="400" y2="210" stroke="#94a3b8" stroke-width="2"/>
+      `;
+      const gmDots = shots.map((sh, idx) => {
+        const oy = sh.outcome?.y;
+        const oz = sh.outcome?.z;
+        if (oy === undefined || oz === undefined) return '';
+        const x = Math.max(12, Math.min(408, 40 + (oy / 100) * 340));
+        const y = Math.max(14, Math.min(220, 210 - (oz / 100) * 176));
+        const col = outcomeColor(sh.outcome?.id);
+        return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${col}" fill-opacity="0.9" stroke="#ffffff" stroke-width="1.5" class="player-node" data-sidx="${idx}"/>`;
+      }).join('');
+      gmSvg.innerHTML = gmFrame + gmDots;
+
+      const attach = (el) => {
+        el.querySelectorAll('[data-sidx]').forEach((dot) => {
+          dot.addEventListener('click', () => {
+            const sh = shots[Number(dot.dataset.sidx)];
+            if (!sh) return;
+            const shooter = memberMap.get(sh.playerId)?.name || `#${sh.playerId}`;
+            document.getElementById('shotDrawer').innerHTML = `
+              <strong>${esc(shooter)}</strong> (${sh.competitorNum === 1 ? esc(homeName) : esc(awayName)}, ${esc(sh.time)}) ·
+              <strong>${esc(sh.outcome?.name)}</strong> (${esc(sh.goalDescription || sh.bodyPart || '')}) ·
+              xG <strong>${esc(sh.xg || '0')}</strong> / xGOT <strong>${esc(sh.xgot || '0')}</strong>
+            `;
+          });
+        });
+      };
+      attach(pitchSvg);
+      attach(gmSvg);
+    }
+
+    function renderBenches() {
+      const g = state.game || {};
+      document.getElementById('homeBenchTitle').textContent = `${g.homeCompetitor?.name || 'Home'} Substitutes`;
+      document.getElementById('awayBenchTitle').textContent = `${g.awayCompetitor?.name || 'Away'} Substitutes`;
+
+      const fill = (num, tbodyId) => {
+        const subs = (state.members || []).filter((m) => m.competitorNum === num && m.status !== 1);
+        document.getElementById(tbodyId).innerHTML = subs.map((m) => {
+          const min = (m.stats || []).find((s) => s.name === 'Min' || s.name === 'Minutes')?.value || '—';
+          return `
+            <tr>
+              <td>${esc(m.jerseyNumber ?? '—')}</td>
+              <td>${esc(m.name)}</td>
+              <td>${esc(m.formation || m.position || '')}</td>
+              <td>${m.ranking ? m.ranking.toFixed(1) : '—'}</td>
+              <td>${esc(min)}</td>
+            </tr>
+          `;
+        }).join('') || '<tr><td colspan="5">No substitutes listed.</td></tr>';
+      };
+      fill(1, 'homeBenchBody');
+      fill(2, 'awayBenchBody');
+    }
+
+    function renderAll() {
+      renderSummary();
+      renderPitch();
+      renderShots();
+      renderBenches();
+    }
+
+    async function loadLive() {
+      const host = document.getElementById('hostInput').value.trim();
+      const key = document.getElementById('keyInput').value.trim();
+      const gameId = document.getElementById('gameIdInput').value.trim();
+      const statusEl = document.getElementById('statusLine');
+      if (!host.startsWith('http') && !key) {
+        statusEl.textContent = 'Enter a RapidAPI key or point Host / Proxy URL at http://localhost:3000. Showing bundled sample.';
+        return;
+      }
+      statusEl.textContent = `Loading lineups for gameId=${gameId}...`;
+      try {
+        const [lu, det] = await Promise.all([
+          apiFetch(host, key, '/api/allscores/game-lineups', { gameId }),
+          apiFetch(host, key, '/api/allscores/game-details', { gameId, langId: 1 }),
+        ]);
+        const game = det?.game || lu?.games?.[0];
+        if (!game || !lu?.members) throw new Error('Missing lineup data');
+        game.homeCompetitor = { ...game.homeCompetitor, formation: game.homeCompetitor?.lineups?.formation };
+        game.awayCompetitor = { ...game.awayCompetitor, formation: game.awayCompetitor?.lineups?.formation };
+
+        state = {
+          game,
+          members: lu.members.map((m) => ({
+            ...m,
+            position: m.position?.name,
+            formation: m.formation?.name,
+            stats: (m.stats || []).filter((s) => s.isTop).slice(0, 6).map((s) => ({ name: s.shortName || s.name, value: s.value })),
+          })),
+          shots: lu.chartEvents?.events || [],
+        };
+        renderAll();
+        statusEl.textContent = `Loaded live lineups & shotmap for ${game.homeCompetitor?.name} vs ${game.awayCompetitor?.name}.`;
+      } catch (err) {
+        state = structuredClone(SAMPLE);
+        renderAll();
+        statusEl.textContent = `Live request failed (${err.message}); restored bundled sample.`;
+      }
+    }
+
+    document.getElementById('loadBtn').addEventListener('click', loadLive);
+    document.getElementById('sampleBtn').addEventListener('click', () => {
+      state = structuredClone(SAMPLE);
+      teamFilter = 'all';
+      outcomeFilter = 'all';
+      renderAll();
+      document.getElementById('statusLine').textContent = 'Restored bundled Chelsea 3-0 Liverpool sample (gameId 4741968).';
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

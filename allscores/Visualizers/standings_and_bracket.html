@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Standings &amp; Bracket</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --md-sys-color-background: #f8f9ff;
+      --md-sys-color-on-background: #191c20;
+      --md-sys-color-surface: #f8f9ff;
+      --md-sys-color-surface-container-lowest: #ffffff;
+      --md-sys-color-surface-container-low: #f2f3fa;
+      --md-sys-color-surface-container: #ecedf4;
+      --md-sys-color-surface-container-high: #e6e8ee;
+      --md-sys-color-on-surface: #191c20;
+      --md-sys-color-on-surface-variant: #43474e;
+      --md-sys-color-outline: #73777f;
+      --md-sys-color-outline-variant: #c3c6cf;
+      --md-sys-color-primary: #0b57d0;
+      --md-sys-color-on-primary: #ffffff;
+      --md-sys-color-primary-container: #d3e3fd;
+      --md-sys-color-on-primary-container: #041e49;
+      --form-w: #15803d;
+      --form-d: #64748b;
+      --form-l: #dc2626;
+      --target-size: 40px;
+      accent-color: var(--md-sys-color-primary);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --md-sys-color-background: #111318;
+        --md-sys-color-on-background: #e2e2e9;
+        --md-sys-color-surface: #111318;
+        --md-sys-color-surface-container-lowest: #0c0e13;
+        --md-sys-color-surface-container-low: #191c20;
+        --md-sys-color-surface-container: #1d2024;
+        --md-sys-color-surface-container-high: #282a2f;
+        --md-sys-color-on-surface: #e2e2e9;
+        --md-sys-color-on-surface-variant: #c3c6cf;
+        --md-sys-color-outline: #8d9199;
+        --md-sys-color-outline-variant: #43474e;
+        --md-sys-color-primary: #a8c7fa;
+        --md-sys-color-on-primary: #062e6f;
+        --md-sys-color-primary-container: #0842a0;
+        --md-sys-color-on-primary-container: #d3e3fd;
+      }
+    }
+    :root[data-theme="dark"] {
+      --md-sys-color-background: #111318;
+      --md-sys-color-on-background: #e2e2e9;
+      --md-sys-color-surface: #111318;
+      --md-sys-color-surface-container-lowest: #0c0e13;
+      --md-sys-color-surface-container-low: #191c20;
+      --md-sys-color-surface-container: #1d2024;
+      --md-sys-color-surface-container-high: #282a2f;
+      --md-sys-color-on-surface: #e2e2e9;
+      --md-sys-color-on-surface-variant: #c3c6cf;
+      --md-sys-color-outline: #8d9199;
+      --md-sys-color-outline-variant: #43474e;
+      --md-sys-color-primary: #a8c7fa;
+      --md-sys-color-on-primary: #062e6f;
+      --md-sys-color-primary-container: #0842a0;
+      --md-sys-color-on-primary-container: #d3e3fd;
+    }
+    @media (pointer: coarse) {
+      :root { --target-size: 44px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+    :where(*, *::before, *::after) { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--md-sys-color-background);
+      color: var(--md-sys-color-on-background);
+      line-height: 1.5;
+      overflow-wrap: break-word;
+    }
+    header, main { max-width: 1120px; margin: 0 auto; padding: 16px 20px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    }
+    h1, h2, h3 { margin: 0 0 6px; font-weight: 500; color: var(--md-sys-color-on-surface); text-wrap: balance; }
+    h1 { font-size: 1.5rem; }
+    h2 { font-size: 1.05rem; margin-bottom: 10px; }
+    .subtitle { margin: 0; color: var(--md-sys-color-on-surface-variant); font-size: 0.875rem; }
+    .panel {
+      background: var(--md-sys-color-surface-container-low);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 20px; padding: 20px; margin-bottom: 16px;
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; align-items: end; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    label { font-size: 0.75rem; font-weight: 500; color: var(--md-sys-color-on-surface-variant); }
+    input, select, button {
+      font: inherit; font-size: 0.875rem;
+      min-block-size: var(--target-size); min-inline-size: var(--target-size);
+    }
+    input, select {
+      border-radius: 8px; border: 1px solid var(--md-sys-color-outline); padding: 8px 12px;
+      background: var(--md-sys-color-surface-container-lowest); color: var(--md-sys-color-on-surface);
+    }
+    button {
+      cursor: pointer; border-radius: 9999px; border: none; padding: 0 18px;
+      background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); font-weight: 500;
+    }
+    button.secondary, button.tab-btn {
+      background: var(--md-sys-color-surface-container-high);
+      color: var(--md-sys-color-on-surface);
+      border: 1px solid var(--md-sys-color-outline-variant);
+    }
+    button.tab-btn[aria-selected="true"] {
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+      border-color: var(--md-sys-color-primary);
+    }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .status-line { margin-top: 10px; font-size: 0.8125rem; color: var(--md-sys-color-on-surface-variant); }
+    .table-scroll {
+      overflow-x: auto; border-radius: 12px;
+      border: 1px solid var(--md-sys-color-outline-variant);
+      background: var(--md-sys-color-surface-container-lowest);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--md-sys-color-outline-variant); white-space: nowrap; }
+    th { background: var(--md-sys-color-surface-container); font-weight: 500; }
+    .zone-bar { display: inline-block; width: 4px; height: 18px; border-radius: 999px; vertical-align: middle; margin-right: 8px; }
+    .form-pills { display: inline-flex; gap: 4px; }
+    .fp {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; color: #fff;
+    }
+    .fp.W { background: var(--form-w); }
+    .fp.D { background: var(--form-d); }
+    .fp.L { background: var(--form-l); }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font-size: 0.8rem; color: var(--md-sys-color-on-surface-variant); }
+    .bracket-grid { display: flex; gap: 20px; overflow-x: auto; padding-bottom: 8px; }
+    .stage-col { min-width: 280px; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+    .tie-card {
+      background: var(--md-sys-color-surface-container-lowest);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 14px; padding: 14px;
+    }
+    .part-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; font-size: 0.9rem; }
+    .part-qual { font-weight: 700; color: var(--md-sys-color-primary); }
+    .leg-line { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--md-sys-color-outline-variant); font-size: 0.78rem; color: var(--md-sys-color-on-surface-variant); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Standings &amp; Bracket</h1>
+      <p class="subtitle">League tables with qualification zones and recent form, plus knockout tournament trees.</p>
+    </div>
+    <button type="button" class="secondary" id="themeBtn">Toggle Theme</button>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="form-grid">
+        <div class="field">
+          <label for="hostInput">Host / Proxy URL</label>
+          <input id="hostInput" type="text" value="allscores.p.rapidapi.com" placeholder="http://localhost:3000">
+        </div>
+        <div class="field">
+          <label for="keyInput">RapidAPI Key (blank for proxy)</label>
+          <input id="keyInput" type="password" placeholder="Optional for local testing">
+        </div>
+        <div class="field">
+          <label for="compIdInput">Competition ID (e.g. 7 EPL, 572 UCL, 583 Liga 1)</label>
+          <input id="compIdInput" type="number" value="7">
+        </div>
+        <div class="field">
+          <button type="button" id="loadBtn">Load Competition</button>
+        </div>
+        <div class="field">
+          <button type="button" class="secondary" id="sampleBtn">Reset Samples</button>
+        </div>
+      </div>
+      <p class="status-line" id="statusLine">Showing bundled Premier League table (comp 7) and Liga 1 knockout bracket (comp 583).</p>
+    </section>
+
+    <section class="panel">
+      <div class="toolbar">
+        <div class="toolbar" style="margin:0;" role="tablist" aria-label="View mode">
+          <button type="button" class="tab-btn" id="tabStandings" role="tab" aria-selected="true">Standings Table</button>
+          <button type="button" class="tab-btn" id="tabBracket" role="tab" aria-selected="false">Knockout Bracket</button>
+        </div>
+        <div class="field" id="filterWrap" style="min-width:190px;">
+          <input id="teamSearch" type="search" placeholder="Filter team...">
+        </div>
+      </div>
+
+      <div id="standingsView">
+        <h2 id="standingsTitle">Standings</h2>
+        <div class="table-scroll" tabindex="0">
+          <table>
+            <thead>
+              <tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>F:A</th><th>GD</th><th>PTS</th><th>Recent Form</th></tr>
+            </thead>
+            <tbody id="standingsBody"></tbody>
+          </table>
+        </div>
+        <div class="legend" id="zonesLegend"></div>
+      </div>
+
+      <div id="bracketView" hidden>
+        <h2 id="bracketTitle">Bracket</h2>
+        <div class="bracket-grid" id="bracketGrid" tabindex="0"></div>
+      </div>
+    </section>
+  </main>
+
+  <script id="sample-data" type="application/json">{"standings":{"competitionId":7,"competitionName":"Premier League","seasonNum":132,"stageNum":1,"displayName":"Premier League","destinations":[{"num":1,"name":"UEFA Champions League","guaranteedText":"UEFA Champions League","color":"#F5CB25","type":8},{"num":2,"name":"UEFA Europa League","guaranteedText":"UEFA Europa League","color":"#23EBE4","type":9},{"num":3,"name":"Relegation","guaranteedText":"Relegated","color":"#E61034","type":3}],"rows":[{"position":1,"destinationNum":1,"competitor":{"id":104,"name":"Arsenal","symbolicName":"ARS","color":"#E10000"},"gamePlayed":13,"gamesWon":9,"gamesEven":3,"gamesLost":1,"for":20,"against":10,"ratio":10.0,"points":30.0,"detailedRecentForm":[{"id":4741979,"homeId":63,"homeName":"Brentford","homeScore":1.0,"awayId":104,"awayName":"Arsenal","awayScore":1.0},{"id":4741992,"homeId":104,"homeName":"Arsenal","homeScore":2.0,"awayId":110,"awayName":"Manchester City","awayScore":2.0},{"id":4741993,"homeId":116,"homeName":"Newcastle United","homeScore":2.0,"awayId":104,"awayName":"Arsenal","awayScore":2.0},{"id":4742011,"homeId":104,"homeName":"Arsenal","homeScore":1.0,"awayId":11,"awayName":"Hull City","awayScore":0.0},{"id":4742014,"homeId":108,"homeName":"Liverpool","homeScore":0.0,"awayId":104,"awayName":"Arsenal","awayScore":1.0}]},{"position":2,"destinationNum":1,"competitor":{"id":110,"name":"Manchester City","symbolicName":"MCI","color":"#ABD1F5"},"gamePlayed":14,"gamesWon":8,"gamesEven":3,"gamesLost":3,"for":27,"against":17,"ratio":10.0,"points":27.0,"detailedRecentForm":[{"id":4741969,"homeId":63,"homeName":"Brentford","homeScore":1.0,"awayId":110,"awayName":"Manchester City","awayScore":1.0},{"id":4741974,"homeId":110,"homeName":"Manchester City","homeScore":2.0,"awayId":36,"awayName":"Leeds United","awayScore":0.0},{"id":4741992,"homeId":104,"homeName":"Arsenal","homeScore":2.0,"awayId":110,"awayName":"Manchester City","awayScore":2.0},{"id":4741994,"homeId":110,"homeName":"Manchester City","homeScore":1.0,"awayId":120,"awayName":"Fulham","awayScore":1.0},{"id":4742003,"homeId":29,"homeName":"Nottingham Forest","homeScore":3.0,"awayId":110,"awayName":"Manchester City","awayScore":1.0}]},{"position":3,"destinationNum":1,"competitor":{"id":108,"name":"Liverpool","symbolicName":"LIV","color":"#E41E2C"},"gamePlayed":14,"gamesWon":7,"gamesEven":4,"gamesLost":3,"for":21,"against":15,"ratio":6.0,"points":25.0,"detailedRecentForm":[{"id":4741968,"homeId":106,"homeName":"Chelsea","homeScore":3.0,"awayId":108,"awayName":"Liverpool","awayScore":0.0},{"id":4741975,"homeId":108,"homeName":"Liverpool","homeScore":2.0,"awayId":117,"awayName":"Sunderland","awayScore":1.0},{"id":4741988,"homeId":107,"homeName":"Everton","homeScore":1.0,"awayId":108,"awayName":"Liverpool","awayScore":1.0},{"id":4741995,"homeId":108,"homeName":"Liverpool","homeScore":4.0,"awayId":105,"awayName":"Manchester United","awayScore":0.0},{"id":4742009,"homeId":10,"homeName":"Crystal Palace","homeScore":1.0,"awayId":108,"awayName":"Liverpool","awayScore":3.0}]},{"position":4,"destinationNum":1,"competitor":{"id":38,"name":"Brighton","symbolicName":"BHA","color":"#20429D"},"gamePlayed":14,"gamesWon":7,"gamesEven":3,"gamesLost":4,"for":26,"against":10,"ratio":16.0,"points":24.0,"detailedRecentForm":[{"id":4741963,"homeId":29,"homeName":"Nottingham Forest","homeScore":0.0,"awayId":38,"awayName":"Brighton","awayScore":0.0},{"id":4741981,"homeId":50,"homeName":"Bournemouth","homeScore":0.0,"awayId":38,"awayName":"Brighton","awayScore":0.0},{"id":4741990,"homeId":38,"homeName":"Brighton","homeScore":0.0,"awayId":116,"awayName":"Newcastle United","awayScore":1.0},{"id":4741996,"homeId":11,"homeName":"Hull City","homeScore":2.0,"awayId":38,"awayName":"Brighton","awayScore":0.0},{"id":4742010,"homeId":38,"homeName":"Brighton","homeScore":2.0,"awayId":63,"awayName":"Brentford","awayScore":0.0}]},{"position":5,"destinationNum":2,"competitor":{"id":36,"name":"Leeds United","symbolicName":"LEE","color":"#FDF9F9"},"gamePlayed":14,"gamesWon":6,"gamesEven":5,"gamesLost":3,"for":19,"against":12,"ratio":7.0,"points":23.0,"detailedRecentForm":[{"id":4741966,"homeId":36,"homeName":"Leeds United","homeScore":2.0,"awayId":9,"awayName":"Ipswich","awayScore":1.0},{"id":4741974,"homeId":110,"homeName":"Manchester City","homeScore":2.0,"awayId":36,"awayName":"Leeds United","awayScore":0.0},{"id":4741985,"homeId":36,"homeName":"Leeds United","homeScore":3.0,"awayId":24,"awayName":"Coventry","awayScore":0.0},{"id":4741998,"homeId":106,"homeName":"Chelsea","homeScore":1.0,"awayId":36,"awayName":"Leeds United","awayScore":4.0},{"id":4742005,"homeId":36,"homeName":"Leeds United","homeScore":1.0,"awayId":114,"awayName":"Tottenham","awayScore":0.0}]},{"position":6,"destinationNum":null,"competitor":{"id":63,"name":"Brentford","symbolicName":"BRE","color":"#FF0000"},"gamePlayed":14,"gamesWon":5,"gamesEven":7,"gamesLost":2,"for":26,"against":13,"ratio":13.0,"points":22.0,"detailedRecentForm":[{"id":4741969,"homeId":63,"homeName":"Brentford","homeScore":1.0,"awayId":110,"awayName":"Manchester City","awayScore":1.0},{"id":4741979,"homeId":63,"homeName":"Brentford","homeScore":1.0,"awayId":104,"awayName":"Arsenal","awayScore":1.0},{"id":4741984,"homeId":105,"homeName":"Manchester United","homeScore":0.0,"awayId":63,"awayName":"Brentford","awayScore":4.0},{"id":4741999,"homeId":63,"homeName":"Brentford","homeScore":4.0,"awayId":107,"awayName":"Everton","awayScore":0.0},{"id":4742010,"homeId":38,"homeName":"Brighton","homeScore":2.0,"awayId":63,"awayName":"Brentford","awayScore":0.0}]},{"position":7,"destinationNum":null,"competitor":{"id":106,"name":"Chelsea","symbolicName":"CHE","color":"#1532C1"},"gamePlayed":14,"gamesWon":7,"gamesEven":1,"gamesLost":6,"for":27,"against":24,"ratio":3.0,"points":22.0,"detailedRecentForm":[{"id":4741968,"homeId":106,"homeName":"Chelsea","homeScore":3.0,"awayId":108,"awayName":"Liverpool","awayScore":0.0},{"id":4741978,"homeId":106,"homeName":"Chelsea","homeScore":2.0,"awayId":10,"awayName":"Crystal Palace","awayScore":1.0},{"id":4741983,"homeId":29,"homeName":"Nottingham Forest","homeScore":3.0,"awayId":106,"awayName":"Chelsea","awayScore":2.0},{"id":4741998,"homeId":106,"homeName":"Chelsea","homeScore":1.0,"awayId":36,"awayName":"Leeds United","awayScore":4.0},{"id":4742002,"homeId":117,"homeName":"Sunderland","homeScore":1.0,"awayId":106,"awayName":"Chelsea","awayScore":0.0}]},{"position":8,"destinationNum":null,"competitor":{"id":50,"name":"Bournemouth","symbolicName":"BOR","color":"#FF0000"},"gamePlayed":14,"gamesWon":6,"gamesEven":4,"gamesLost":4,"for":20,"against":17,"ratio":3.0,"points":22.0,"detailedRecentForm":[{"id":4741971,"homeId":50,"homeName":"Bournemouth","homeScore":0.0,"awayId":11,"awayName":"Hull City","awayScore":2.0},{"id":4741981,"homeId":50,"homeName":"Bournemouth","homeScore":0.0,"awayId":38,"awayName":"Brighton","awayScore":0.0},{"id":4741987,"homeId":120,"homeName":"Fulham","homeScore":1.0,"awayId":50,"awayName":"Bournemouth","awayScore":2.0},{"id":4742001,"homeId":50,"homeName":"Bournemouth","homeScore":2.0,"awayId":29,"awayName":"Nottingham Forest","awayScore":0.0},{"id":4742006,"homeId":9,"homeName":"Ipswich","homeScore":1.0,"awayId":50,"awayName":"Bournemouth","awayScore":2.0}]},{"position":9,"destinationNum":null,"competitor":{"id":11,"name":"Hull City","symbolicName":"HUL","color":"#E96E24"},"gamePlayed":14,"gamesWon":5,"gamesEven":6,"gamesLost":3,"for":19,"against":14,"ratio":5.0,"points":21.0,"detailedRecentForm":[{"id":4741971,"homeId":50,"homeName":"Bournemouth","homeScore":0.0,"awayId":11,"awayName":"Hull City","awayScore":2.0},{"id":4741976,"homeId":11,"homeName":"Hull City","homeScore":1.0,"awayId":29,"awayName":"Nottingham Forest","awayScore":1.0},{"id":4741989,"homeId":10,"homeName":"Crystal Palace","homeScore":2.0,"awayId":11,"awayName":"Hull City","awayScore":3.0},{"id":4741996,"homeId":11,"homeName":"Hull City","homeScore":2.0,"awayId":38,"awayName":"Brighton","awayScore":0.0},{"id":4742011,"homeId":104,"homeName":"Arsenal","homeScore":1.0,"awayId":11,"awayName":"Hull City","awayScore":0.0}]},{"position":10,"destinationNum":null,"competitor":{"id":114,"name":"Tottenham","symbolicName":"TOT","color":"#FFFFFF"},"gamePlayed":13,"gamesWon":5,"gamesEven":4,"gamesLost":4,"for":15,"against":12,"ratio":3.0,"points":19.0,"detailedRecentForm":[{"id":4741972,"homeId":114,"homeName":"Tottenham","homeScore":1.0,"awayId":120,"awayName":"Fulham","awayScore":1.0},{"id":4741982,"homeId":117,"homeName":"Sunderland","homeScore":0.0,"awayId":114,"awayName":"Tottenham","awayScore":2.0},{"id":4741991,"homeId":114,"homeName":"Tottenham","homeScore":2.0,"awayId":9,"awayName":"Ipswich","awayScore":0.0},{"id":4742005,"homeId":36,"homeName":"Leeds United","homeScore":1.0,"awayId":114,"awayName":"Tottenham","awayScore":0.0},{"id":4742029,"homeId":114,"homeName":"Tottenham","homeScore":2.0,"awayId":10,"awayName":"Crystal Palace","awayScore":0.0}]},{"position":11,"destinationNum":null,"competitor":{"id":116,"name":"Newcastle United","symbolicName":"NEW","color":"#FFFFFF"},"gamePlayed":13,"gamesWon":5,"gamesEven":4,"gamesLost":4,"for":18,"against":19,"ratio":-1.0,"points":19.0,"detailedRecentForm":[{"id":4741973,"homeId":116,"homeName":"Newcastle United","homeScore":2.0,"awayId":105,"awayName":"Manchester United","awayScore":1.0},{"id":4741990,"homeId":38,"homeName":"Brighton","homeScore":0.0,"awayId":116,"awayName":"Newcastle United","awayScore":1.0},{"id":4741993,"homeId":116,"homeName":"Newcastle United","homeScore":2.0,"awayId":104,"awayName":"Arsenal","awayScore":2.0},{"id":4742007,"homeId":120,"homeName":"Fulham","homeScore":1.0,"awayId":116,"awayName":"Newcastle United","awayScore":1.0},{"id":4742012,"homeId":116,"homeName":"Newcastle United","homeScore":0.0,"awayId":107,"awayName":"Everton","awayScore":1.0}]},{"position":12,"destinationNum":null,"competitor":{"id":109,"name":"Aston Villa","symbolicName":"AVL","color":"#88002D"},"gamePlayed":14,"gamesWon":4,"gamesEven":7,"gamesLost":3,"for":21,"against":23,"ratio":-2.0,"points":19.0,"detailedRecentForm":[{"id":4741970,"homeId":109,"homeName":"Aston Villa","homeScore":3.0,"awayId":10,"awayName":"Crystal Palace","awayScore":3.0},{"id":4741980,"homeId":109,"homeName":"Aston Villa","homeScore":2.0,"awayId":107,"awayName":"Everton","awayScore":1.0},{"id":4741986,"homeId":9,"homeName":"Ipswich","homeScore":2.0,"awayId":109,"awayName":"Aston Villa","awayScore":2.0},{"id":4742000,"homeId":109,"homeName":"Aston Villa","homeScore":0.0,"awayId":117,"awayName":"Sunderland","awayScore":0.0},{"id":4742004,"homeId":105,"homeName":"Manchester United","homeScore":4.0,"awayId":109,"awayName":"Aston Villa","awayScore":4.0}]},{"position":13,"destinationNum":null,"competitor":{"id":107,"name":"Everton","symbolicName":"EVE","color":"#0237AB"},"gamePlayed":13,"gamesWon":4,"gamesEven":5,"gamesLost":4,"for":14,"against":17,"ratio":-3.0,"points":17.0,"detailedRecentForm":[{"id":4741980,"homeId":109,"homeName":"Aston Villa","homeScore":2.0,"awayId":107,"awayName":"Everton","awayScore":1.0},{"id":4741988,"homeId":107,"homeName":"Everton","homeScore":1.0,"awayId":108,"awayName":"Liverpool","awayScore":1.0},{"id":4741999,"homeId":63,"homeName":"Brentford","homeScore":4.0,"awayId":107,"awayName":"Everton","awayScore":0.0},{"id":4742008,"homeId":107,"homeName":"Everton","homeScore":3.0,"awayId":24,"awayName":"Coventry","awayScore":1.0},{"id":4742012,"homeId":116,"homeName":"Newcastle United","homeScore":0.0,"awayId":107,"awayName":"Everton","awayScore":1.0}]},{"position":14,"destinationNum":null,"competitor":{"id":24,"name":"Coventry","symbolicName":"COV","color":"#99CCFF"},"gamePlayed":14,"gamesWon":5,"gamesEven":0,"gamesLost":9,"for":16,"against":27,"ratio":-11.0,"points":15.0,"detailedRecentForm":[{"id":4741965,"homeId":105,"homeName":"Manchester United","homeScore":3.0,"awayId":24,"awayName":"Coventry","awayScore":1.0},{"id":4741977,"homeId":24,"homeName":"Coventry","homeScore":2.0,"awayId":9,"awayName":"Ipswich","awayScore":0.0},{"id":4741985,"homeId":36,"homeName":"Leeds United","homeScore":3.0,"awayId":24,"awayName":"Coventry","awayScore":0.0},{"id":4741997,"homeId":24,"homeName":"Coventry","homeScore":3.0,"awayId":10,"awayName":"Crystal Palace","awayScore":2.0},{"id":4742008,"homeId":107,"homeName":"Everton","homeScore":3.0,"awayId":24,"awayName":"Coventry","awayScore":1.0}]},{"position":15,"destinationNum":null,"competitor":{"id":29,"name":"Nottingham Forest","symbolicName":"NOT","color":"#E4232C"},"gamePlayed":14,"gamesWon":3,"gamesEven":5,"gamesLost":6,"for":13,"against":18,"ratio":-5.0,"points":14.0,"detailedRecentForm":[{"id":4741963,"homeId":29,"homeName":"Nottingham Forest","homeScore":0.0,"awayId":38,"awayName":"Brighton","awayScore":0.0},{"id":4741976,"homeId":11,"homeName":"Hull City","homeScore":1.0,"awayId":29,"awayName":"Nottingham Forest","awayScore":1.0},{"id":4741983,"homeId":29,"homeName":"Nottingham Forest","homeScore":3.0,"awayId":106,"awayName":"Chelsea","awayScore":2.0},{"id":4742001,"homeId":50,"homeName":"Bournemouth","homeScore":2.0,"awayId":29,"awayName":"Nottingham Forest","awayScore":0.0},{"id":4742003,"homeId":29,"homeName":"Nottingham Forest","homeScore":3.0,"awayId":110,"awayName":"Manchester City","awayScore":1.0}]},{"position":16,"destinationNum":null,"competitor":{"id":120,"name":"Fulham","symbolicName":"FUL","color":"#FFFFFF"},"gamePlayed":13,"gamesWon":2,"gamesEven":6,"gamesLost":5,"for":13,"against":16,"ratio":-3.0,"points":12.0,"detailedRecentForm":[{"id":4741972,"homeId":114,"homeName":"Tottenham","homeScore":1.0,"awayId":120,"awayName":"Fulham","awayScore":1.0},{"id":4741987,"homeId":120,"homeName":"Fulham","homeScore":1.0,"awayId":50,"awayName":"Bournemouth","awayScore":2.0},{"id":4741994,"homeId":110,"homeName":"Manchester City","homeScore":1.0,"awayId":120,"awayName":"Fulham","awayScore":1.0},{"id":4742007,"homeId":120,"homeName":"Fulham","homeScore":1.0,"awayId":116,"awayName":"Newcastle United","awayScore":1.0},{"id":4742019,"homeId":109,"homeName":"Aston Villa","homeScore":1.0,"awayId":120,"awayName":"Fulham","awayScore":1.0}]},{"position":17,"destinationNum":null,"competitor":{"id":9,"name":"Ipswich","symbolicName":"IPS","color":"#0055AA"},"gamePlayed":14,"gamesWon":3,"gamesEven":3,"gamesLost":8,"for":18,"against":28,"ratio":-10.0,"points":12.0,"detailedRecentForm":[{"id":4741966,"homeId":36,"homeName":"Leeds United","homeScore":2.0,"awayId":9,"awayName":"Ipswich","awayScore":1.0},{"id":4741977,"homeId":24,"homeName":"Coventry","homeScore":2.0,"awayId":9,"awayName":"Ipswich","awayScore":0.0},{"id":4741986,"homeId":9,"homeName":"Ipswich","homeScore":2.0,"awayId":109,"awayName":"Aston Villa","awayScore":2.0},{"id":4741991,"homeId":114,"homeName":"Tottenham","homeScore":2.0,"awayId":9,"awayName":"Ipswich","awayScore":0.0},{"id":4742006,"homeId":9,"homeName":"Ipswich","homeScore":1.0,"awayId":50,"awayName":"Bournemouth","awayScore":2.0}]},{"position":18,"destinationNum":3,"competitor":{"id":105,"name":"Manchester United","symbolicName":"MUN","color":"#EA0000"},"gamePlayed":14,"gamesWon":2,"gamesEven":5,"gamesLost":7,"for":18,"against":30,"ratio":-12.0,"points":11.0,"detailedRecentForm":[{"id":4741965,"homeId":105,"homeName":"Manchester United","homeScore":3.0,"awayId":24,"awayName":"Coventry","awayScore":1.0},{"id":4741973,"homeId":116,"homeName":"Newcastle United","homeScore":2.0,"awayId":105,"awayName":"Manchester United","awayScore":1.0},{"id":4741984,"homeId":105,"homeName":"Manchester United","homeScore":0.0,"awayId":63,"awayName":"Brentford","awayScore":4.0},{"id":4741995,"homeId":108,"homeName":"Liverpool","homeScore":4.0,"awayId":105,"awayName":"Manchester United","awayScore":0.0},{"id":4742004,"homeId":105,"homeName":"Manchester United","homeScore":4.0,"awayId":109,"awayName":"Aston Villa","awayScore":4.0}]},{"position":19,"destinationNum":3,"competitor":{"id":117,"name":"Sunderland","symbolicName":"SUN","color":"#FFFFFF"},"gamePlayed":13,"gamesWon":2,"gamesEven":3,"gamesLost":8,"for":9,"against":21,"ratio":-12.0,"points":9.0,"detailedRecentForm":[{"id":4741975,"homeId":108,"homeName":"Liverpool","homeScore":2.0,"awayId":117,"awayName":"Sunderland","awayScore":1.0},{"id":4741982,"homeId":117,"homeName":"Sunderland","homeScore":0.0,"awayId":114,"awayName":"Tottenham","awayScore":2.0},{"id":4742000,"homeId":109,"homeName":"Aston Villa","homeScore":0.0,"awayId":117,"awayName":"Sunderland","awayScore":0.0},{"id":4742002,"homeId":117,"homeName":"Sunderland","homeScore":1.0,"awayId":106,"awayName":"Chelsea","awayScore":0.0},{"id":4742016,"homeId":24,"homeName":"Coventry","homeScore":3.0,"awayId":117,"awayName":"Sunderland","awayScore":1.0}]},{"position":20,"destinationNum":3,"competitor":{"id":10,"name":"Crystal Palace","symbolicName":"CRY","color":"#E0DEDE"},"gamePlayed":14,"gamesWon":2,"gamesEven":2,"gamesLost":10,"for":18,"against":35,"ratio":-17.0,"points":8.0,"detailedRecentForm":[{"id":4741970,"homeId":109,"homeName":"Aston Villa","homeScore":3.0,"awayId":10,"awayName":"Crystal Palace","awayScore":3.0},{"id":4741978,"homeId":106,"homeName":"Chelsea","homeScore":2.0,"awayId":10,"awayName":"Crystal Palace","awayScore":1.0},{"id":4741989,"homeId":10,"homeName":"Crystal Palace","homeScore":2.0,"awayId":11,"awayName":"Hull City","awayScore":3.0},{"id":4741997,"homeId":24,"homeName":"Coventry","homeScore":3.0,"awayId":10,"awayName":"Crystal Palace","awayScore":2.0},{"id":4742009,"homeId":10,"homeName":"Crystal Palace","homeScore":1.0,"awayId":108,"awayName":"Liverpool","awayScore":3.0}]}]},"bracket":{"competitionId":583,"title":"Liga 1 2026 Bracket","name":"2026","stages":[{"num":4,"name":"Semi Finals","isFinal":false,"groups":[{"num":1,"name":"Group 1","participants":[{"num":1,"name":"Sport Huancayo","useName":true,"competitorId":7640,"symbolicName":"HUA","isQualified":false,"shortName":"Huancayo"},{"num":2,"name":"Universitario","useName":true,"competitorId":7169,"symbolicName":"UNI","isQualified":true}],"games":[{"num":1,"gameId":4898905,"startTime":"2026-11-29T20:00:00+00:00","statusGroup":4,"statusText":"Ended","homeCompetitor":{"id":7640,"name":"Sport Huancayo","symbolicName":"HUA","score":0.0,"isWinner":false},"awayCompetitor":{"id":7169,"name":"Universitario","symbolicName":"UNI","score":0.0,"isWinner":false}},{"num":2,"gameId":4898906,"startTime":"2026-12-05T01:30:00+00:00","statusGroup":4,"statusText":"Ended","homeCompetitor":{"id":7169,"name":"Universitario","symbolicName":"UNI","score":3.0,"isWinner":true},"awayCompetitor":{"id":7640,"name":"Sport Huancayo","symbolicName":"HUA","score":1.0,"isWinner":false}}]},{"num":2,"name":"Group 2","participants":[{"num":1,"name":"Alianza Lima","useName":true,"competitorId":7280,"symbolicName":"ALI","isQualified":false},{"num":2,"name":"TBD","symbolicName":"TBD","isQualified":false}],"games":[]}]},{"num":5,"name":"Final","isFinal":true,"groups":[{"num":1,"name":"Final","participants":[{"num":1,"name":"Alianza Lima","useName":true,"competitorId":7280,"symbolicName":"ALI","isQualified":false},{"num":2,"name":"Universitario","useName":true,"competitorId":7169,"symbolicName":"UNI","isQualified":false}],"games":[{"num":1,"gameId":4906292,"startTime":"2026-12-08T23:00:00+00:00","statusGroup":2,"statusText":"Scheduled","homeCompetitor":{"id":7169,"name":"Universitario","symbolicName":"UNI","score":-1.0,"isWinner":false},"awayCompetitor":{"id":7280,"name":"Alianza Lima","symbolicName":"ALI","score":-1.0,"isWinner":false}},{"num":2,"gameId":4906293,"startTime":"2026-12-13T22:00:00+00:00","statusGroup":2,"statusText":"Scheduled","homeCompetitor":{"id":7280,"name":"Alianza Lima","symbolicName":"ALI","score":-1.0,"isWinner":false},"awayCompetitor":{"id":7169,"name":"Universitario","symbolicName":"UNI","score":-1.0,"isWinner":false}}]}]}]}}</script>
+  <script>
+    const SAMPLE = JSON.parse(document.getElementById('sample-data').textContent);
+    let state = structuredClone(SAMPLE);
+    let activeTab = 'standings';
+
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      const root = document.documentElement;
+      const darkPreferred = matchMedia('(prefers-color-scheme: dark)').matches;
+      const current = root.getAttribute('data-theme') || (darkPreferred ? 'dark' : 'light');
+      root.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+    });
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function fmtScore(val) {
+      return val === undefined || val === null || val < 0 ? '—' : String(val);
+    }
+
+    async function apiFetch(hostInput, key, path, params = {}) {
+      const base = hostInput.startsWith('http') ? hostInput.replace(/\/$/, '') : `https://${hostInput}`;
+      const url = new URL(`${base}${path}`);
+      for (const [k, v] of Object.entries(params)) {
+        if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v));
+      }
+      const headers = {};
+      if (key) headers['X-RapidAPI-Key'] = key;
+      if (!hostInput.startsWith('http')) headers['X-RapidAPI-Host'] = hostInput;
+      const res = await fetch(url, { headers, signal: AbortSignal.timeout(25000) });
+      if (res.status === 204) return null;
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    function formResult(teamId, game) {
+      const hScore = game.homeScore ?? game.homeCompetitor?.score;
+      const aScore = game.awayScore ?? game.awayCompetitor?.score;
+      if (hScore === undefined || aScore === undefined || hScore < 0 || aScore < 0) return null;
+      const isHome = (game.homeId ?? game.homeCompetitor?.id) === teamId;
+      const gf = isHome ? hScore : aScore;
+      const ga = isHome ? aScore : hScore;
+      if (gf > ga) return 'W';
+      if (gf < ga) return 'L';
+      return 'D';
+    }
+
+    function renderStandings() {
+      const st = state.standings;
+      const titleEl = document.getElementById('standingsTitle');
+      const tbody = document.getElementById('standingsBody');
+      const legendEl = document.getElementById('zonesLegend');
+      if (!st || !(st.rows || []).length) {
+        titleEl.textContent = 'No standings table for this competition';
+        tbody.innerHTML = '<tr><td colspan="10">No standings rows available.</td></tr>';
+        legendEl.innerHTML = '';
+        return;
+      }
+
+      titleEl.textContent = `${st.competitionName || 'Competition'} · ${st.displayName || 'Standings'} (Season ${st.seasonNum ?? ''})`;
+      const query = document.getElementById('teamSearch').value.trim().toLowerCase();
+      const destMap = new Map((st.destinations || []).map((d) => [d.num, d]));
+
+      const rows = (st.rows || []).filter((r) => !query || (r.competitor?.name || '').toLowerCase().includes(query));
+      tbody.innerHTML = rows.map((r) => {
+        const dest = destMap.get(r.destinationNum);
+        const zoneBar = `<span class="zone-bar" style="background:${esc(dest?.color || 'transparent')}"></span>`;
+        const pills = (r.detailedRecentForm || []).slice(0, 5).map((g) => {
+          const res = formResult(r.competitor?.id, g);
+          return res ? `<span class="fp ${res}">${res}</span>` : '';
+        }).join('');
+        return `
+          <tr>
+            <td>${zoneBar}${r.position}</td>
+            <td><strong>${esc(r.competitor?.name)}</strong></td>
+            <td>${r.gamePlayed ?? 0}</td>
+            <td>${r.gamesWon ?? 0}</td>
+            <td>${r.gamesEven ?? 0}</td>
+            <td>${r.gamesLost ?? 0}</td>
+            <td>${r.for ?? 0}:${r.against ?? 0}</td>
+            <td>${Number(r.ratio ?? 0) >= 0 ? '+' : ''}${Math.trunc(r.ratio ?? 0)}</td>
+            <td><strong>${Math.trunc(r.points ?? 0)}</strong></td>
+            <td><span class="form-pills">${pills}</span></td>
+          </tr>
+        `;
+      }).join('');
+
+      legendEl.innerHTML = (st.destinations || []).map((d) => `
+        <span><span class="zone-bar" style="height:12px;width:12px;background:${esc(d.color)}"></span>${esc(d.name)}</span>
+      `).join('');
+    }
+
+    function renderBracket() {
+      const br = state.bracket;
+      const titleEl = document.getElementById('bracketTitle');
+      const grid = document.getElementById('bracketGrid');
+      const stages = (br?.stages || []).filter((s) => (s.groups || []).length > 0);
+      if (!br || !stages.length) {
+        titleEl.textContent = 'No knockout bracket stages for this competition';
+        grid.innerHTML = '<p class="subtitle">Select a knockout competition (for example Liga 1 583 or UEFA Champions League 572).</p>';
+        return;
+      }
+
+      titleEl.textContent = `${br.title || br.name || 'Knockout Bracket'}`;
+      grid.innerHTML = stages.map((st) => `
+        <div class="stage-col">
+          <h3>${esc(st.name)}</h3>
+          ${(st.groups || []).map((grp) => `
+            <div class="tie-card">
+              ${(grp.participants || []).map((p) => `
+                <div class="part-row ${p.isQualified ? 'part-qual' : ''}">
+                  <span>${esc(p.name)}</span>
+                  <span>${p.isQualified ? 'Qualified' : ''}</span>
+                </div>
+              `).join('')}
+              <div class="leg-line">
+                ${(grp.games || []).map((gm) => {
+                  const g = gm.game || gm;
+                  const hc = g.homeCompetitor || {};
+                  const ac = g.awayCompetitor || {};
+                  return `<div>Leg ${gm.num ?? ''}: ${esc(hc.symbolicName || hc.name || 'Home')} ${fmtScore(hc.score)}:${fmtScore(ac.score)} ${esc(ac.symbolicName || ac.name || 'Away')} (${esc((g.startTime || '').slice(0, 10))})</div>`;
+                }).join('') || 'Fixtures TBD'}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `).join('');
+    }
+
+    function setTab(mode) {
+      activeTab = mode;
+      document.getElementById('tabStandings').setAttribute('aria-selected', String(mode === 'standings'));
+      document.getElementById('tabBracket').setAttribute('aria-selected', String(mode === 'bracket'));
+      document.getElementById('standingsView').hidden = mode !== 'standings';
+      document.getElementById('bracketView').hidden = mode !== 'bracket';
+      document.getElementById('filterWrap').style.display = mode === 'standings' ? '' : 'none';
+    }
+
+    document.getElementById('tabStandings').addEventListener('click', () => setTab('standings'));
+    document.getElementById('tabBracket').addEventListener('click', () => setTab('bracket'));
+    document.getElementById('teamSearch').addEventListener('input', renderStandings);
+
+    async function loadLive() {
+      const host = document.getElementById('hostInput').value.trim();
+      const key = document.getElementById('keyInput').value.trim();
+      const compId = document.getElementById('compIdInput').value.trim();
+      const statusEl = document.getElementById('statusLine');
+      if (!host.startsWith('http') && !key) {
+        statusEl.textContent = 'Enter a RapidAPI key or point Host / Proxy URL at http://localhost:3000. Showing bundled samples.';
+        return;
+      }
+      statusEl.textContent = `Loading competition=${compId}...`;
+      try {
+        const det = await apiFetch(host, key, '/api/allscores/competition-details', { competition: compId });
+        const comp = det?.competitions?.[0];
+        if (!comp) throw new Error('Competition not found');
+
+        const [standingsRes, bracketsRes] = await Promise.all([
+          comp.hasStandings
+            ? apiFetch(host, key, '/api/allscores/competition-standings', {
+                competition: compId,
+                seasonNum: comp.currentSeasonNum,
+                stageNum: comp.currentStageNum,
+              })
+            : Promise.resolve(null),
+          comp.hasBrackets
+            ? apiFetch(host, key, '/api/allscores/competition-brackets', { competition: compId })
+            : Promise.resolve(null),
+        ]);
+
+        const st = standingsRes?.standings?.[0] || null;
+        if (st) {
+          st.competitionName = comp.name;
+          if (!st.rows?.length && st.groups?.[0]?.rows) st.rows = st.groups[0].rows;
+        }
+        const br = bracketsRes?.brackets?.[0] || null;
+        state = { standings: st, bracket: br };
+        renderStandings();
+        renderBracket();
+        setTab(st ? 'standings' : 'bracket');
+        statusEl.textContent = `Loaded ${comp.name} (comp ${compId}).`;
+      } catch (err) {
+        state = structuredClone(SAMPLE);
+        renderStandings();
+        renderBracket();
+        statusEl.textContent = `Live request failed (${err.message}); restored bundled samples.`;
+      }
+    }
+
+    document.getElementById('loadBtn').addEventListener('click', loadLive);
+    document.getElementById('sampleBtn').addEventListener('click', () => {
+      state = structuredClone(SAMPLE);
+      document.getElementById('teamSearch').value = '';
+      renderStandings();
+      renderBracket();
+      document.getElementById('statusLine').textContent = 'Restored bundled Premier League (7) & Liga 1 (583) samples.';
+    });
+
+    renderStandings();
+    renderBracket();
+  </script>
+</body>
+</html>
