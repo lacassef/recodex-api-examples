@@ -8,8 +8,8 @@ Send only the parameters that step needs. Omit a value you are not changing.
 
 1. Pick `sportId` from the [sport list](../reference/sport-ids.md).
 2. Call `/sports/{sportId}/scoreboard`. Put the day in `dayOffset`. Omit it for today. Omit `lang` and `version` when you want `en` and `2`.
-3. Read `records[].fields.sharedindexes_event_id`. That value is `eventId`.
-4. Call the match route for the block you are rendering. Put `eventId` in the path. The routes are in [Matches](../matches/overview.md).
+3. Track each tournament-header record (`sharedindexes_tournament_name` without `sharedindexes_event_id`) as you iterate `records[]`, read `records[].fields.sharedindexes_event_id` as `eventId`, and read home team names from `home_name` or fallback `CX`.
+4. Call the match route for the block you are rendering. Put `eventId` in the path. The routes are in [Matches](../matches/overview.md), with runnable code in [Examples/match_center.py](../Examples/match_center.py).
 
 Keep `sharedindexes_sport_id`, `tournament_id`, `sharedindexes_tournament_stage_id`, and `tournament_template_id` when the next page is a tournament or a participant.
 
@@ -21,7 +21,7 @@ You already have `eventId`. Pick the block. Do not call every match route up fro
 2. The live table is `/matches/{eventId}/timeline`. The tournament table tab is `/matches/{eventId}/overview`, with `tab` when you want a tab other than `1`.
 3. The vertical summary is `/matches/{eventId}/tv/long`. The horizontal summary is `/matches/{eventId}/tv/short`.
 4. The current tennis game is `/matches/{eventId}/highlights`. Highlight videos are `/matches/{eventId}/highlights/videos`.
-5. Lineups: `/matches/{eventId}/lineups`. Omit `projectId` to use `2`. Read `providerId` from that response.
+5. Lineups: `/matches/{eventId}/lineups`. Omit `projectId` to use `2`. Read `providerId` from `data.findEventById.updateFeedProviderId.id` (similarly `data.findStaticMatchMomentumByMatchId.updateFeedProviderId.id` on `/momentum` and `data.findEventPMSById.updateFeedProviderId.id` on `/player-statistics`).
 6. Lineup changes: `/matches/{eventId}/lineups/updates`. Put that `providerId` in the query.
 7. Missing players, momentum, and player statistics use the same two steps. The snapshot is the route without `updates`. The next call is the update route, with `providerId` from the snapshot. Momentum updates take only `eventId`. Player-statistics detail takes `providerId` from the player-statistics snapshot.
 8. The summary odds form is `/matches/{eventId}/stage`.
@@ -41,7 +41,7 @@ A participant row inside one event is `/matches/{eventId}/participants/{particip
 5. Fixtures need `round` as well: `/tournaments/{sportId}/{categoryId}/{templateId}/fixtures`.
 6. Results: `/tournaments/{sportId}/{categoryId}/{templateId}/results`. Omit `segment`, `page`, and `group` to use `1`, `1`, and `1`.
 7. Call `/tournaments/resolve` with `path`, or with `sport`, `country`, and `slug` together. Read `tournamentId`, `stageId`, and `templateId`.
-8. Tables, overview, list, draw, top scorers, and seasons take `tournamentId` and `stageId`. Draw takes `groupId` when you want one group. Overview takes `tab`.
+8. League standings rows live on `/tournaments/{tournamentId}/overview/{stageId}?tab=1` (`TR`, `wins`/`draws`/`losses`, `tourn_played` = points, `cricket_wins_with_abandoned` = MP, `cricket_net_run_rate` = F:A, `legend_color` zones). `/tables/{stageId}` returns hash pointers in `header`. Draw and top scorers also take `tournamentId` and `stageId`. Draw takes `groupId` when you want one group.
 9. Archive uses the same path form as resolve, on `/tournaments/archive`.
 10. The season calendar for a sport is `/sports/{sportId}/season-calendar`.
 
@@ -69,8 +69,8 @@ If you already have a match, `tournament_id` and `sharedindexes_tournament_stage
 
 ## News, then the article
 
-1. Call `/news` with `sportId` and `sectionId`. If you omit `sectionId`, send the same section id in `categoryId`.
-2. Read the article id from that list. Call `/news/articles/{articleId}`.
+1. Call `/news` with `sportId` and `sectionId` (or pass that section ID in `categoryId`).
+2. Read an article id from `data.sections[].articles[].id`. Call `/news/articles/{articleId}`.
 3. News for a team, a tournament, or a player is `/news/entities/{entityTypeId}/{entityId}`. Omit `page` and `perPage` for the first page of `10`. Send `page` when you need the next page.
 
 `categoryId` on this list is the news section. It is not the sport category used by tournaments.

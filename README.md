@@ -118,6 +118,8 @@ Sport-specific visualizers: [football shotmap / heatmap / lineups / momentum / a
 
 AllScores examples & visualizers: [Python & JavaScript clients](allscores/Examples/README.md) (daily scores, match center, standings & leaders, odds & trends, search & profiles) and [HTML visualizers](allscores/Visualizers/README.md) (match center, lineups & shotmap, standings & bracket).
 
+LivescoresAPI examples & visualizers: [Python & JavaScript clients](livescores/Examples/README.md) (scoreboards, match center, standings & rankings, search & squads, odds & news) and [HTML visualizers](livescores/Visualizers/README.md) (match center, lineups & momentum, standings & rankings).
+
 Financial examples & visualizers (SKAlpha): [Python & JavaScript clients](skalpha/Examples/README.md) (live quotes, symbol overview, price charts, financials & estimates, options chains, earnings calendar, news & SEC filings) and [HTML visualizers](skalpha/Visualizers/README.md) (price chart, symbol fundamentals, options chain).
 
 ## OpenAPI specs
@@ -142,6 +144,9 @@ Import into Swagger UI, Postman, Insomnia, or a client generator.
   - [AllScores response models](allscores/Models/README.md) — ScoresList, Lineup & Shotmap, Standings, Bracket, Odds
   - [AllScores Python/JS examples](allscores/Examples/README.md) & [HTML visualizers](allscores/Visualizers/README.md)
 - [LivescoresAPI](livescores/README.md) — scoreboards, feeds, matches, rankings
+  - [LivescoresAPI workflows](livescores/guides/workflows.md) & [FAQ](livescores/guides/faq.md)
+  - [LivescoresAPI response models](livescores/Models/README.md) — FeedResponse, JSONResult, Squads, Rankings
+  - [LivescoresAPI Python/JS examples](livescores/Examples/README.md) & [HTML visualizers](livescores/Visualizers/README.md)
 - [SKAlpha](skalpha/README.md) — quotes, charts, options chains, financials, grades, news, screeners
   - [SKAlpha workflows](skalpha/docs/guides/workflows.md) & [FAQ](skalpha/docs/guides/faq.md)
   - [SKAlpha response models](skalpha/Models/README.md) — JSON:API, quotes, charts, options, statements, grades

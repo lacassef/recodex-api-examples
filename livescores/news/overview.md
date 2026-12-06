@@ -15,9 +15,9 @@ Parameters:
 
 Send `sectionId` or `categoryId`. This `categoryId` is not the sport category used by tournaments.
 
-Response: `FeedResponse`
+Response: `JSONResult` (`{ "data": { "sections": [{ "name", "articles": [{ "id", "title", "published", "url", "images" }] }] } }`)
 
-Read the article id from the list, then call the article route.
+Read an `id` from `data.sections[].articles[]`, then call the article route (`/news/articles/{articleId}`).
 
 ## News article
 

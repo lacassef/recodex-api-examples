@@ -1,16 +1,23 @@
 # Examples
 
-Host is `livescoresapi.p.rapidapi.com`. Send `X-RapidAPI-Key` and `X-RapidAPI-Host` with it. The names are the OpenAPI names. Ids in these curls (`08W6fzLP`, `COuk57Ci`, `lId4TMwf`, `UkhgIFEq`, `4KeVObqb`, `v3LmzFnC`) belong to these examples. Another event has another id.
+Host is `livescoresapi.p.rapidapi.com`. Send `X-RapidAPI-Key` and `X-RapidAPI-Host: livescoresapi.p.rapidapi.com` with every request (shown on the first command below; pass the same headers on every other request). The names are the OpenAPI names. Ids in these curls (`08W6fzLP`, `COuk57Ci`, `lId4TMwf`, `UkhgIFEq`, `4KeVObqb`, `v3LmzFnC`) belong to these examples. Another event has another id.
+
+Full runnable Python and Node.js 18+ scripts are in [Examples/](../Examples/README.md).
 
 ## Scoreboard and lists
 
 Soccer today. Omit `dayOffset` for the same day.
 
 ```sh
-curl "https://livescoresapi.p.rapidapi.com/api/livescores/sports/1/scoreboard?dayOffset=0&lang=en"
-curl "https://livescoresapi.p.rapidapi.com/api/livescores/sports/1/refresh"
-curl "https://livescoresapi.p.rapidapi.com/api/livescores/sports/1/odds?dayOffset=0&lang=en"
-curl "https://livescoresapi.p.rapidapi.com/api/livescores/sports/31/featured?scope=0&lang=en"
+curl "https://livescoresapi.p.rapidapi.com/api/livescores/sports/1/scoreboard?dayOffset=0&lang=en" \
+  -H "X-RapidAPI-Key: $RAPIDAPI_KEY" \
+  -H "X-RapidAPI-Host: livescoresapi.p.rapidapi.com"
+curl "https://livescoresapi.p.rapidapi.com/api/livescores/sports/1/refresh" \
+  -H "X-RapidAPI-Key: $RAPIDAPI_KEY" -H "X-RapidAPI-Host: livescoresapi.p.rapidapi.com"
+curl "https://livescoresapi.p.rapidapi.com/api/livescores/sports/1/odds?dayOffset=0&lang=en" \
+  -H "X-RapidAPI-Key: $RAPIDAPI_KEY" -H "X-RapidAPI-Host: livescoresapi.p.rapidapi.com"
+curl "https://livescoresapi.p.rapidapi.com/api/livescores/sports/31/featured?scope=0&lang=en" \
+  -H "X-RapidAPI-Key: $RAPIDAPI_KEY" -H "X-RapidAPI-Host: livescoresapi.p.rapidapi.com"
 ```
 
 A feed by name. Prefer the scoreboard route when that is the data you want.

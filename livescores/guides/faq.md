@@ -22,9 +22,25 @@ A `400` has `title: Bad Request` and a `request_id`. It does not name the parame
 
 The response could not be obtained. The body is `{"error":{"status","title","request_id"}}`.
 
-## How do I find an event id?
+## How do I find an event id and tournament name on the scoreboard?
 
-On a scoreboard or a match list, read `records[].fields.sharedindexes_event_id`. Put that value in `{eventId}`.
+On `/sports/{sportId}/scoreboard`, `records[]` alternates tournament-header records (`sharedindexes_tournament_name` without `sharedindexes_event_id`) and match-event records (`sharedindexes_event_id`). Track the latest header record as you loop `records[]`, read `sharedindexes_event_id` for `{eventId}`, and read the home side via `home_name` or fallback `CX`.
+
+## Why does `/tournaments/{id}/tables/{stageId}` only return hashes?
+
+`/tables/{stageId}` returns table filter hashes (`standingssignsindexes_table_hash`, `overall_form_hash`) inside `header`. Call `/tournaments/{tournamentId}/overview/{stageId}?tab=1` for full league table rows (`TR`, `wins`, `draws`, `losses`, `cricket_wins_with_abandoned` = MP, `cricket_net_run_rate` = GF:GA, `goals_for_against_diff` = GD, `tourn_played` = Points, and `legend_color`).
+
+## How do I parse `/rankings/{rankingId}` and `/participants/{id}/transfers`?
+
+Those feeds encode rows across parallel `property_type[]` and `property_value[]` arrays inside `records[].fields`. Pair each `(type, value)` sequentially (`ID` starts a new player on rankings; `PID` marks a player entry on transfers). See [Examples/standings_and_rankings.py](../Examples/standings_and_rankings.py) and [search_and_squad.py](../Examples/search_and_squad.py).
+
+## Where is `providerId` in GraphQL match snapshots?
+
+Read `updateFeedProviderId.id` inside `data.findEventById` (`/lineups`, `/missing-players`), `data.findStaticMatchMomentumByMatchId` (`/momentum`), or `data.findEventPMSById` (`/player-statistics`).
+
+## Can I display team crests, photos, and news images in commercial apps?
+
+No. Team/competition crests, player photos, bookmaker marks, and editorial news images are not licensed for commercial apps; factual sports data is covered under [Commercial use of the data](../../README.md#commercial-use-of-the-data).
 
 ## Which sportId?
 

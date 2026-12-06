@@ -169,7 +169,7 @@
 
 ## JSONResult
 
-- Free-form JSON object
+Structured JSON objects and arrays returned without a `FeedResponse` wrapper — including GraphQL snapshots (`{ data: { findEventById | findStaticMatchMomentumByMatchId | findEventPMSById } }` on `/lineups`, `/momentum`, `/momentum/stats`, `/player-statistics`, `/stage`), top-level arrays on `/search` & `/top-search`, and `{ data: { sections, findCatArticleById } }` on `/news`. Full verified shapes and snippets are in [Models/JSONResult.md](../Models/JSONResult.md) and [Models/FeedResponse.md](../Models/FeedResponse.md).
 
 ## APIError
 

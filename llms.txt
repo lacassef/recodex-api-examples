@@ -49,7 +49,12 @@ Auth is RapidAPI headers `X-RapidAPI-Key` and `X-RapidAPI-Host`. Keep the key on
 - [AllScores models](https://github.com/lacassef/recodex-api-examples/blob/master/allscores/Models/README.md)
 - [AllScores examples](https://github.com/lacassef/recodex-api-examples/blob/master/allscores/Examples/README.md): Python and Node clients + Flask/Express proxies
 - [AllScores visualizers](https://github.com/lacassef/recodex-api-examples/blob/master/allscores/Visualizers/README.md): match center, lineups & shotmap, standings & bracket
-- [LivescoresAPI](https://github.com/lacassef/recodex-api-examples/blob/master/livescores/README.md)
+- [LivescoresAPI](https://github.com/lacassef/recodex-api-examples/blob/master/livescores/README.md): multi-sport scoreboards, feeds, matches, lineups, momentum, standings, rankings, and news
+- [LivescoresAPI workflows](https://github.com/lacassef/recodex-api-examples/blob/master/livescores/guides/workflows.md)
+- [LivescoresAPI FAQ](https://github.com/lacassef/recodex-api-examples/blob/master/livescores/guides/faq.md)
+- [LivescoresAPI models](https://github.com/lacassef/recodex-api-examples/blob/master/livescores/Models/README.md)
+- [LivescoresAPI examples](https://github.com/lacassef/recodex-api-examples/blob/master/livescores/Examples/README.md): Python and Node clients + Flask/Express proxies
+- [LivescoresAPI visualizers](https://github.com/lacassef/recodex-api-examples/blob/master/livescores/Visualizers/README.md): match center, lineups & momentum, standings & rankings
 - [SKAlpha](https://github.com/lacassef/recodex-api-examples/blob/master/skalpha/README.md): quotes, charts, options chains, financials, grades, news, screeners
 - [SKAlpha workflows](https://github.com/lacassef/recodex-api-examples/blob/master/skalpha/docs/guides/workflows.md)
 - [SKAlpha FAQ](https://github.com/lacassef/recodex-api-examples/blob/master/skalpha/docs/guides/faq.md)
